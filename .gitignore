@@ -1,0 +1,5 @@
+# Local-only disposable Foundry data, test evidence and private builds
+.qa*/
+Private */
+VERIFICATION.md
+PARITY.md

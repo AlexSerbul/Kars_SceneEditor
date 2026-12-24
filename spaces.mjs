@@ -1,0 +1,114 @@
+import {runs,nearest,contains,center,uid,at,lerp,xyz,dist} from './paths.mjs'
+// Split T and X junctions before walking the left face of each directed edge.
+export function faces(walls){
+ const edges=walls.flatMap(runs),nodes=new Map(),seen=new Set(),result=[]
+ const node=p=>{
+  const key=Math.round(p.x*10000)+','+Math.round(p.y*10000)
+  if(!nodes.has(key))nodes.set(key,{...p,key,adj:new Set()})
+  return nodes.get(key)
+ }
+ for(const e of edges){
+  const {a,b}=e,x=b.x-a.x,y=b.y-a.y,ts=new Set([0,1])
+  for(const {a:c,b:d} of edges){
+   const u=d.x-c.x,v=d.y-c.y,det=x*v-y*u
+   if(Math.abs(det)<1e-8){
+    for(const p of [c,d]){
+     const hit=nearest({points:[a,b]},p)
+     if(hit.gap<.0001)ts.add(hit.distance/e.l)
+    }
+   }else{
+    const t=((c.x-a.x)*v-(c.y-a.y)*u)/det,s=((c.x-a.x)*y-(c.y-a.y)*x)/det
+    if(t>0&&t<1&&s>=0&&s<=1)ts.add(t)
+   }
+  }
+  let prev
+  for(const t of [...ts].sort((a,b)=>a-b)){
+   const p=node(lerp(a,b,t))
+   if(prev&&prev!==p){p.adj.add(prev);prev.adj.add(p)}
+   prev=p
+  }
+ }
+ for(const p of nodes.values())p.list=[...p.adj].sort((a,b)=>Math.atan2(a.y-p.y,a.x-p.x)-Math.atan2(b.y-p.y,b.x-p.x))
+ for(const n of nodes.values())for(const next of n.list){
+  let a=n,b=next,ring=[]
+  while(!seen.has(a.key+'/'+b.key)){
+   seen.add(a.key+'/'+b.key);ring.push(a)
+   const c=b.list.at(b.list.indexOf(a)-1)
+   a=b;b=c
+  }
+  if(!ring.length)continue
+  while(ring.length>2){
+   const i=ring.findIndex((p,i)=>ring.at(i-1)===ring[(i+1)%ring.length])
+   if(i<0)break
+   ring=ring.slice(i).concat(ring.slice(0,i)).slice(2)
+  }
+  if(ring.reduce((s,p,i)=>s+p.y*ring.at(i-1).x-p.x*ring.at(i-1).y,0)>.05)result.push(ring.map(({x,y})=>({x,y})))
+ }
+ return result
+}
+export function detect(m){
+ const walls=m.objects.filter(o=>o.kind==='Wall')
+ const levels=[...new Set(walls.flatMap(o=>[o.y,o.y+o.rise]).concat(m.objects.filter(o=>o.kind==='Floor').map(o=>o.y)))].sort((a,b)=>a-b)
+ for(const r of m.rooms)if(r.auto)r.orphan=true
+ for(let i=1;i<levels.length;i++){
+  const y=levels[i-1],top=levels[i]
+  for(const points of faces(walls.filter(w=>w.y<=y&&w.y+w.rise>=top))){
+   const p=center(points)
+   if(m.rooms.some(r=>!r.auto&&r.y<=y&&r.top>=top&&contains(r.points,p)))continue
+   let r=m.rooms.filter(r=>r.auto&&r.orphan&&r.y===y&&(contains(r.points,p)||contains(points,center(r.points))))
+    .sort((a,b)=>dist(center(a.points),p)-dist(center(b.points),p))[0]
+   if(!r){r={id:uid(),kind:'Room',name:'Room '+(m.rooms.length+1),auto:true};m.rooms.push(r)}
+   Object.assign(r,{points,y,top,closed:true,orphan:false,group:r.override||r.id})
+  }
+ }
+ const live=m.rooms.filter(r=>!r.orphan)
+ m.gaps=[]
+ for(const a of live)for(const b of live){
+  if(a.top!==b.y)continue
+  const floors=m.objects.filter(o=>['Floor','Foundation'].includes(o.kind)&&Math.abs(o.y-b.y)<.0001)
+  const C=globalThis.ClipperLib,scale=1000
+  const path=points=>points.map(p=>({X:Math.round(p.x*scale),Y:Math.round(p.y*scale)}))
+  function combine(subject,clips,op){
+   const c=new C.Clipper(),out=[]
+   c.AddPaths(subject,C.PolyType.ptSubject,true);c.AddPaths(clips,C.PolyType.ptClip,true)
+   c.Execute(op,out,C.PolyFillType.pftEvenOdd,C.PolyFillType.pftEvenOdd)
+   return out
+  }
+  let core=combine([path(a.points)],[path(b.points)],C.ClipType.ctIntersection)
+  let openings=core
+  for(const floor of floors){
+   const solid=[path(floor.points),...m.objects.filter(c=>c.floorOwner===floor.id).map(c=>path(c.points))]
+   core=combine(core,solid,C.ClipType.ctDifference)
+   // The stair void can suggest a connection but cannot justify auto-merge.
+   let obstruction=solid
+   for(const stair of m.objects.filter(s=>s.stairs?.slab===floor.id))for(const c of stair.stairs.cuts){
+    const ring=c.points??[{x:c.west,y:c.south},{x:c.east,y:c.south},{x:c.east,y:c.north},{x:c.west,y:c.north}]
+    obstruction=combine(obstruction,[path(ring)],C.ClipType.ctDifference)
+   }
+   openings=combine(openings,obstruction,C.ClipType.ctDifference)
+  }
+  const area=Math.abs(openings.reduce((s,r)=>s+C.Clipper.Area(r),0))/(scale*scale)
+  if(area<.02)continue
+  const inset=new C.ClipperOffset(2,2),seeds=[]
+  inset.AddPaths(core,C.JoinType.jtRound,C.EndType.etClosedPolygon)
+  inset.Execute(seeds,-(4*scale-1))
+  const broad=area>=64&&seeds.length>0
+  m.gaps.push({a:a.id,b:b.id,broad,area})
+
+  if(broad&&!a.override&&!b.override)for(const r of live.filter(r=>r.group===b.group&&!r.override))r.group=a.group
+ }
+}
+export function portals(m){
+ for(const p of m.portals)if(p.auto)p.orphan=true
+ for(const w of m.objects.filter(o=>o.kind==='Wall'||o.roof&&o.openings?.length))for(const op of w.openings){
+  op.id??=uid()
+  const a=at(w,op.distance-op.width/2),b=at(w,op.distance+op.width/2),c=lerp(a,b,.5)
+  const side=sign=>{
+   const pos={x:c.x+sign*(b.y-a.y)/op.width,y:c.y-sign*(b.x-a.x)/op.width}
+   return m.rooms.find(r=>!r.orphan&&r.y<=w.y&&r.top>w.y&&contains(r.points,pos))?.id??'outside'
+  }
+  let p=m.portals.find(p=>p.opening===op.id)
+  if(!p){p={id:uid(),auto:true,opening:op.id};m.portals.push(p)}
+  Object.assign(p,{kind:'Portal',points:[a,b],y:w.y+(op.window?3:0),height:op.height,orphan:false,from:side(1),to:side(-1),window:op.window})
+ }
+}

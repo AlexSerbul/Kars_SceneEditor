@@ -1,0 +1,285 @@
+import {uid,dist,lerp,xyz,flat,center,check,runs,nearest,at,length,sample,contains,validPath,validCuts} from './paths.mjs'
+import {portals} from './spaces.mjs'
+export const all=m=>[...m.objects,...m.fixtures,...m.rooms,...m.portals,...m.zones]
+export const find=(m,id)=>all(m).find(o=>o.id===id)
+export const pos=o=>o.mount?.center??xyz(center(o.points),o.y)
+export function init(data){
+ const m=structuredClone(data??{version:1,revision:1,origin:{x:0,z:0},camera:{x:0,y:0,z:0},objects:[],fixtures:[],doors:[]})
+ for(const key of ['rooms','portals','zones'])m[key]??=[]
+ for(const f of m.fixtures)f.id??=uid()
+ for(const o of m.objects)if(o.kind!=='Wall'&&o.kind!=='Stairs')o.closed=true
+ // Older Support exports left doors separate. Bind by the actual span
+ // and retain every leaf ID and its independent open state.
+ for(const wall of m.objects.filter(w=>w.kind==='Wall'||w.roof&&w.openings?.length))for(const op of wall.openings){
+  if(op.window||op.leaf)continue
+  const a=at(wall,op.distance-op.width/2),b=at(wall,op.distance+op.width/2)
+  const ids=[]
+  for(const [i,p] of [a,b].entries()){
+   const d=m.doors.find(d=>!d.opening&&Math.abs(d.hinge.y-wall.y)<.001&&dist(flat(d.hinge),p)<.001&&dist(flat(d.closed),d.double?lerp(a,b,.5):i?a:b)<.001)
+   if(!d)continue
+   op.id??=uid();d.opening=op.id;op.leaf=true;op.double=d.double;op.flip=i===1
+   ids[i]=d.id
+   op.reverse=(d.swung.x-p.x)*(b.y-a.y)-(d.swung.z-p.y)*(b.x-a.x)<0
+  }
+  if(ids.length)op.leafIds=ids
+ }
+ portals(m);return m
+}
+export function stairs(m,o){
+ const {width:w,rise,points}=o
+ check(w>=2&&w<=40&&rise>0&&rise<=100,'Check stair width and rise')
+ const steps=[],cuts=[],path=[],total=length(o),top=o.y+rise
+ const slab=m.objects.find(f=>f.kind==='Floor'&&Math.abs(f.y-top)<.001&&
+  (contains(f.points,points.at(-1))||nearest(f,points.at(-1)).gap<.01))
+ const keys=o.knots??points
+ // Sample along the authored flight, preserving one rise per control point.
+ let cursor=0,offset=0
+ const segments=runs({points:keys}).map(({a,b,i})=>{
+  const curved=o.knots&&(o.out?.[i]||o.in?.[i+1]||o.bends?.[i])
+  const flight={points:points.slice(cursor,cursor+(curved?17:2))}
+  cursor+=flight.points.length-1
+  const l=length(flight),segment={a,b,i,l,offset,flight,curved}
+  offset+=l
+  return segment
+ })
+ const heights=o.levels??keys.map((p,i)=>i===0?0:i===keys.length-1?rise:segments[i].offset*rise/total)
+ check(heights.length===keys.length&&heights[0]===0&&heights.at(-1)>0,'Match cumulative stair heights to the path')
+ const levels=heights.map(h=>h*rise/heights.at(-1))
+ const unit=segments.map(({a,b,l})=>({x:(b.x-a.x)/l,y:(b.y-a.y)/l}))
+ const half=keys.map((p,i)=>{
+  if(i===0||i===keys.length-1||segments[i].curved||segments[i-1].curved)return 0
+  const a=unit[i-1],b=unit[i],dot=a.x*b.x+a.y*b.y
+  check(dot>-.96,'Split tight switchbacks into separate flights')
+  return dot<.5?w*.5*Math.sqrt((1-dot)/(1+dot)):0
+ })
+ function cut(p,q,u){
+  const side=(a,d)=>({x:a.x-u.y*d,y:a.y+u.x*d})
+  const ring=[side(p,-w/2),side(q,-w/2),side(q,w/2),side(p,w/2)]
+  if(Math.abs(u.x*u.y)<1e-7){
+   const xs=ring.map(p=>p.x),zs=ring.map(p=>p.y)
+   cuts.push({west:Math.min(...xs),east:Math.max(...xs),south:Math.min(...zs),north:Math.max(...zs)})
+  }else cuts.push({points:ring})
+ }
+ for(const {a,b,l,i} of segments){
+  const dy=levels[i+1]-levels[i],u=unit[i],run=l-half[i]-half[i+1]
+  check(run>.1&&dy>=0&&dy<=run*Math.sqrt(3)+.0001,'Extend the flight to allow for landing width and 60° maximum grade')
+  const start=lerp(a,b,half[i]/l),end=lerp(b,a,half[i+1]/l)
+  const n=Math.ceil(Math.max(run,dy*1.5)),angle=Math.atan2(u.y,u.x)
+  if(segments[i].curved){
+   const {flight}=segments[i],riseAt=d=>o.y+levels[i]+dy*d/l
+   const edges=runs(flight)
+   for(const edge of edges)path.push(xyz(edge.a,riseAt(edge.offset)))
+   path.push(xyz(end,riseAt(l)))
+   const first=steps.length
+   for(let j=0;j<n;j++){
+    const p=at(flight,l*j/n),q=at(flight,l*(j+1)/n)
+    steps.push({...xyz(lerp(p,q,.5),riseAt(l*(j+1)/n)),width:dist(p,q),depth:w,angle:Math.atan2(q.y-p.y,q.x-p.x)})
+   }
+   // The runtime draws rectangular treads. Extend each to the outside
+   // intersection of the adjoining edges without moving its walk stop.
+   const extra=Array(n).fill(0)
+   for(let j=1;j<n;j++){
+    const a=steps[first+j-1],b=steps[first+j]
+    const overlap=w*Math.abs(Math.tan((b.angle-a.angle)/2))
+    check(overlap<Math.min(a.width,b.width)*.98,'Widen the stair bend or reduce stair width')
+    extra[j-1]=Math.max(extra[j-1],overlap)
+    extra[j]=Math.max(extra[j],overlap)
+   }
+   for(let j=0;j<n;j++)steps[first+j].width+=extra[j]
+   // Join the headroom strip at shared cross sections, avoiding slivers between cuts.
+   const side=(j,d)=>{
+    const a=edges[Math.max(0,j-1)],b=edges[Math.min(j,edges.length-1)]
+    const ux=(a.b.x-a.a.x)/a.l,uy=(a.b.y-a.a.y)/a.l,vx=(b.b.x-b.a.x)/b.l,vy=(b.b.y-b.a.y)/b.l
+    const scale=d/(1+ux*vx+uy*vy),p=flight.points[j]
+    check(Number.isFinite(scale)&&Math.abs(scale)<w,'Widen the stair bend')
+    return {x:p.x-(uy+vy)*scale,y:p.y+(ux+vx)*scale}
+   }
+   if(slab)for(const e of edges){
+    if(riseAt(e.offset+e.l)<=top-6.5)continue
+    const t=Math.max(0,(top-6.5-riseAt(e.offset))*l/(dy||1)/e.l)
+    const start=d=>lerp(side(e.i,d),side(e.i+1,d),t)
+    const ring=[start(-w/2),side(e.i+1,-w/2),side(e.i+1,w/2),start(w/2)]
+    check(dist(ring[0],ring[1])>.00001&&dist(ring[2],ring[3])>.00001,'Widen the stair bend')
+    cuts.push({points:ring})
+   }
+   continue
+  }
+  path.push(xyz(start,o.y+levels[i]),xyz(end,o.y+levels[i+1]))
+  for(let j=0;j<n;j++){
+   const p=lerp(start,end,(j+.5)/n),y=o.y+levels[i]+dy*(j+1)/n
+   steps.push({...xyz(p,y),width:run/n,depth:w,angle})
+  }
+  if(slab&&levels[i+1]>rise-6.5)cut(lerp(start,end,Math.max(0,(rise-6.5-levels[i])/(dy||1))),end,u)
+  const h=half[i+1]
+  if(h){
+   steps.push({...xyz(b,o.y+levels[i+1]),width:2*h,depth:w,angle})
+   path.push(xyz(b,o.y+levels[i+1]))
+   if(slab&&levels[i+1]>rise-6.5)cut(end,lerp(a,b,1+h/l),u)
+  }
+ }
+ check(steps.length>=2,'Extend stair path')
+ o.stairs={path:path.filter((p,i)=>!i||dist(flat(p),flat(path[i-1]))>.0001),steps,stops:steps.map(({x,y,z})=>({x,y,z})),cuts,slab:slab?.id??'',filled:!!o.filled}
+}
+function doors(m){
+ const prior=m.doors
+ m.doors=prior.filter(d=>!d.opening)
+ for(const w of m.objects.filter(o=>o.kind==='Wall'||o.roof&&o.openings?.length)){
+  let last=0
+  for(const op of [...w.openings].sort((a,b)=>a.distance-b.distance)){
+   const left=op.distance-op.width/2,right=left+op.width
+   check(left>=last-.0001&&op.width>.1&&op.height>0&&op.height+(op.window?3:0)<=w.rise+.001&&runs(w).some(r=>r.offset<=left+.0001&&r.offset+r.l>=right-.0001),'Fit openings within one wall segment without overlap')
+   last=right
+   if(!op.leaf)continue
+   for(const side of op.double?[1,-1]:[op.flip?-1:1]){
+    const a=at(w,side>0?left:right),b=at(w,op.double?op.distance:side>0?right:left)
+    const id=op.leafIds?.[side>0?0:1]??op.id+'-'+(side>0?0:1),sign=side*(op.reverse?-1:1)
+    m.doors.push({...prior.find(d=>d.id===id),id,opening:op.id,open:prior.find(d=>d.id===id)?.open??false,arch:op.arch,double:op.double,height:op.height,secret:op.secret??false,secretSide:op.secretSide??"both",revealed:op.revealed??[],
+     hinge:xyz(a,w.y),closed:xyz(b,w.y),swung:xyz({x:a.x+(b.y-a.y)*sign,y:a.y-(b.x-a.x)*sign},w.y)})
+   }
+  }
+ }
+}
+function covers(points,p){
+ return contains(points,p)||nearest({points,closed:true},p).gap<.001
+}
+function pillarHeight(m,f,faces=[]){
+ const {center:p,heading:r,scale:s}=f.mount
+ let h=10*s
+ const floors=m.objects.filter(o=>o.kind==='Floor'&&o.y>p.y)
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+  const q={x:p.x+s*(i*Math.cos(r)-j*Math.sin(r)),y:p.z+s*(i*Math.sin(r)+j*Math.cos(r))}
+  for(const o of floors){
+   if(!covers(o.points,q)||m.objects.some(c=>c.floorOwner===o.id&&covers(c.points,q)))continue
+   if(m.objects.some(a=>a.stairs?.slab===o.id&&a.stairs.cuts?.some(c=>c.points?covers(c.points,q):q.x>=c.west&&q.x<=c.east&&q.y>=c.south&&q.y<=c.north)))continue
+   h=Math.min(h,o.y-p.y-(o.depth||.5)-.025)
+  }
+  for(const {points,y,roof,holes} of faces){
+   if(!covers(points,q)||holes?.some(ring=>covers(ring,q)))continue
+   const limit=y+roof.intercept+q.x*roof.gradient.x+q.y*roof.gradient.y-p.y-.025
+   if(limit>s)h=Math.min(h,limit)
+  }
+ }
+ check(h>0,'Pillar does not fit')
+ return h
+}
+// Obtain slopes through the public authoring API only. No mesh data enters the draft.
+export async function fitPillars(m,v){
+ const pillars=m.fixtures.filter(f=>f.mount&&f.asset.endsWith('pillar'))
+ if(!pillars.length)return []
+ const roofs=m.objects.filter(o=>o.roof)
+ if(!roofs.length)return []
+ const faces=(await Promise.all(roofs.map(async o=>(await v.roofFaces(o)).map(face=>({...face,y:o.y,holes:o.roof.holes}))))).flat()
+ return pillars.map(f=>[f,pillarHeight(m,f,faces)]).filter(([f,h])=>f.height!==h)
+}
+export function prepare(m,api){
+ if(m.terrain)check(m.terrain.w>0&&m.terrain.h>0&&m.terrain.w<=600&&m.terrain.h<=600,'Terrain must fit within 600 ft per side')
+ for(const o of m.objects){
+  if(o.kind==='Wall'||o.stairs)check(o.rise>0&&o.rise<=200,'Rise must be between 0 and 200 ft')
+  if(o.depth!=null)check(o.depth>=0&&o.depth<=500,'Check slab depth')
+  sample(o);validPath(o)
+  if(o.kind==='Stairs'&&o.authored)stairs(m,o)
+  if(o.roof&&o.openings?.length)check(api.authoring.roofClear(o),'Opening does not fit under this roof. Raise the ridge or narrow the opening.')
+  if(o.roof&&!o.roof.cone&&o.kind!=='Patch')check(o.points.length===4,'Roof needs four corners')
+ }
+ for(const o of [...m.rooms,...m.zones,...m.portals]){
+  if(o.vertices){
+   check(o.vertices.length>=3&&o.height>.05,'Define an aperture with height and width')
+   const [a,b]=o.points
+   check(dist(a,b)>.05&&o.vertices.every(p=>nearest(o,flat(p)).gap<.01),'Keep portal points in a vertical plane')
+  }
+  validPath(o);if(o.kind==='Room')check(o.top>o.y,'Room needs positive height')}
+ validCuts(m);doors(m);portals(m)
+ for(const f of m.fixtures.filter(f=>f.mount)){
+  check(f.mount.scale>0&&f.mount.scale<=25,'Prop scale must be positive and at most 25')
+  if(f.asset.endsWith('pillar'))f.height=pillarHeight(m,f)
+ }
+ for(const f of m.fixtures)if(f.rail){
+  check(f.rail.nodes.length>=2&&f.rail.nodes.every((x,i)=>Number.isFinite(x)&&x>=0&&(!i||x>f.rail.nodes[i-1])),'Use increasing rail stations')
+  const host=find(m,f.host)
+  if(f.authored){
+   const r=f.rail
+   check(f.scale>0&&f.scale<=25&&Math.abs(r.side)===1,'Use rail side 1 or -1 and a positive scale up to 25')
+   check(r.gaps.every(i=>Number.isInteger(i)&&i>=0&&i<r.nodes.length-1),'Choose existing rail spans for gaps')
+   if(host?.stairs){
+    const total=length(host)
+    if(r.fullLength!=null&&Math.abs(r.nodes.at(-1)-r.fullLength)<.001){
+     r.nodes=r.nodes.map(d=>d*total/r.fullLength)
+     r.fullLength=total
+    }
+    check(r.nodes.at(-1)<=total+.001,'Shorten rail stations to fit the stair')
+   }
+  }
+  if(!host&&!f.mount)continue // Original Copper Stair includes a detached rail record. Preserve it inert.
+  check(host&&(!f.rail.guide||find(m,f.rail.guide)),'Remove dependent rail first')
+  if(f.authored)f.mount={center:xyz(host.points[0],host.y),heading:0,scale:1}
+ }
+ const errors=api.validate(m)
+ check(!errors.length,errors.join(', '))
+ return m
+}
+export function joinRails(m,a,b){
+ check(a?.rail&&b?.rail&&a!==b&&a.host===b.host&&(a.rail.guide||'')===(b.rail.guide||''),'Select two rails on the same guide')
+ check(a.scale===b.scale&&a.rail.side===b.rail.side,'Match rail sides and scales first')
+ const [left,right]=[a.rail,b.rail].sort((u,v)=>u.nodes[0]-v.nodes[0])
+ const gap=right.nodes[0]-left.nodes.at(-1)
+ check(gap>=-.0001,'Rail spans overlap')
+ const bridge=gap>.0001,shift=left.nodes.length-(bridge?0:1)
+ a.rail.nodes=[...left.nodes,...right.nodes.slice(bridge?0:1)]
+ a.rail.gaps=[...left.gaps,...right.gaps.map(i=>i+shift)]
+ m.fixtures=m.fixtures.filter(f=>f!==b)
+}
+export function remove(m,id){
+ const obj=find(m,id)
+ if(!obj)return
+ const ids=new Set([id,...m.objects.filter(o=>o.floorOwner===id).map(o=>o.id)])
+ if(obj.bundle)for(const f of m.fixtures)if(f.bundle===obj.bundle)ids.add(f.id)
+ for(const key of ['objects','fixtures','rooms','portals','zones'])m[key]=m[key].filter(o=>!ids.has(o.id)&&!ids.has(o.host)&&!ids.has(o.rail?.guide))
+}
+export function transform(m,id,dx,dy,dz,angle=0,scale=1){
+ const o=find(m,id),p=pos(o),c=Math.cos(angle),s=Math.sin(angle)
+ const move=q=>({x:p.x+dx+scale*((q.x-p.x)*c-(q.y-p.z)*s),y:p.z+dz+scale*((q.x-p.x)*s+(q.y-p.z)*c)})
+ const group=all(m).filter(f=>f===o||f.floorOwner===id||o.bundle&&f.bundle===o.bundle||f.host===id)
+ for(const f of group){
+  if(f.mount){
+   f.mount.center=xyz(move(flat(f.mount.center)),f.mount.center.y+dy)
+   f.mount.heading+=angle;f.mount.scale*=scale;f.scale=f.mount.scale
+  }else if(f.points){
+   check(f.kind!=='Patch','Trimmed roof patches are preserved in place')
+   f.points=f.points.map(move);f.y+=dy
+   if(f.top!=null)f.top+=dy
+   if(f.vertices)f.vertices=f.vertices.map(p=>xyz(move(flat(p)),p.y+dy))
+   if(f.knots)f.knots=f.knots.map(move)
+   for(const k of ['in','out'])if(f[k])f[k]=f[k].map(q=>q&&({x:scale*(q.x*c-q.y*s),y:scale*(q.x*s+q.y*c)}))
+   if(f.bends)f.bends=f.bends.map(q=>q&&move(q))
+   if(f.stairs)f.authored=true
+   for(const op of f.openings??[])op.distance*=scale
+  }
+ }
+}
+export function fixture(m,asset,p,heading=0,scale=1,count=4){
+ check(count>=1&&count<=6&&Number.isInteger(count)&&scale>0&&scale<=25,'Use 1–6 chairs and scale above 0 up to 25')
+ const bundle=asset==='Dining set'?uid():null
+ function add(asset,x,z,r){
+  const f={id:uid(),asset,bundle,scale,mount:{center:{x:p.x+scale*(x*Math.cos(heading)-z*Math.sin(heading)),y:p.y,z:p.z+scale*(z*Math.cos(heading)+x*Math.sin(heading))},heading:heading+r,scale}}
+  m.fixtures.push(f);return f
+ }
+ const f=add(bundle?'Table':asset,0,0,0)
+ if(bundle)for(let i=0;i<count;i++){
+  const side=i%2?1:-1
+  add('Chair',(Math.floor(i/2)-(Math.ceil(count/2)-1)/2)*2.3,side*2.65,side>0?Math.PI:0)
+ }
+ return f
+}
+export class History{
+ constructor(data,api){this.map=init(data);this.api=api;this.past=[];this.future=[]}
+ edit(fn){
+  const next=structuredClone(this.map)
+  fn(next);prepare(next,this.api)
+  this.past.push(this.map);if(this.past.length>50)this.past.shift()
+  this.future=[];this.map=next
+ }
+ undo(redo=false){
+  const [src,dst]=redo?[this.future,this.past]:[this.past,this.future]
+  if(src.length){dst.push(this.map);this.map=src.pop()}
+ }
+}

@@ -1,0 +1,60 @@
+# Kars Scene Editor 0.1.3
+
+A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
+
+## Requirements and installation
+
+Use Foundry VTT 14.371, Pathfinder Second Edition 8.7.2 and Kars 3D Support 0.2.4 with authoring API v1. The dependency floor is 0.2.2 for existing preview installations. Earlier public tags through 0.2.0 lack the required editor API. Use a trusted test world with a backup.
+
+1. In Foundry Setup, open Add-on Modules → Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install.
+2. Install the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json) in the same way. Enable both modules in Manage Modules and reload. For manual installation stop Foundry and extract each release ZIP under Data/modules so that each module ID folder directly contains its module.json.
+3. Keep 3D enabled. Use the active GM account. In Scenes, choose **New 3D scene** to view a gridless blank in Build. This leaves the active table alone. An existing map opens in Play. Activate only when ready to move the table.
+
+## Upgrade
+
+Export unfinished drafts, save a native Scene export and back up the world and old module folders. Update Support first and Scene Editor second. Restart and reload all clients. Check an existing scene in Play, then test edits and publication on a copy. Keep browser storage until draft recovery is verified.
+
+## First build
+
+- The default is a terrain-free floor. Click two opposite corners. Try the Coordinates field with `-20,-10 17.5,10`. Switch to Walls, choose Rect and repeat. Use Door on a straight wall, leaving at least half the opening width on each side. Window defaults to a 3 ft sill.
+- Set Base to 10 for an upper Floor, leaving part of the hall open. Return to Base 0. Draw stairs from the foot to a point on the upper floor and press Enter. Leave a clear 6 ft landing on both ends. A new editor-created scene gets its native upper Level on Publish. The first Level creation redraws Foundry and may return to Play. Existing Levels are retained. Existing scenes with a single Level can use native Level configuration or Support’s unlinked floor toggle.
+- Select a floor and Shift-click a second floor or choose it in the list. Preview a merge or cut and confirm the gold outline. To draw a new cutter select only the floor, then Cut floor. Select a hole to move its vertices or delete it. Stair openings follow their flight.
+- In Rooms choose Detect room volumes after changing walls. Inspect the list and correct room grouping or portal sides. A manual room covers its Base to Top. Room names and group membership are independent. Use Zones to link a hazard or set a destination. These links are setup data only.
+- Use Objects for furniture, presets and lights. Choose Edit to inspect a selection. Drag the colored axes, rotation or scale handles. Shift-select a second prop to group. Use the item list for obscured objects. To adjust a rail, edit distances along its path in feet and zero-based gap indices.
+- **Publish** writes one checked revision. **Play** or Tab leaves Build without publishing and releases the local scene lock. Disable the editor after publishing to test playback. Keep Support enabled.
+
+## Controls and recovery
+
+Tab is rebindable in Foundry under Kars Scene Editor. Click the board first if an input has focus. WASD pans, MMB orbits, Q/E rotate, O switches tactical view, and wheel zooms. G toggles the grid. F centers selection. Up/down change the work plane in 10 ft steps. Alt bypasses snap. C opens props. R turns a prop by 15°, Ctrl+wheel by 5°, Shift+wheel scales. Ctrl+wheel changes stair rise. Right-click removes the last draft point. Escape cancels the path. Delete removes the selection. Ctrl+Z/Y undo and redo. Ctrl+S publishes.
+
+Committed edits autosave as a local delta against a base snapshot in this browser profile. An unfinished drag or path is transient. Reopen Build in the same world, account and browser to resume. History is kept in memory for up to 50 edits per Build session. Export draft saves a recipe for recovery, distinct from native Scene export. On revision conflict export the draft, Discard, reopen the current scene and reapply wanted edits. Browser storage quotas apply. Keep native world backups.
+
+Only the edited scene is marked work in progress. Players retain their connections. The board lock is a cooperative UI safeguard, with heartbeat expiry. Use trusted users. It does not provide server-side access control, block macros or keep Scene flags secret.
+
+## Rollback
+
+Leave Build. Disable Scene Editor and reload for Support-only play. For native 2D recovery disable Support too. To return to a previous version, stop the test instance and restore both the prior world backup and the prior module folders. Older Support cannot interpret all new geometry. Retain a copy of new maps before rollback.
+
+## Known issues
+
+- Two storeys are the tested scope. Allow broad turns on curved stairs. Rectangular treads overlap at their inner corners. In Play, an upper floor can obscure tread picking from some camera positions. Change the camera or floor view.
+- Move openings off a roof before trimming it. Trimmed roof patches have limited subsequent editing. Terrain supports height samples and per-cell cliff overrides. Custom cliff profiles are unavailable.
+- Review automatic room grouping, nested outlines and portal sides. Hazard and teleport links store configuration. Party transfer, automatic discovery and hazard execution require separate integration.
+- Local draft history, presets and groups depend on the current browser profile. Keep backups. This version was tested locally. Remote performance and large-world use remain unverified.
+
+## Reusable groups
+
+Place a shelf, chest or other free props in Objects. Choose Edit, select one member and select the other from the second list. Group pair links them. Add part extends a group. Configure the members before grouping or ungroup to revise their individual transforms. The selected member is the pivot. Save group records a named copy in this GM's local browser profile for use on other scenes in the same world.
+
+Choose Objects → Groups, pick the saved name and click to place an independent instance. Placement yaw and scale are relative to the saved group. A copy receives new IDs and uses the new supporting floor. Select a member to move or rotate the group. Forget removes the catalog entry only. A published group has no dependency on the library or the editor.
+
+## Additional controls
+
+- Shift-click vertices, then move them together. With two vertices on a closed wall preview either arc. Review the surviving gold wall before confirming. Clear associated openings first.
+- Use Rail on a rim or stair. Select the rail to bisect, split, cut or restore spans. Select a stair with a linked slab to add a rail around the stair opening.
+- On Portal use Polygon, adjust Base before each point, then Finish. Keep the vertices on one vertical plane. In a wall's inspector, Secret allows side selection and explicit per-user discovery.
+- Drag a terrain brush, then release to apply the stroke as one undo step. Escape or dragging off the board cancels. Samples lets you Shift-click multiple points at 5 ft or 1 ft intervals. Set height replaces the base value and Offset adds to it.
+- For Road set Height before each point and Radius to half the width. Enter finishes. Under Terrain layers, choose a layer to edit its grade, shoulder or side heights. Bake layer writes that one layer to the base and reapplies the others. Bake layers commits the combined surface. Changes to the underlying terrain remain hidden where protected layers override it. Keep maps modest for local storage.
+- Edit an authored stair, select Curve and click away from the segment to bow it. Move its handles to refine the flight. Use broad bends. A full-length stair rail follows changes to the path. Select two rails with the same host, guide, scale and side and choose Join rails to bridge the gap between their ends.
+- In Objects, search by partial words or tags such as `#storage book`. Choosing a doorway, window, rail or light switches to the corresponding tool. Pillars fit under floors and roof faces at nine points around the base.
+- Use O for a near-vertical view over tall walls. In Build, the smaller roof visibility button shows the whole roof. The roof category chooses a construction tool.

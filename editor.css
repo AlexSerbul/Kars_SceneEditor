@@ -1,0 +1,82 @@
+#kars-workshop{
+ --ink:#f7eedf;--gold:#ffda8d;--edge:#ffffff21;--pad:11px;--gap:6px;--size:29px;
+ --room:calc(100dvh - 84px);
+ position:fixed;inset:62px auto auto 12px;z-index:65;display:grid;align-items:start;
+ grid-template-columns:54px minmax(0,1fr);gap:7px;width:min(302px,calc(100vw - 32px));
+ max-height:var(--room);color:var(--ink);font:14px/1.3 var(--font-primary,system-ui);
+ pointer-events:none;color-scheme:dark;text-align:left
+}
+#kars-workshop *{box-sizing:border-box;min-width:0}
+#kars-workshop .kw-card,#kars-workshop .tools button{
+ pointer-events:auto;background:linear-gradient(140deg,#26252dfc,#17171dfc);border:1px solid #aa957766;
+ box-shadow:0 3px 12px #0007,inset 0 1px #ffffff09;border-radius:6px
+}
+#kars-workshop .kw-card{display:flex;flex-direction:column;overflow:hidden;max-height:var(--room)}
+#kars-workshop .kw-head{flex:none;background:linear-gradient(115deg,#373139,#25232c);border-bottom:1px solid #ac926159;padding:var(--pad)}
+#kars-workshop .kw-scroll,#kars-workshop .tools{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9b896d55 transparent}
+#kars-workshop .kw-scroll{min-height:0}
+#kars-workshop .kw-section{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);padding:var(--pad)}
+#kars-workshop .kw-section+.kw-section{border-top:1px solid var(--edge)}
+#kars-workshop .kw-section:empty{display:none}
+#kars-workshop .kw-end{background:#11111677}
+#kars-workshop header,#kars-workshop .row,#kars-workshop label,#kars-workshop .kw-title{display:flex;align-items:center;gap:5px;margin:0}
+#kars-workshop header{margin-bottom:9px}
+#kars-workshop header strong{font:600 18px/1.1 var(--font-h2,Georgia);letter-spacing:.2px;color:#fff2ce}
+#kars-workshop header span,#kars-workshop .kw-title{font:600 11px/1.4 var(--font-primary,system-ui);text-transform:uppercase;letter-spacing:1.35px;color:var(--gold)}
+#kars-workshop header span{color:#91e0cb;letter-spacing:1px}
+#kars-workshop header button{margin-left:auto;width:auto;padding-inline:8px}
+#kars-workshop .kw-title{justify-content:space-between}
+#kars-workshop .kw-title span{font-size:12px;color:#c1b9b0;letter-spacing:0;text-transform:none}
+#kars-workshop .row{flex-wrap:wrap}
+#kars-workshop .row>*{flex:1 1 auto}
+#kars-workshop .row>label{flex:1 1 85px}
+#kars-workshop :is(button,select,input){
+ margin:0;min-height:var(--size);height:auto;width:100%;max-width:100%;padding:4px 6px;
+ border:1px solid #ffffff26;border-radius:4px;color:var(--ink);background:#ffffff0a;
+ font:400 13px/1.22 var(--font-primary,system-ui);white-space:normal;box-shadow:none;text-shadow:none;transition:none
+}
+#kars-workshop button{display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;overflow-wrap:anywhere}
+#kars-workshop .row>button{width:auto}
+#kars-workshop button i{margin:0;font-size:11px;color:inherit}
+#kars-workshop :is(button,select):hover{border-color:#d6b473;background-color:#443d36;color:#fff6da}
+#kars-workshop :is(input,button,summary,select):focus-visible{outline:2px solid #8bdfd4;outline-offset:-2px}
+#kars-workshop button.on,#kars-workshop .tools button.on{background:linear-gradient(#594632,#473521);border-color:#dcb675;color:#ffe9bc}
+#kars-workshop button.kw-primary{background:linear-gradient(#ffdea0,#dcad64);color:#251b10;font-weight:700}
+#kars-workshop :is(select,input){background:#101116;color:#fff7e8;height:var(--size);font-variant-numeric:tabular-nums}
+#kars-workshop select{cursor:pointer;white-space:nowrap;text-overflow:ellipsis}
+#kars-workshop label{font-size:13px;color:#dfd8cf;flex-wrap:wrap}
+#kars-workshop label input{flex:1 1 49px;width:49px}
+#kars-workshop input[type=color]{cursor:pointer;padding:2px}
+#kars-workshop small,#kars-workshop .kw-hint{display:block;color:#d2ccd0;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+#kars-workshop .kw-head small{margin-top:7px;color:#a8dfd2;max-height:12vh;overflow:auto}
+#kars-workshop .kw-head small:before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin:0 6px 2px 1px}
+#kars-workshop summary{font-size:13px;cursor:pointer;color:#e1cfb1}
+#kars-workshop details[open] summary{margin-bottom:5px}
+#kars-workshop hr{width:100%;margin:4px 0;border:0;border-top:1px solid var(--edge)}
+#kars-workshop .tools{display:flex;flex-direction:column;gap:4px;max-height:var(--room);pointer-events:auto;scrollbar-width:none}
+#kars-workshop .tools button{flex:none;flex-direction:column;height:clamp(42px,6.1vh,53px);font-size:12px;gap:4px;padding:2px;box-shadow:inset 0 1px #ffffff09}
+#kars-workshop .tools i{font-size:16px;color:#f2e4ce}
+#kars-workshop .tools .on i{color:var(--gold)}
+#kars-workshop .tools button:hover{border-color:var(--gold);background-color:#383039;filter:brightness(1.17)}
+@media(max-height:790px),(max-width:1100px){
+ #kars-workshop{top:49px;left:7px;--room:calc(100dvh - 58px);--pad:8px;--gap:4px;--size:26px;width:min(285px,calc(100vw - 14px));grid-template-columns:50px minmax(0,1fr);gap:5px}
+ #kars-workshop .tools button{font-size:11px}
+ #kars-workshop .kw-head button{padding-inline:4px}
+ #kars-workshop header strong{font-size:16px}
+}
+@media(max-height:500px){
+ #kars-workshop .kw-card{overflow:auto;overscroll-behavior:contain}
+ #kars-workshop .kw-scroll{overflow:visible;flex:none}
+}
+#kars-guides{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none}
+body.kars-building :is(#pause,#scene-controls,#hotbar,#players,#navigation,#scene-navigation){visibility:hidden!important}
+body.kars-building #kars3d .pawn-label{display:none!important}
+#kars-wip{position:fixed;inset:0;display:grid;place-items:center;pointer-events:auto;background:#10151c77;z-index:50}
+#kars-wip strong{background:#171e28ea;width:50vw;text-align:center;color:#ebd5a5;font:24px var(--font-primary);padding:2em}
+#kars-switch{position:fixed;left:95px;bottom:78px;z-index:42;pointer-events:auto;width:auto;background:#18232d;color:#f4d59a;padding:5px 12px;border:1px solid #9f8961}
+.kars-directory{display:flex;gap:4px;margin:5px}.kars-directory button{flex:1}
+
+
+
+#kars-workshop .kw-head .kw-alert{color:#ffca8d}
+#kars-guides text{font-family:var(--font-primary,system-ui);font-variant-numeric:tabular-nums}

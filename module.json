@@ -1,0 +1,42 @@
+{
+  "id": "kars-scene-editor",
+  "title": "Kars Scene Editor",
+  "version": "0.1.3",
+  "description": "GM construction, drafts and publication for Kars 3D Support.",
+  "compatibility": {
+    "minimum": "14.371",
+    "verified": "14.371",
+    "maximum": "14"
+  },
+  "relationships": {
+    "requires": [
+      {
+        "id": "kars-3d-support",
+        "type": "module",
+        "compatibility": {
+          "minimum": "0.2.2"
+        },
+        "manifest": "https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json"
+      }
+    ],
+    "systems": [
+      {
+        "id": "pf2e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "8.7.2",
+          "maximum": "8.7.2"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "editor.mjs"
+  ],
+  "styles": [
+    "editor.css"
+  ],
+  "url": "https://github.com/AlexSerbul/Kars_SceneEditor",
+  "manifest": "https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json",
+  "download": "https://github.com/AlexSerbul/Kars_SceneEditor/releases/download/v0.1.3/kars-scene-editor.zip"
+}

@@ -1,3 +1,4 @@
+import {openingGuide} from './roofs.mjs'
 import {flat,xyz,outline,at,lerp,dist} from './paths.mjs'
 import {pos} from './model.mjs'
 export function draw(w){
@@ -54,10 +55,10 @@ export function draw(w){
   if(o.points){
    path(o.points,o.y,gold,o.closed,2.5)
    for(const op of o.openings??[]){
-    const [x,y]=project(at(o,op.distance),o.y)
+    const [x,y]=project(at(openingGuide(o),op.distance),o.y)
     dot([x,y],'#f8af6e',6);w.handles.push({x,y,opening:op.id})
    }
-   if(w.category==='Select')for(const [i,p] of (o.knots??o.points).entries()){
+   if(w.category==='Select'&&o.kind!=='Patch')for(const [i,p] of (o.knots??o.points).entries()){
     const [x,y]=project(w.drag?.index===i?w.cursor:p,o.y)
     dot([x,y],w.vertices?.includes(i)||i===w.vertex?'white':gold,5)
     w.handles.push({x,y,index:i})
@@ -90,11 +91,21 @@ export function draw(w){
    const h=m.terrain.samples?.[p.index]??0
    dot(project(p,h),gold,5,h.toFixed(2)+' ft')
   }
+  if(w.tool==='Section'&&w.cliffCells.length){
+   const t=m.terrain
+   const step=Math.max(1,Math.ceil(w.cliffCells.length/500))
+   for(let i=0;i<w.cliffCells.length;i+=step){
+    const [a,b]=w.cliffCells[i].split(',').map(Number)
+    const p={x:t.west+a+.5,z:t.south+b+.5}
+    dot(v.project({...p,y:w.api.terrainHeight(t,p)}),gold,3)
+   }
+  }
   if(w.paint)path(w.paint.points,y,gold,false,3)
   if(w.cursor&&['Raise','Lower','Smooth','Level'].includes(w.tool)){
    path(Array.from({length:48},(_,i)=>({x:w.cursor.x+w.brush*Math.cos(i*Math.PI/24),y:w.cursor.y+w.brush*Math.sin(i*Math.PI/24)})),y,'#70eed9',true,2)
   }
  }
+ if(w.railStart)dot(project(w.railStart.point),gold,6,'Rail start')
  if(w.cursor){
   const pts=w.pts.concat(w.cursor),last=w.pts.at(-1)
   if(last&&w.tool==='Portal'&&w.polygon)html+='<polyline points="'+pts.map(p=>project(p,p.elevation??y).join(',')).join(' ')+'" stroke="#70eed9" fill="none" stroke-width="2"/>'

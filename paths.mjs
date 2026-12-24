@@ -112,10 +112,14 @@ export function booleanFloor(m,a,b,cut){
  for(const node of tree.Childs().sort((u,v)=>Math.abs(C.Clipper.Area(v.Contour()))-Math.abs(C.Clipper.Area(u.Contour()))))visit(node)
  check(shapes.length&&(cut||shapes.filter(o=>o.kind==='Floor').length===1),'Keep solid floor or merge touching floors')
  const ids=[a.id,...b.kind==='Floor'?[b.id]:[]]
- check(!m.fixtures.some(f=>f.rail&&ids.includes(f.host)),'Remove perimeter rails before changing the outline')
+ for(const f of m.fixtures.filter(f=>f.rail&&ids.includes(f.host))){
+  const guide=m.objects.find(o=>o.id===(f.rail.guide||f.host))
+  if(guide?.stairs)continue
+  check(guide&&remapRail(f,guide,shapes),'A rail crosses a removed edge. Shorten it or split it before changing this floor.')
+ }
  m.objects=m.objects.filter(o=>!ids.includes(o.id)&&!ids.includes(o.floorOwner)).concat(shapes)
  for(const o of m.objects)if(o.stairs&&ids.includes(o.stairs.slab))o.stairs.slab=a.id
- for(const f of m.fixtures)if(ids.includes(f.host))f.host=a.id
+ for(const f of m.fixtures)if(ids.includes(f.host)&&(!f.rail||m.objects.find(o=>o.id===f.rail.guide)?.stairs))f.host=a.id
  return shapes
 }
 
@@ -179,4 +183,35 @@ export function withoutArc(wall,first,last){
   return {...op,distance:hit.distance}
  })
  return next
+}
+
+// A boolean can rotate the start or reverse the winding of the boundary.
+// Preserve stations only if the new boundary follows the same physical run.
+function remapRail(f,guide,shapes){
+ const r=f.rail,start=r.nodes[0],end=r.nodes.at(-1),total=length(guide)
+ const wrap=(d,n)=>(d%n+n)%n
+ const knots=[start,end]
+ for(const {offset} of runs(guide))for(const d of [offset,offset+total])if(d>start&&d<end)knots.push(d)
+ const source=d=>at(guide,wrap(d,total))
+ for(const ring of shapes){
+  const size=length(ring)
+  if(end-start>size+.001)continue
+  for(const sign of [1,-1]){
+   const first=sign===1?start:end,hit=nearest(ring,source(first))
+   if(hit.gap>.001)continue
+   const station=d=>hit.distance+sign*(d-first)
+   // Exact comparison at all breakpoints of both piecewise linear runs.
+   const checks=knots.slice()
+   for(const {offset} of runs(ring)){
+    const d=first+sign*wrap(offset-hit.distance,size)
+    if(d>start&&d<end)checks.push(d)
+   }
+   if(!checks.every(d=>dist(source(d),at(ring,wrap(station(d),size)))<.002))continue
+   const nodes=r.nodes.map(station)
+   if(sign===-1){nodes.reverse();r.gaps=r.gaps.map(i=>nodes.length-2-i).reverse()}
+   r.nodes=nodes;f.host=ring.floorOwner??ring.id;r.guide=ring.floorOwner?ring.id:''
+   return true
+  }
+ }
+ return false
 }

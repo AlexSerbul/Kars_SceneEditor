@@ -1,3 +1,4 @@
+import {applySection,splitSection} from './cliffs.mjs'
 import {matches,pickAsset} from './catalog.mjs'
 import {sculpt,grade,brushes,bake,changeSamples,maxGrade} from './landscape.mjs'
 import {library,capture,remember,forget} from './prefabs.mjs'
@@ -25,9 +26,9 @@ export function panel(w){
  const prop=(name,key,type='number')=>field(name,o[key],v=>edit(a=>{a[key]=v;if(a.stairs)a.authored=true}),type)
  const hints={
   Select:'Click an item. Shift-click to select a second.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
-  Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:'Click a slab edge, cut rim or stair.',
+  Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.railStart?'Click the same rim to finish the span.':w.railRange?'Click the start of the rail. Follow the rim in drawing order.':'Click a slab edge, cut rim or stair.',
   Stairs:'Click the foot and top. Ctrl + wheel adjusts rise.',Prop:'Click to place. R rotates the prop.',Light:'Click to place a light above the work plane.',
-  Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set the base height.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
+  Section:'Click a cliff to inspect and edit the connected section.',Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set Base. Shift-click a stair through its upper slab.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
  }
  const hint=w.pending?'Review the gold outline before confirming.':hints[t]??(brushes.includes(t)?'Drag to paint. Release to apply. Esc cancels.':t==='Road'?'Set Height before each point. Radius is half the road width.':t==='Breakline'?'Draw a path with separate left and right heights.':cat==='Terrain'?'Click the map to apply the selected tool.':w.mode==='Rect'?'Click opposite corners to draw a rectangle.':w.mode==='Circle'?'Click the center, then set the radius.':'Click corners. Enter to finish.')
  let html='<div class="tools" role="group" aria-label="Build tools">'+Object.entries(tools).map(([c,[glyph]])=>btn(icon(glyph)+c,()=>w.choose(c),cat===c).replace('<button ','<button aria-pressed="'+(cat===c)+'" ')).join('')+'</div>'
@@ -47,7 +48,7 @@ export function panel(w){
  if(t==='Portal')html+=toggle('Polygon · change Base per point','polygon')
  if(t==='Door')html+=row(toggle('Leaf','leaf'),toggle('Double','double'),toggle('Arch','arch'))
  if(t==='Stairs')html+=row(toggle('Filled','filled'))
- if(t==='Rail')html+=row(num('Side ±1','side'),num('Scale','scale'))
+ if(t==='Rail')html+=row(num('Side ±1','side'),num('Scale','scale'))+btn('Start and end',()=>{w.railRange=!w.railRange;w.railStart=null;w.render()},w.railRange)
  if(t==='Groups'){
   const presets=library(),current=presets.find(p=>p.id===w.prefab)
   html+=select([['','Saved group prefabs'],...presets.map(p=>[p.id,p.name])],w.prefab,v=>{w.prefab=v;w.rotation=0;w.scale=1;w.render()})
@@ -76,8 +77,8 @@ export function panel(w){
  }
  if(cat==='Zones')html+=select(['Box','Cylinder','Sphere'],w.zone,v=>{w.zone=v;w.render()})
  if(cat==='Terrain'&&m.terrain){
-  html+=select(['Terrain','Sample','Samples','Raise','Lower','Level','Smooth','Shelf','Road','Breakline','Cliff','Slope','Auto'],t,k=>w.choose('Terrain',k))
-  if(!['Cliff','Slope','Auto','Terrain','Sample','Samples'].includes(t))html+=row(num(t==='Breakline'?'Left':'Height','height'),t==='Shelf'?'':num('Radius','brush'))
+  html+=select(['Terrain','Sample','Samples','Raise','Lower','Level','Smooth','Shelf','Road','Breakline','Cliff','Slope','Auto','Section'],t,k=>w.choose('Terrain',k))
+  if(!['Cliff','Slope','Auto','Section','Terrain','Sample','Samples'].includes(t))html+=row(num(t==='Breakline'?'Left':'Height','height'),t==='Shelf'?'':num('Radius','brush'))
   if(t==='Samples'){
    html+=row(toggle('1 ft','fine'),num('Height','height'))
    html+='<div class="kw-hint">'+w.samples.length+' selected · '+(w.fine?1:5)+' ft spacing</div>'
@@ -94,7 +95,17 @@ export function panel(w){
    for(const [i,p] of w.pts.entries())html+=field('Point '+(i+1),p.grade,v=>{p.grade=v;w.render()})
   }
   if(['Shelf','Road','Breakline'].includes(t))html+=row(btn('Finish layer',()=>w.finish()),btn('Back',()=>{w.pts.pop();w.render()}))
-  if(['Cliff','Slope','Auto'].includes(t)){
+  if(t==='Cliff'||t==='Section'&&w.cliffCells.length){
+   html+='<div class="kw-title">Rock bands</div>'
+   html+=row(num('Inset','profile'),num('Scale','bandScale'))+num('Angle °','bandAngle')
+   html+=select([['0','Slate'],['1','Dark rock'],['2','Light rock']],String(w.shade),v=>{w.shade=+v;w.render()})
+   if(t==='Section'){
+    html+='<div class="kw-hint">'+w.cliffCells.length+' cells selected</div>'
+    html+=row(btn('Apply bands',()=>w.edit(n=>applySection(n.terrain,w.cliffCells,w))),btn('Split section',()=>w.edit(n=>splitSection(n.terrain,w.cliffCells,w))))
+    html+=row(btn('Keep slope',()=>w.edit(n=>applySection(n.terrain,w.cliffCells,w,'Slope'))),btn('Reset auto',()=>w.edit(n=>applySection(n.terrain,w.cliffCells,w,'Auto'))))
+   }
+  }
+  if(['Cliff','Slope','Auto','Section'].includes(t)){
    html+=row(...['walkLimit','cliffLimit'].map((k,i)=>field(i?'Cliff °':'Walk °',m.terrain[k]??60+i,v=>w.edit(n=>n.terrain[k]=Math.min(90,Math.max(1,v))))))
    html+=btn('Auto cliffs',()=>w.edit(n=>n.terrain.autoCliff=m.terrain.autoCliff===false),m.terrain.autoCliff!==false)
    html+=field('Rock','#'+(m.terrain.rock??0x858581).toString(16).padStart(6,'0'),v=>w.edit(n=>n.terrain.rock=parseInt(v.slice(1),16)),'color')
@@ -149,7 +160,7 @@ export function panel(w){
    }
    if(o.kind==='FloorCut')html+=btn('Parent floor',()=>w.select(o.floorOwner))
    if(o.points&&o.kind!=='Patch')html+=row(btn('Remove point',()=>edit(a=>{(a.knots??a.points).splice(w.vertex,1);a.bends?.splice(w.vertex,1);a.in?.splice(w.vertex,1);a.out?.splice(w.vertex,1);if(a.stairs){a.authored=true;a.levels?.splice(w.vertex,1);if(a.levels){const base=a.levels[0];a.levels=a.levels.map(h=>h-base)}}})),btn('Straighten',()=>edit(a=>{a.bends=[];a.in=[];a.out=[]})))
-   if(o.kind==='Wall'||o.stairs||o.roof)html+=prop('Rise','rise')
+   if(o.kind==='Wall'||o.stairs||o.roof&&o.kind!=='Patch')html+=prop('Rise','rise')
    if(o.stairs?.slab)html+=btn('Rail stair opening',()=>w.rim())
    if(o.stairs)html+=prop('Width','width')+field('Heights',o.levels?.join(',')??'',v=>edit(a=>{a.levels=v?v.split(',').map(Number):null;a.authored=true}),'text')
    if(o.roof&&!o.roof.cone)html+=btn(find(m,w.second)?.roof?'Join roofs':'Trim by outline',()=>w.roofTrim())
@@ -211,7 +222,8 @@ export function panel(w){
     const update=fn=>edit(a=>fn(a.openings.find(p=>p.id===op.id)))
     html+='<hr>'+(op.window?'Window':'Doorway')
     html+=row(field('At',op.distance,v=>update(p=>p.distance=v)),field('Width',op.width,v=>update(p=>p.width=v)))
-    html+=row(field('High',op.height,v=>update(p=>p.height=v)),btn('Remove',()=>edit(a=>a.openings=a.openings.filter(p=>p.id!==op.id))))
+    html+=row(field('High',op.height,v=>update(p=>p.height=v)),btn('Remove',()=>edit(a=>a.openings.splice(a.openings.findIndex(p=>p.id===op.id),1))))
+    html+=btn('Arched',()=>update(p=>p.arch=!p.arch),op.arch)
     if(!op.window)html+=row(btn('Leaf',()=>update(p=>p.leaf=!p.leaf),op.leaf),btn('Secret',()=>update(p=>p.secret=!p.secret),op.secret),btn('Swing',()=>update(p=>p.reverse=!p.reverse)))
     if(op.secret&&op.leaf){
      html+=select([['both','Conceal both sides'],['from','Conceal from side A'],['to','Conceal from side B']],op.secretSide??'both',v=>update(p=>p.secretSide=v))

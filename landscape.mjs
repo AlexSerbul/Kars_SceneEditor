@@ -1,3 +1,4 @@
+import {rock,stone} from './cliffs.mjs'
 import {nearest,contains,check,uid,dist,runs} from './paths.mjs'
 export const brushes=['Raise','Lower','Level','Smooth','Cliff','Slope','Auto']
 const face=tool=>['Cliff','Slope','Auto'].includes(tool)
@@ -14,11 +15,12 @@ function bounds(t,pts,r,fn){
  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)fn(x+z*(t.w+1),{x:t.west+x,y:t.south+z},x,z)
 }
 // Accumulate one influence per vertex so the stroke is independent of pointer event rate.
-export function stroke(t,tool,pts,height,radius){
+export function stroke(t,tool,pts,height,radius,style=stone){
  init(t)
  check(brushes.includes(tool)&&pts.length,'Choose a terrain brush')
  if(face(tool)){
   const cells=new Map((t.faces??[]).map(f=>[f.cell,f]))
+  const settings=tool==='Cliff'?rock(style):{}
   let hit=false
   for(const {a,b,l} of runs({points:[pts[0],...pts]})){
    const n=Math.max(1,Math.ceil(l*2))
@@ -28,7 +30,7 @@ export function stroke(t,tool,pts,height,radius){
     hit=true
     const cell=x+','+z
     if(tool==='Auto')cells.delete(cell)
-    else cells.set(cell,{cell,mode:tool})
+    else cells.set(cell,{cell,mode:tool,...settings})
    }
   }
   check(hit,'Pick a terrain cell')

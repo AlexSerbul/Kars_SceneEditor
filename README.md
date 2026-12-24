@@ -1,10 +1,10 @@
-# Kars Scene Editor 0.1.3
+# Kars Scene Editor 0.1.4
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
 ## Requirements and installation
 
-Use Foundry VTT 14.371, Pathfinder Second Edition 8.7.2 and Kars 3D Support 0.2.4 with authoring API v1. The dependency floor is 0.2.2 for existing preview installations. Earlier public tags through 0.2.0 lack the required editor API. Use a trusted test world with a backup.
+Use Foundry VTT 14.371, Pathfinder Second Edition 8.7.2 and Kars 3D Support 0.2.5 or later with authoring API v1. Earlier releases lack the required stair, cliff and trimmed-roof behavior. Use a trusted test world with a backup.
 
 1. In Foundry Setup, open Add-on Modules → Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install.
 2. Install the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json) in the same way. Enable both modules in Manage Modules and reload. For manual installation stop Foundry and extract each release ZIP under Data/modules so that each module ID folder directly contains its module.json.
@@ -37,8 +37,8 @@ Leave Build. Disable Scene Editor and reload for Support-only play. For native 2
 
 ## Known issues
 
-- Two storeys are the tested scope. Allow broad turns on curved stairs. Rectangular treads overlap at their inner corners. In Play, an upper floor can obscure tread picking from some camera positions. Change the camera or floor view.
-- Move openings off a roof before trimming it. Trimmed roof patches have limited subsequent editing. Terrain supports height samples and per-cell cliff overrides. Custom cliff profiles are unavailable.
+- Two storeys are the tested scope. Allow broad turns on curved stairs. Rectangular treads overlap at their inner corners. Use Shift when the linked slab obscures a step. A different floor can still obstruct the ray.
+- Cone roofs stay separate. A cut that removes any part of an opening is rejected. Legacy trimmed roofs need intact source eaves for opening placement. Shorten a rail before removing the part of the boundary it follows.
 - Review automatic room grouping, nested outlines and portal sides. Hazard and teleport links store configuration. Party transfer, automatic discovery and hazard execution require separate integration.
 - Local draft history, presets and groups depend on the current browser profile. Keep backups. This version was tested locally. Remote performance and large-world use remain unverified.
 
@@ -51,7 +51,10 @@ Choose Objects → Groups, pick the saved name and click to place an independent
 ## Additional controls
 
 - Shift-click vertices, then move them together. With two vertices on a closed wall preview either arc. Review the surviving gold wall before confirming. Clear associated openings first.
-- Use Rail on a rim or stair. Select the rail to bisect, split, cut or restore spans. Select a stair with a linked slab to add a rail around the stair opening.
+- To reach a step behind its own slab in Play, use Shift + right-click or Shift + left-click during movement. In Build choose Terrain → Sample and Shift-click the tread. Normal selection still respects the visible floor.
+- To edit a trimmed gable or shed, choose Walls → Door or Window at the roof base. Place the aperture along the original wall line. Patches share one opening list and one swing state. Use Edit for the dimensions or arch. Moving a trimmed roof moves its related faces together. Preview a new cut and confirm only after checking the remaining faces.
+- In Terrain choose Cliff and set Inset (0–0.45), Scale in feet, Angle in degrees and shade. Paint directly, or use Section to select connected steep cells, edit the bands and choose Apply bands. Split section separates two regions. Keep slope and Reset auto change the selected cells. If a large section exceeds the mesh limit, split it or choose zero inset.
+- Use Rail on a rim or stair. For a partial span choose Start and end and click twice on the same guide. Closed rims follow the outline in drawing order. A floor cut or merge preserves the rail if its full run survives. Select the rail to bisect, split, cut or restore spans. Select a stair with a linked slab to add a rail around the stair opening.
 - On Portal use Polygon, adjust Base before each point, then Finish. Keep the vertices on one vertical plane. In a wall's inspector, Secret allows side selection and explicit per-user discovery.
 - Drag a terrain brush, then release to apply the stroke as one undo step. Escape or dragging off the board cancels. Samples lets you Shift-click multiple points at 5 ft or 1 ft intervals. Set height replaces the base value and Offset adds to it.
 - For Road set Height before each point and Radius to half the width. Enter finishes. Under Terrain layers, choose a layer to edit its grade, shoulder or side heights. Bake layer writes that one layer to the base and reapplies the others. Bake layers commits the combined surface. Changes to the underlying terrain remain hidden where protected layers override it. Keep maps modest for local storage.

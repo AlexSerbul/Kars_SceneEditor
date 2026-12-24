@@ -1,4 +1,5 @@
-import {runs,nearest,contains,center,uid,at,lerp,xyz,dist} from './paths.mjs'
+import {openingHosts} from './roofs.mjs'
+import {runs,nearest,contains,uid,at,lerp} from './paths.mjs'
 // Split T and X junctions before walking the left face of each directed edge.
 export function faces(walls){
  const edges=walls.flatMap(runs),nodes=new Map(),seen=new Set(),result=[]
@@ -49,18 +50,45 @@ export function faces(walls){
 export function detect(m){
  const walls=m.objects.filter(o=>o.kind==='Wall')
  const levels=[...new Set(walls.flatMap(o=>[o.y,o.y+o.rise]).concat(m.objects.filter(o=>o.kind==='Floor').map(o=>o.y)))].sort((a,b)=>a-b)
- for(const r of m.rooms)if(r.auto)r.orphan=true
+ // Match by shared plan area. A vertex average can be outside a concave
+ // room or inside a smaller, enclosed room.
+ const C=globalThis.ClipperLib
+ const poly=points=>points.map(({x,y})=>({X:Math.round(1000*x),Y:Math.round(1000*y)}))
+ const size=points=>Math.abs(C.Clipper.Area(poly(points)))
+ const overlap=(p,q)=>{
+  const clip=new C.Clipper(),out=[]
+  clip.AddPath(poly(p),C.PolyType.ptSubject,true)
+  clip.AddPath(poly(q),C.PolyType.ptClip,true)
+  clip.Execute(C.ClipType.ctIntersection,out)
+  return Math.abs(out.reduce((n,r)=>n+C.Clipper.Area(r),0))
+ }
+ const old=m.rooms.filter(r=>r.auto)
+ const candidates=[],pairs=[]
  for(let i=1;i<levels.length;i++){
   const y=levels[i-1],top=levels[i]
   for(const points of faces(walls.filter(w=>w.y<=y&&w.y+w.rise>=top))){
-   const p=center(points)
-   if(m.rooms.some(r=>!r.auto&&r.y<=y&&r.top>=top&&contains(r.points,p)))continue
-   let r=m.rooms.filter(r=>r.auto&&r.orphan&&r.y===y&&(contains(r.points,p)||contains(points,center(r.points))))
-    .sort((a,b)=>dist(center(a.points),p)-dist(center(b.points),p))[0]
-   if(!r){r={id:uid(),kind:'Room',name:'Room '+(m.rooms.length+1),auto:true};m.rooms.push(r)}
-   Object.assign(r,{points,y,top,closed:true,orphan:false,group:r.override||r.id})
+   const area=size(points)
+   if(!area||m.rooms.some(r=>!r.auto&&r.y<=y&&r.top>=top&&overlap(points,r.points)>=area*.99999))continue
+   const face={points,y,top}
+   candidates.push(face)
+   for(const room of old){
+    if(Math.abs(room.y-y)>.001)continue
+    const shared=overlap(points,room.points)
+    if(shared>0)pairs.push({face,room,score:shared/(area+size(room.points)-shared),active:!room.orphan})
+   }
   }
  }
+ for(const r of old)r.orphan=true
+ for(const {face,room} of pairs.sort((a,b)=>b.score-a.score||Number(b.active)-Number(a.active))){
+  if(face.room||!room.orphan)continue
+  face.room=room;room.orphan=false
+ }
+ for(const {points,y,top,room} of candidates){
+  const r=room??{id:uid(),kind:'Room',name:'Room '+(m.rooms.length+1),auto:true}
+  if(!room)m.rooms.push(r)
+  Object.assign(r,{points,y,top,closed:true,orphan:false,group:r.override||r.id})
+ }
+ orderRooms(m)
  const live=m.rooms.filter(r=>!r.orphan)
  m.gaps=[]
  for(const a of live)for(const b of live){
@@ -75,6 +103,13 @@ export function detect(m){
    return out
   }
   let core=combine([path(a.points)],[path(b.points)],C.ClipType.ctIntersection)
+  // Earlier volumes own the overlap in Support. Exclude their area
+  // before suggesting any vertical connection to a surrounding room.
+  for(const room of [a,b])for(const prior of live){
+   if(prior===room)break
+   const level=room===a?room.top-.0001:room.y
+   if(prior.y<=level&&prior.top>level)core=combine(core,[path(prior.points)],C.ClipType.ctDifference)
+  }
   let openings=core
   for(const floor of floors){
    const solid=[path(floor.points),...m.objects.filter(c=>c.floorOwner===floor.id).map(c=>path(c.points))]
@@ -98,14 +133,22 @@ export function detect(m){
   if(broad&&!a.override&&!b.override)for(const r of live.filter(r=>r.group===b.group&&!r.override))r.group=a.group
  }
 }
+// Support v1 resolves the first containing volume. Give an enclosed room
+// priority over its surrounding volume, including after a manual resize.
+function orderRooms(m){
+ const area=r=>Math.abs(r.points.reduce((n,p,i)=>n+p.x*r.points.at(i-1).y-p.y*r.points.at(i-1).x,0))
+ m.rooms.sort((a,b)=>Number(!!a.orphan)-Number(!!b.orphan)||area(a)-area(b))
+}
 export function portals(m){
+ orderRooms(m)
  for(const p of m.portals)if(p.auto)p.orphan=true
- for(const w of m.objects.filter(o=>o.kind==='Wall'||o.roof&&o.openings?.length))for(const op of w.openings){
+ for(const w of openingHosts(m))for(const op of w.openings){
   op.id??=uid()
   const a=at(w,op.distance-op.width/2),b=at(w,op.distance+op.width/2),c=lerp(a,b,.5)
   const side=sign=>{
    const pos={x:c.x+sign*(b.y-a.y)/op.width,y:c.y-sign*(b.x-a.x)/op.width}
-   return m.rooms.find(r=>!r.orphan&&r.y<=w.y&&r.top>w.y&&contains(r.points,pos))?.id??'outside'
+   const sill=w.y+(op.window?3:0)
+   return m.rooms.find(r=>!r.orphan&&r.y<=sill&&r.top>sill&&contains(r.points,pos))?.id??'outside'
   }
   let p=m.portals.find(p=>p.opening===op.id)
   if(!p){p={id:uid(),auto:true,opening:op.id};m.portals.push(p)}

@@ -1,8 +1,9 @@
+import {stone,section} from './cliffs.mjs'
 import {uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,withoutArc,length,at,runs} from './paths.mjs'
 import {find,all,pos,fixture,transform,remove,prepare,fitPillars} from './model.mjs'
 import {instantiate,library} from './prefabs.mjs'
 import {sculpt,brushes,stroke,samplePoint} from './landscape.mjs'
-import {trim} from './roofs.mjs'
+import {trim,openingGuide} from './roofs.mjs'
 import {draw} from './overlay.mjs'
 import {panel} from './panel.mjs'
 export const tools={
@@ -18,7 +19,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Table',grid:true,snap:2.5,roof:false,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
+  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Table',grid:true,snap:2.5,roof:false,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -51,7 +52,7 @@ export class Workbench{
   this.h.edit(fn);this.sync()
  }
  sync(){
-  this.endStroke();this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
+  this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
   this.save();this.v.preview(this.m);this.render()
   const map=this.m
   this.fitting=fitPillars(map,this.v).then(updates=>{
@@ -76,7 +77,7 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
-  check(!this.pts.length&&!this.pending,'Finish or cancel the current outline first')
+  check(!this.pts.length&&!this.pending&&!this.railStart&&!this.paint,'Finish or cancel the current outline first')
   check(!this.m.objects.some(o=>o.kind==='Stairs'&&o.authored&&!o.stairs.slab),'Connect stairs to an upper floor before publishing')
   const issues=this.inspect()
   if(issues.length&&!await foundry.applications.api.DialogV2.confirm({window:{title:'Review before publishing'},content:'<p>'+issues.join('<br>')+'</p><p>Publish anyway?</p>'}))return
@@ -92,7 +93,7 @@ export class Workbench{
   }finally{this.publishing=false}
  }
  choose(category,tool=tools[category][1]){
-  this.endStroke();Object.assign(this,{category,tool,samples:[],pts:[],pending:null,drag:null,message:''})
+  this.endStroke();Object.assign(this,{category,tool,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
   if(tool==='Cone')this.mode='Circle'
   if(['Wall','Stairs','Portal','Shelf','Road','Breakline'].includes(tool))this.mode='Path'
   if(['Gable','Flat','Shed','Zone','Hazard','Teleport','Foundation','Floor'].includes(tool))this.mode='Rect'
@@ -128,7 +129,7 @@ export class Workbench{
    this.cursor=next
    if(ev.type==='pointerup'){
     this.endStroke()
-    try{this.edit(m=>stroke(m.terrain,tool,points,height,brush))}
+    try{this.edit(m=>stroke(m.terrain,tool,points,height,brush,this))}
     catch(err){draw(this);this.note(err.message)}
    }else draw(this)
   }
@@ -149,7 +150,7 @@ export class Workbench{
    const p=this.cursor
    if(e.type==='pointermove'){draw(this);return}
    if(e.type==='pointerdown'){
-    if(e.button===2){this.pts.pop();this.pending=null;this.render();return}
+    if(e.button===2){this.railStart=null;this.pts.pop();this.pending=null;this.render();return}
     if(e.button!==0)return
     if(brushes.includes(this.tool))return this.beginStroke(e,p)
     this.anchor=p;this.start={x:e.clientX,y:e.clientY}
@@ -172,7 +173,7 @@ export class Workbench{
     if(!moved)return this.render()
     return this.edit(m=>{
      const o=find(m,this.id)
-     if(d.opening)o.openings.find(op=>op.id===d.opening).distance=nearest(o,p).distance
+     if(d.opening)o.openings.find(op=>op.id===d.opening).distance=nearest(openingGuide(o),p).distance
      else if(d.key){const q=o.knots[d.index];o[d.key][d.index]={x:p.x-q.x,y:p.y-q.y}}
      else if(d.index!=null){
       const pts=o.knots??o.points,from=pts[d.index]
@@ -188,15 +189,21 @@ export class Workbench{
     this.pts.push({...this.anchor,tangent:{x:p.x-this.anchor.x,y:p.y-this.anchor.y}});draw(this);return
    }
    if(moved&&this.mode!=='Rect')return
+   if(this.tool==='Section'){
+    const hit=this.v.pick(e)
+    const {cells,style}=section(this.m.terrain,hit?flat(hit):raw,this.api)
+    Object.assign(this,style,{cliffCells:cells})
+    return this.render()
+   }
    if(this.tool==='Samples'){
     if(!e.shiftKey)this.samples=[]
     this.samples=this.samples.some(q=>q.index===p.index)?this.samples.filter(q=>q.index!==p.index):[...this.samples,p]
     return this.render()
    }
-   if(this.tool==='Sample'){const hit=this.v.pick(e);if(hit)this.y=hit.y;return this.render()}
+   if(this.tool==='Sample'){const hit=this.v.pick(e,{preferStairs:e.shiftKey});if(hit)this.y=hit.y;return this.render()}
    if(this.tool==='Select')return this.select(this.hit(raw)?.id,e.shiftKey)
    if(this.tool==='Insert'||this.tool==='Curve')return this.edit(m=>{
-    const o=find(m,this.id);check(o?.points&&(!o.stairs||o.authored),'Select an editable path first')
+    const o=find(m,this.id);check(o?.points&&o.kind!=='Patch'&&(!o.stairs||o.authored),'Select an editable path first')
     const knots=o.knots??o.points,hit=nearest({...o,points:knots},raw)
     if(this.tool==='Insert'){
      const t=(hit.distance-hit.offset)/hit.l
@@ -230,10 +237,14 @@ export class Workbench{
     })
    }
    if(['Door','Window'].includes(this.tool)){
-    const w=this.m.objects.filter(o=>(o.kind==='Wall'||o.roof&&!o.roof.cone&&['Gable','Shed'].includes(o.kind))&&o.y===this.y).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
+    const w=this.m.objects.filter(o=>(o.kind==='Wall'||o.roof&&!o.roof.cone&&(['Gable','Shed'].includes(o.kind)||o.kind==='Patch'&&o.roof.openingPath))&&o.y===this.y).map(openingGuide).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
     check(w&&nearest(w,raw).gap<3,'Click near a wall at this elevation')
-    this.id=w.id
-    return this.edit(m=>(find(m,w.id).openings??=[]).push({id:uid(),distance:nearest(w,p).distance,width:this.width,height:this.tool==='Window'?4:Math.min(8,w.rise),arch:this.arch,window:this.tool==='Window',leaf:this.tool==='Door'&&this.leaf,double:this.double}))
+    const chosen=this.sel
+    if(chosen?.roof&&chosen.y===this.y&&nearest(openingGuide(chosen),raw).gap<3&&(!chosen.roof.cone&&['Gable','Shed','Patch'].includes(chosen.kind))){
+     this.id=chosen.id
+    }else this.id=w.id
+    const target=openingGuide(find(this.m,this.id))
+    return this.edit(m=>(find(m,target.id).openings??=[]).push({id:uid(),distance:nearest(target,p).distance,width:this.width,height:this.tool==='Window'?4:Math.min(8,target.rise),arch:this.arch,window:this.tool==='Window',leaf:this.tool==='Door'&&this.leaf,double:this.double}))
    }
    if(this.tool==='Rail')return this.rail(raw)
    if(this.tool==='Terrain')check([this.terrainW,this.terrainH].every(n=>Number.isInteger(n)&&n>0&&n<=600),'Use dimensions of 1 to 600 whole feet')
@@ -253,14 +264,24 @@ export class Workbench{
   const stair=this.sel,host=find(this.m,stair.stairs.slab)
   check(host,'Link a stair to the upper floor first')
   const points=this.v.stairRim(stair,host.y).map(flat)
-  const f={id:uid(),asset:'Railing',host:host.id,authored:true,scale:1,rail:{nodes:[0,length({points})],gaps:[],side:1,guide:stair.id}}
+  const f={id:uid(),asset:'Railing',host:host.id,authored:true,scale:1,rail:{fullLength:length({points}),nodes:[0,length({points})],gaps:[],side:1,guide:stair.id}}
   this.id=f.id;this.edit(m=>m.fixtures.push(f))
  }
  rail(raw){
-  const host=this.m.objects.filter(o=>['Floor','Foundation','FloorCut','Stairs'].includes(o.kind)&&o.y===this.y).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
+  const host=this.railStart?find(this.m,this.railStart.id):this.m.objects.filter(o=>['Floor','Foundation','FloorCut','Stairs'].includes(o.kind)&&o.y===this.y).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
   check(host,'Choose a floor rim or stair')
   const hit=nearest(host,raw),cut=host.kind==='FloorCut'
+  if(this.railRange){
+   check(hit.gap<2,'Click the same rim or stair to end the rail')
+   if(!this.railStart){this.railStart={id:host.id,...hit};this.render();return}
+  }
   const f={asset:'Railing',authored:true,id:uid(),host:cut?host.floorOwner:host.id,scale:this.scale,rail:{...(host.stairs?{fullLength:length(host)}:{}),nodes:host.stairs?[0,length(host)]:[hit.offset,hit.offset+hit.l],gaps:[],side:this.side,guide:cut?host.id:''}}
+  if(this.railRange){
+   const a=this.railStart.distance,b=hit.distance
+   check(Math.abs(a-b)>.01,'Choose a different end point')
+   f.rail.nodes=host.stairs?[Math.min(a,b),Math.max(a,b)]:[a,b<a?b+length(host):b]
+   delete f.rail.fullLength
+  }
   this.id=f.id;this.edit(m=>m.fixtures.push(f))
  }
  finish(loop=false){
@@ -275,10 +296,10 @@ export class Workbench{
   if(kind==='Foundation'){
    o.depth=1
    if(this.autoBase!==false&&this.m.terrain){
-    const t=this.m.terrain;let top=-Infinity
+    const t=this.m.terrain,faces=new Map(t.faces?.map(f=>[f.cell,f]));let top=-Infinity
     for(let z=0;z<=t.h;z++)for(let x=0;x<=t.w;x++){
      const p={x:t.west+x,y:t.south+z}
-     if(contains(o.points,p))top=Math.max(top,this.api.terrainHeight(t,xyz(p,0)))
+     if(contains(o.points,p))top=Math.max(top,this.api.terrainHeight(t,xyz(p,0),faces))
     }
     if(Number.isFinite(top)){o.y=top+1;o.depth=Math.max(1,o.y);this.y=o.y}
    }
@@ -313,7 +334,10 @@ export class Workbench{
  async roofTrim(){
   const next=structuredClone(this.m)
   const a=this.sel,b=find(this.m,this.second)
-  this.pending=await trim(this.v,next,a,b);this.result=next;this.render()
+  const source=this.m
+  const pending=await trim(this.v,next,a,b)
+  check(source===this.m,'The draft changed during trim. Preview again.')
+  prepare(next,this.api);this.pending=pending;this.result=next;this.render()
  }
  preview(other,cut){
   const next=structuredClone(this.m)
@@ -328,7 +352,7 @@ export class Workbench{
    if(e.ctrlKey&&k==='s')this.publish().catch(err=>this.note(err.message))
    else if(e.ctrlKey&&['z','y'].includes(k)){this.h.undo(k==='y');this.sync()}
    else if(e.ctrlKey||e.altKey)return false
-   else if(k==='escape'){this.samples=[];this.pts=[];this.drag=null;this.pending=null;this.render()}
+   else if(k==='escape'){this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.drag=null;this.pending=null;this.render()}
    else if(k==='enter'&&this.pts.length)this.finish()
    else if(k==='delete'&&this.sel)this.edit(m=>remove(m,this.id))
    else if(k==='g'){this.grid=!this.grid;this.render()}

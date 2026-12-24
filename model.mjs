@@ -1,3 +1,4 @@
+import {roofGroups,openingHosts,legacyGuides} from './roofs.mjs'
 import {uid,dist,lerp,xyz,flat,center,check,runs,nearest,at,length,sample,contains,validPath,validCuts} from './paths.mjs'
 import {portals} from './spaces.mjs'
 export const all=m=>[...m.objects,...m.fixtures,...m.rooms,...m.portals,...m.zones]
@@ -10,7 +11,8 @@ export function init(data){
  for(const o of m.objects)if(o.kind!=='Wall'&&o.kind!=='Stairs')o.closed=true
  // Older Support exports left doors separate. Bind by the actual span
  // and retain every leaf ID and its independent open state.
- for(const wall of m.objects.filter(w=>w.kind==='Wall'||w.roof&&w.openings?.length))for(const op of wall.openings){
+ legacyGuides(m);roofGroups(m)
+ for(const wall of openingHosts(m))for(const op of wall.openings){
   if(op.window||op.leaf)continue
   const a=at(wall,op.distance-op.width/2),b=at(wall,op.distance+op.width/2)
   const ids=[]
@@ -123,7 +125,7 @@ export function stairs(m,o){
 function doors(m){
  const prior=m.doors
  m.doors=prior.filter(d=>!d.opening)
- for(const w of m.objects.filter(o=>o.kind==='Wall'||o.roof&&o.openings?.length)){
+ for(const w of openingHosts(m)){
   let last=0
   for(const op of [...w.openings].sort((a,b)=>a.distance-b.distance)){
    const left=op.distance-op.width/2,right=left+op.width
@@ -172,14 +174,24 @@ export async function fitPillars(m,v){
  return pillars.map(f=>[f,pillarHeight(m,f,faces)]).filter(([f,h])=>f.height!==h)
 }
 export function prepare(m,api){
- if(m.terrain)check(m.terrain.w>0&&m.terrain.h>0&&m.terrain.w<=600&&m.terrain.h<=600,'Terrain must fit within 600 ft per side')
+ if(m.terrain){
+  const {w,h,faces=[]}=m.terrain
+  check(w>0&&h>0&&w<=600&&h<=600,'Terrain must fit within 600 ft per side')
+  // Reject before autosave or preview. This is the Support 0.2.5 mesh budget.
+  const detailed=faces.filter(f=>f.mode==='Cliff'&&f.profile>0).length
+  check(w*h+detailed*63<=1250000,'Reduce the profiled area or set Inset to 0 before painting more cliffs.')
+ }
  for(const o of m.objects){
   if(o.kind==='Wall'||o.stairs)check(o.rise>0&&o.rise<=200,'Rise must be between 0 and 200 ft')
   if(o.depth!=null)check(o.depth>=0&&o.depth<=500,'Check slab depth')
   sample(o);validPath(o)
   if(o.kind==='Stairs'&&o.authored)stairs(m,o)
-  if(o.roof&&o.openings?.length)check(api.authoring.roofClear(o),'Opening does not fit under this roof. Raise the ridge or narrow the opening.')
   if(o.roof&&!o.roof.cone&&o.kind!=='Patch')check(o.points.length===4,'Roof needs four corners')
+ }
+ const groups=roofGroups(m)
+ for(const w of openingHosts(m))if(w.roof){
+  const group=groups.get(w.roof.openingGroup)
+  check(api.authoring.roofClear(group??w),'Opening does not fit under this roof. Move it away from the cut or narrow it.')
  }
  for(const o of [...m.rooms,...m.zones,...m.portals]){
   if(o.vertices){
@@ -200,8 +212,10 @@ export function prepare(m,api){
    const r=f.rail
    check(f.scale>0&&f.scale<=25&&Math.abs(r.side)===1,'Use rail side 1 or -1 and a positive scale up to 25')
    check(r.gaps.every(i=>Number.isInteger(i)&&i>=0&&i<r.nodes.length-1),'Choose existing rail spans for gaps')
-   if(host?.stairs){
-    const total=length(host)
+   const guide=r.guide&&find(m,r.guide)
+   if(host?.stairs||guide?.stairs){
+    if(guide?.stairs)check(guide.stairs.slab===host.id,'Reconnect the stair or remove its opening rail')
+    const total=host.stairs?length(host):length({points:api.authoring.stairRim(guide,host.y).map(flat)})
     if(r.fullLength!=null&&Math.abs(r.nodes.at(-1)-r.fullLength)<.001){
      r.nodes=r.nodes.map(d=>d*total/r.fullLength)
      r.fullLength=total
@@ -238,13 +252,24 @@ export function remove(m,id){
 export function transform(m,id,dx,dy,dz,angle=0,scale=1){
  const o=find(m,id),p=pos(o),c=Math.cos(angle),s=Math.sin(angle)
  const move=q=>({x:p.x+dx+scale*((q.x-p.x)*c-(q.y-p.z)*s),y:p.z+dz+scale*((q.x-p.x)*s+(q.y-p.z)*c)})
- const group=all(m).filter(f=>f===o||f.floorOwner===id||o.bundle&&f.bundle===o.bundle||f.host===id)
+ const family=o.roof?.openingGroup
+ const movedOpenings=new Set()
+ const group=all(m).filter(f=>f===o||family&&f.roof?.openingGroup===family||f.floorOwner===id||o.bundle&&f.bundle===o.bundle||f.host===id)
  for(const f of group){
   if(f.mount){
    f.mount.center=xyz(move(flat(f.mount.center)),f.mount.center.y+dy)
    f.mount.heading+=angle;f.mount.scale*=scale;f.scale=f.mount.scale
   }else if(f.points){
-   check(f.kind!=='Patch','Trimmed roof patches are preserved in place')
+   if(f.kind==='Patch'){
+    const roof=f.roof,g=roof.gradient
+    check(scale>0,'Use a positive roof scale')
+    const next={x:(g.x*c-g.y*s)/scale,y:(g.x*s+g.y*c)/scale}
+    roof.intercept+=g.x*p.x+g.y*p.z-next.x*(p.x+dx)-next.y*(p.z+dz)
+    roof.gradient=next
+    roof.eaves=roof.eaves.map(move)
+    roof.holes=roof.holes?.map(h=>h.map(move))??[]
+    if(roof.openingPath)roof.openingPath=roof.openingPath.map(move)
+   }
    f.points=f.points.map(move);f.y+=dy
    if(f.top!=null)f.top+=dy
    if(f.vertices)f.vertices=f.vertices.map(p=>xyz(move(flat(p)),p.y+dy))
@@ -252,7 +277,7 @@ export function transform(m,id,dx,dy,dz,angle=0,scale=1){
    for(const k of ['in','out'])if(f[k])f[k]=f[k].map(q=>q&&({x:scale*(q.x*c-q.y*s),y:scale*(q.x*s+q.y*c)}))
    if(f.bends)f.bends=f.bends.map(q=>q&&move(q))
    if(f.stairs)f.authored=true
-   for(const op of f.openings??[])op.distance*=scale
+   for(const op of f.openings??[])if(!movedOpenings.has(op)){op.distance*=scale;movedOpenings.add(op)}
   }
  }
 }

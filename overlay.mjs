@@ -2,7 +2,7 @@ import {openingGuide} from './roofs.mjs'
 import {flat,xyz,outline,at,lerp,dist} from './paths.mjs'
 import {pos,find} from './model.mjs'
 export function draw(w){
- const {v,y,svg}=w,m=w.live??w.m,o=w.pending?null:w.live?find(m,w.id):w.sel
+ const {v,y,svg}=w,m=w.live??w.m,o=w.pending||w.tool==='Material'?null:w.live?find(m,w.id):w.sel
  if(!svg)return
  const project=(p,h=y)=>v.project(xyz(p,h))
  const gold='#ffd071'

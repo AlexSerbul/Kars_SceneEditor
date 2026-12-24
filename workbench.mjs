@@ -182,6 +182,8 @@ export class Workbench{
   }finally{this.publishing=false}
  }
  choose(category,tool=tools[category][1]){
+  // Face painting picks the visible surface. Discard the previous floor-plane marker.
+  if(tool==='Material')this.cursor=null
   this.collapsed=this.menu=false;this.multi=null;if(tool!=='Prop'){this.catalogOpen=false;this.textures=false}
   this.widths??={Door:5,Window:4,Stairs:6}
   if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width

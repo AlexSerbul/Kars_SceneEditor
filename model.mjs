@@ -242,11 +242,21 @@ export function joinRails(m,a,b){
  a.rail.gaps=[...left.gaps,...right.gaps.map(i=>i+shift)]
  m.fixtures=m.fixtures.filter(f=>f!==b)
 }
+function attachments(m,ids){
+ const children=new Map()
+ for(const f of m.fixtures)if(f.host){
+  if(!children.has(f.host))children.set(f.host,[])
+  children.get(f.host).push(f.id)
+ }
+ for(const id of ids)for(const child of children.get(id)??[])ids.add(child)
+ return ids
+}
 export function remove(m,id){
  const obj=find(m,id)
  if(!obj)return
  const ids=new Set([id,...m.objects.filter(o=>o.floorOwner===id).map(o=>o.id)])
  if(obj.bundle)for(const f of m.fixtures)if(f.bundle===obj.bundle)ids.add(f.id)
+ attachments(m,ids)
  for(const key of ['objects','fixtures','rooms','portals','zones'])m[key]=m[key].filter(o=>!ids.has(o.id)&&!ids.has(o.host)&&!ids.has(o.rail?.guide))
 }
 export function transform(m,id,dx,dy,dz,angle=0,scale=1){
@@ -254,10 +264,11 @@ export function transform(m,id,dx,dy,dz,angle=0,scale=1){
  const move=q=>({x:p.x+dx+scale*((q.x-p.x)*c-(q.y-p.z)*s),y:p.z+dz+scale*((q.x-p.x)*s+(q.y-p.z)*c)})
  const family=o.roof?.openingGroup
  const movedOpenings=new Set()
- const group=all(m).filter(f=>f===o||family&&f.roof?.openingGroup===family||f.floorOwner===id||o.bundle&&f.bundle===o.bundle||f.host===id)
+ const ids=attachments(m,new Set(all(m).filter(f=>f===o||family&&f.roof?.openingGroup===family||f.floorOwner===id||o.bundle&&f.bundle===o.bundle).map(f=>f.id)))
+ const group=all(m).filter(f=>ids.has(f.id))
  for(const f of group){
   if(f.mount){
-   f.mount.center=xyz(move(flat(f.mount.center)),f.mount.center.y+dy)
+   f.mount.center=xyz(move(flat(f.mount.center)),p.y+(f.mount.center.y-p.y)*scale+dy)
    f.mount.heading+=angle;f.mount.scale*=scale;f.scale=f.mount.scale
   }else if(f.points){
    if(f.kind==='Patch'){

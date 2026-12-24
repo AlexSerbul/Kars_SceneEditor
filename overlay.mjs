@@ -1,10 +1,11 @@
 import {openingGuide} from './roofs.mjs'
 import {flat,xyz,outline,at,lerp,dist} from './paths.mjs'
-import {pos} from './model.mjs'
+import {pos,find} from './model.mjs'
 export function draw(w){
- const {v,y,sel:o,svg,m}=w
+ const {v,y,svg}=w,m=w.live??w.m,o=w.pending?null:w.live?find(m,w.id):w.sel
  if(!svg)return
  const project=(p,h=y)=>v.project(xyz(p,h))
+ const gold='#ffd071'
  let html=''
  function path(pts,h,color,closed=false,weight=1,alpha=.85){
   if(!pts.length)return
@@ -29,10 +30,30 @@ export function draw(w){
   html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="#141d27" stroke-width="1.5" fill="'+color+'"/>'
   if(label)tag(x,y,label,color)
  }
- if(w.grid)for(let i=-40;i<=40;i+=5){
-  const a=m.origin.x,b=m.origin.z
-  path([{x:a+i,y:b-40},{x:a+i,y:b+40}],y,'#9bd2df',false,1,i?.13:.4)
-  path([{x:a-40,y:b+i},{x:a+40,y:b+i}],y,'#9bd2df',false,1,i?.13:.4)
+ if(w.grid){
+  const {width,height}=w.bounds,a=m.origin.x,b=m.origin.z
+  const west=a-width/2,east=a+width/2,south=b-height/2,north=b+height/2
+  // Bound guide work on oversized scenes and preserve the snap lattice.
+  const step=5*Math.max(1,Math.ceil(Math.max(width,height)/2000))
+  // Clip against the near viewport edge in world space. Projecting an
+  // endpoint behind the camera would flip the segment across the horizon.
+  const edge=(x,z)=>v.plane({clientX:x,clientY:z},y)
+  const near=edge(0,innerHeight+2),right=edge(innerWidth,innerHeight+2),center=edge(innerWidth/2,innerHeight-2)
+  const cross=p=>(p.x-near.x)*(right.z-near.z)-(p.y-near.z)*(right.x-near.x)
+  const sign=near&&right&&center?Math.sign(cross(flat(center))):0
+  function guide(u,t,alpha,border=false){
+   if(sign){
+    const du=sign*cross(u),dt=sign*cross(t)
+    if(du<0&&dt<0)return
+    if(du<0)u=lerp(u,t,du/(du-dt))
+    else if(dt<0)t=lerp(u,t,du/(du-dt))
+   }
+   path([u,t],y,border?gold:'#9bd2df',false,border?1.5:1,alpha)
+  }
+  for(let i=0,x=Math.ceil(west/step)*step;x<=east&&i<402;i++,x+=step)guide({x,y:south},{x,y:north},x?.13:.4)
+  for(let i=0,z=Math.ceil(south/step)*step;z<=north&&i<402;i++,z+=step)guide({x:west,y:z},{x:east,y:z},z?.13:.4)
+  const corners=[{x:west,y:south},{x:east,y:south},{x:east,y:north},{x:west,y:north}]
+  corners.forEach((p,i)=>guide(p,corners.at(i-1),.75,true))
  }
  for(const f of [...m.rooms,...m.zones,...m.portals]){
   if(w.category!=='Rooms'&&w.category!=='Zones'&&f!==o)continue
@@ -50,7 +71,6 @@ export function draw(w){
   dot(v.project(pos(f)),color,4,(open?'Courtyard ':f.kind==='Room'?'Room ':f.kind==='Portal'?'Link ':'Zone ')+String(f.group??f.id).replace(/[^a-z0-9]/gi,'').slice(0,5))
  }
  w.handles=[]
- const gold='#ffd071'
  if(o?.points||o?.mount){
   const c=pos(o),base=v.project(c)
   if(o.points){
@@ -112,7 +132,8 @@ export function draw(w){
   if(last&&w.tool==='Portal'&&w.polygon)html+='<polyline points="'+pts.map(p=>project(p,p.elevation??y).join(',')).join(' ')+'" stroke="#70eed9" fill="none" stroke-width="2"/>'
   else if(last)path(outline(w.mode,pts),y,'#70eed9',w.mode!=='Path',2.5)
   for(const p of w.pts)dot(project(p),'#70eed9',5,w.tool==='Road'?p.grade+' ft':'')
-  dot(project(w.cursor),'white',3,last?dist(last,w.cursor).toFixed(1)+' ft':'X '+w.cursor.x.toFixed(1)+'  Z '+w.cursor.y.toFixed(1))
+  if(w.ghostPoint)tag(...v.project(w.ghostPoint),'Y '+Number(w.ghostPoint.y.toFixed(2))+' ft',gold)
+  else dot(project(w.cursor),'white',3,last?dist(last,w.cursor).toFixed(1)+' ft':'X '+w.cursor.x.toFixed(1)+'  Z '+w.cursor.y.toFixed(1))
  }
  svg.innerHTML=html
 }

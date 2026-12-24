@@ -10,16 +10,39 @@ const catalog={
 export function matches(query=''){
  const terms=query.trim().toLowerCase().split(/[\s#]+/).filter(Boolean)
  return Object.keys(catalog).filter(name=>{
-  const tags=(name+' '+catalog[name]).toLowerCase().split(' ')
+  const tags=('Core '+name+' '+catalog[name]).toLowerCase().split(' ')
   return terms.every(term=>tags.some(tag=>tag.startsWith(term)))
  })
 }
-export function pickAsset(w,name){
+const glyphs=['table','chair','bed','box','book','fire','utensils','circle','square','door-open','window-maximize','door-closed','archway','grip-lines-vertical','lightbulb']
+const entries=Object.entries(catalog).flatMap(([name,words],i)=>{
+ const type=words.split(' ')[0],arch=type==='Openings'
+ return (arch?[false,true]:[false]).map(arched=>{
+  const tags=['Core',name,...words.split(' ').filter(t=>!arch||!['arched','square'].includes(t)),...(arch?[arched?'Arched':'Square']:[])]
+  return {name,type,arched,label:(arched?'Arched ':'')+name,icon:glyphs[i],tags:tags.join(' ').toLowerCase().split(' ')}
+ })
+})
+export function libraryView(query='',locked=[],byTag=true,alpha=false){
+ const terms=query.toLowerCase().split(/[\s,#]+/).filter(Boolean)
+ const pool=entries.filter(e=>locked.every(t=>e.tags.includes(t)))
+ const results=pool.filter(e=>terms.every(t=>e.tags.some(k=>k.includes(t))))
+ const suggestion=terms.length===1?[...new Set(pool.flatMap(e=>e.tags))].filter(t=>t.startsWith(terms[0])&&!locked.includes(t)).sort((a,b)=>a.length-b.length)[0]:null
+ const groups=new Map()
+ for(const e of results.sort((a,b)=>(alpha?0:a.type.localeCompare(b.type))||a.label.localeCompare(b.label))){
+  const k=byTag?e.type:'Core'
+  if(!groups.has(k))groups.set(k,[])
+  groups.get(k).push(e)
+ }
+ return {groups,suggestion,results}
+}
+export function pickAsset(w,name,arched=/arch/i.test(w.query??'')){
+ w.catalogOpen=false
  if(name==='Railing')return w.choose('Stairs','Rail')
  if(name==='Light')return w.choose('Objects','Light')
  if(['Doorway','Window','Single door','Big doorway'].includes(name)){
-  Object.assign(w,{width:name==='Big doorway'?10:5,leaf:name==='Single door',double:false,arch:/arch/i.test(w.query??'')})
-  return w.choose('Walls',name==='Window'?'Window':'Door')
+  w.choose('Walls',name==='Window'?'Window':'Door')
+  Object.assign(w,{width:name==='Big doorway'?10:name==='Window'?4:5,leaf:name==='Single door',double:false,arch:arched})
+  return w.render?.()
  }
  w.asset=name;w.render()
 }

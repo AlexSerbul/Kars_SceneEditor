@@ -1,3 +1,4 @@
+import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
 import {uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,withoutArc,length,at,runs} from './paths.mjs'
 import {find,all,pos,fixture,transform,remove,prepare,fitPillars} from './model.mjs'
@@ -19,7 +20,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Table',grid:true,snap:2.5,roof:false,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
+  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Table',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -37,28 +38,81 @@ export class Workbench{
    else return
    e.stopImmediatePropagation();e.preventDefault();this.render()
   }
+  this.gesture=new AbortController()
+  const opts={signal:this.gesture.signal,capture:true}
+  window.addEventListener('pointerout',e=>{if(this.pointer&&e.target.matches?.('#kars3d canvas')){this.clearGhost();this.cursor=null;draw(this)}},opts)
+  window.addEventListener('pointermove',e=>{
+   if(e.buttons!==1)return
+   const tile=this.tileDrag
+   if(tile?.id===e.pointerId){
+    if(!tile.armed&&Math.hypot(tile.x-e.clientX,tile.y-e.clientY)>5){
+     tile.armed=true;tile.arm()
+    }
+    if(tile.armed&&e.target.matches?.('#kars3d canvas'))this.input(e)
+   }else if(this.drag&&e.target.matches?.('#kars3d canvas'))this.input(e)
+  },opts)
+  for(const type of ['pointercancel','blur'])window.addEventListener(type,()=>{this.tileDrag=null;this.cancelDrag();this.clearGhost()},{signal:this.gesture.signal})
+  window.addEventListener('pointerup',e=>{
+   const tile=this.tileDrag
+   this.tileDrag=null
+   if(!e.target.matches?.('#kars3d canvas')){if(this.drag)this.cancelDrag();return}
+   // Support forwards the actual release. A tile drag began over the panel,
+   // so supply its missing board anchor at the drop point.
+   if(tile?.armed&&tile.id===e.pointerId&&e.button===0){
+    this.start={x:e.clientX,y:e.clientY}
+   }
+  },opts)
   window.addEventListener('wheel',this.wheel,{capture:true,passive:false})
   this.render()
  }
  destroy(){
-  this.endStroke();this.off?.();this.el?.remove();this.svg?.remove();document.body.classList.remove('kars-building')
+  this.clearGhost();this.gesture?.abort();this.endStroke();this.off?.();this.el?.remove();this.svg?.remove();document.body.classList.remove('kars-building')
   if(this.wheel)window.removeEventListener('wheel',this.wheel,true)
  }
  note(msg){this.message=msg;const el=this.el?.querySelector('small');if(el){el.textContent=msg;el.classList.toggle('kw-alert',!/^(Draft saved|Local draft|Published|Saved )/.test(msg))}}
- render(){panel(this);this.v.level(this.y,this.roof);draw(this)}
+ get decks(){
+  return [...new Set(this.m.objects.filter(o=>o.kind==='Floor'||o.kind==='Foundation').map(o=>o.y))].sort((a,b)=>a-b)
+ }
+ get nextDeck(){return this.decks.find(y=>y>this.y+.001)??null}
+ get showRoof(){return this.roof??(this.nextDeck===null)}
+ get bounds(){
+  const {width,height}=this.m.buildBounds??this.scene
+  const scale=canvas.grid.size/canvas.grid.distance
+  return {width:width/scale,height:height/scale}
+ }
+ resize(width,height){
+  const px=canvas.grid.size/canvas.grid.distance
+  check([width,height].every(v=>Number.isFinite(v)&&v>0&&Number.isSafeInteger(Math.round(v*px))),'Enter positive dimensions in feet')
+  const bounds={width:Math.round(width*px),height:Math.round(height*px)}
+  check(bounds.width>=this.scene.width&&bounds.height>=this.scene.height,'Keep the existing scene inside the new bounds')
+  check(bounds.width%2===this.scene.width%2&&bounds.height%2===this.scene.height%2,'Use a whole-foot extension to keep tokens aligned')
+  this.edit(n=>{n.buildBounds=bounds})
+ }
+ floorStep(up){
+  const levels=this.decks
+  this.y=(up?levels:levels.reverse()).find(v=>up?v>this.y+.001:v<this.y-.001)??this.y+(up?10:-10)
+  this.render()
+ }
+ render(){
+  panel(this)
+  this.v.level(this.y,this.showRoof,{next:this.nextDeck})
+  this.showGhost()
+  draw(this)
+ }
+
  save(){try{this.store.save(this.base,this.revision,this.m);this.note('Draft saved locally · revision '+this.revision)}catch(e){this.note('Local save failed. Export your draft.');ui.notifications.error(e.message)}}
  edit(fn){
   if(this.publishing)return
   this.h.edit(fn);this.sync()
  }
  sync(){
-  this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
+  this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
   this.save();this.v.preview(this.m);this.render()
   const map=this.m
   this.fitting=fitPillars(map,this.v).then(updates=>{
    if(!updates.length||this.m!==map||!this.el?.isConnected)return
    for(const [f,height] of updates)f.height=height
-   this.save();this.v.preview(map)
+   this.save();this.v.preview(map);this.v.level(this.y,this.showRoof,{next:this.nextDeck})
   }).catch(e=>this.note(e.message))
   const issues=this.inspect()
   if(issues.length)this.note('Draft · '+issues.join(' · '))
@@ -77,29 +131,38 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
+  check(!this.drag,'Finish or cancel the current drag first')
   check(!this.pts.length&&!this.pending&&!this.railStart&&!this.paint,'Finish or cancel the current outline first')
   check(!this.m.objects.some(o=>o.kind==='Stairs'&&o.authored&&!o.stairs.slab),'Connect stairs to an upper floor before publishing')
   const issues=this.inspect()
   if(issues.length&&!await foundry.applications.api.DialogV2.confirm({window:{title:'Review before publishing'},content:'<p>'+issues.join('<br>')+'</p><p>Publish anyway?</p>'}))return
+  this.clearGhost()
   const data=prepare(structuredClone(this.m),this.api)
+  const bounds=data.buildBounds
+  delete data.buildBounds
   if(this.scene.getFlag('kars-scene-editor','newScene')&&data.objects.some(o=>o.kind==='Floor'&&o.y>5))data.nativeLevels=true
   this.publishing=true
   try{
    for(const [f,height] of await fitPillars(data,this.v))f.height=height
-   const rev=await this.api.publish(this.scene,data,this.revision)
+   const rev=await this.api.publish(this.scene,data,this.revision,bounds)
+   if(bounds){for(const version of [...this.h.past,...this.h.future])delete version.buildBounds}
    this.revision=rev;this.h.map={...data,revision:rev};this.base=structuredClone(this.m);this.store.clear()
    this.note('Published revision '+rev+' · Play to resume')
    this.render()
   }finally{this.publishing=false}
  }
  choose(category,tool=tools[category][1]){
-  this.endStroke();Object.assign(this,{category,tool,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
+  this.widths??={Door:5,Window:4,Stairs:6}
+  if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width
+  if(Object.hasOwn(this.widths,tool))this.width=this.widths[tool]
+  this.clearGhost();this.cancelPreview();this.cancelDrag();this.endStroke();Object.assign(this,{category,tool,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
   if(tool==='Cone')this.mode='Circle'
   if(['Wall','Stairs','Portal','Shelf','Road','Breakline'].includes(tool))this.mode='Path'
   if(['Gable','Flat','Shed','Zone','Hazard','Teleport','Foundation','Floor'].includes(tool))this.mode='Rect'
   this.render()
  }
  select(id,second=false){
+  this.cancelPreview()
   if(second)this.second=id
   else{this.id=id;this.second=null;this.vertex=0;this.vertices=[]}
   this.render()
@@ -139,18 +202,125 @@ export class Workbench{
   window.addEventListener('blur',cancel,opts)
   draw(this)
  }
+ get aperture(){return this.tool==='Door'||this.tool==='Window'}
+ opening(raw,p){
+  const w=this.m.objects.filter(o=>(o.kind==='Wall'||o.roof&&!o.roof.cone&&(['Gable','Shed'].includes(o.kind)||o.kind==='Patch'&&o.roof.openingPath))&&o.y===this.y).map(openingGuide).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
+  check(w&&nearest(w,raw).gap<3,'Click near a wall at this elevation')
+  const chosen=this.sel
+  const target=chosen?.roof&&chosen.y===this.y&&nearest(openingGuide(chosen),raw).gap<3&&!chosen.roof.cone&&['Gable','Shed','Patch'].includes(chosen.kind)?openingGuide(chosen):w
+  const op={id:uid(),distance:fitSpan(target,raw,p,this.width),width:this.width,height:this.tool==='Window'?4:Math.min(8,target.rise),arch:this.arch,window:this.tool==='Window',leaf:this.tool==='Door'&&this.leaf,double:this.double}
+  return {target,op}
+ }
+ restoreOpening(){
+  if(this.apertureKey){
+   this.apertureKey=null
+   this.v.preview(this.m)
+   this.v.level(this.y,this.showRoof,{next:this.nextDeck})
+  }
+ }
+ previewOpening(raw,p){
+  const {target,op}=this.opening(raw,p)
+  const key=[target.id,op.distance,op.width,op.height,op.window,op.leaf,op.arch,op.double].join('/')
+  if(this.apertureKey===key)return
+  const draft=structuredClone(this.m)
+  ;(find(draft,target.id).openings??=[]).push(op)
+  prepare(draft,this.api)
+  const doors=draft.doors.filter(d=>d.opening===op.id)
+  draft.doors=draft.doors.filter(d=>d.opening!==op.id)
+  this.v.preview(draft)
+  this.apertureKey=key
+  this.v.level(this.y,this.showRoof,{next:this.nextDeck})
+  this.v.ghost({objects:[],fixtures:[],doors})
+  this.ghostActive=true
+  this.ghostPoint=xyz(at(target,op.distance),target.y+op.height)
+ }
+ get placing(){return ['Prop','Light','Groups'].includes(this.tool)}
+ placement(e,raw,snap){
+  const asset=this.tool==='Light'?'Light':this.asset
+  const hit=this.onSurface?this.v.surface?.(e):null
+  const stack=!!hit?.host
+  const p=stack?flat(hit):hit?this.snapped(hit,e.altKey):snap
+  const base=hit?.y??this.y
+  const m={objects:this.m.objects,fixtures:[]}
+  const f=this.tool==='Groups'?instantiate(m,library().find(g=>g.id===this.prefab),xyz(p,base),this.rotation*Math.PI/180,this.scale):fixture(m,asset,xyz(p,base+(asset==='Light'?6:asset==='Torch'?4:0)),this.rotation*Math.PI/180,this.scale,this.count)
+  const host=m.objects.find(o=>['Floor','Foundation'].includes(o.kind)&&Math.abs(o.y-base)<.001&&contains(o.points,p)&&!m.objects.some(c=>c.floorOwner===o.id&&contains(c.points,p)))
+  if((hit?.host||host)&&this.onSurface)for(const part of m.fixtures.filter(a=>a===f||f.bundle&&a.bundle===f.bundle))part.host=hit?.host??host.id
+  if(asset==='Torch'&&this.tool!=='Groups'&&this.onSurface&&!hit?.host){
+   const walls=m.objects.filter(o=>o.kind==='Wall'&&Math.abs(o.y-base)<.1).map(o=>({o,...nearest(o,p)})).sort((a,b)=>a.gap-b.gap)
+   if(walls[0]?.gap<3){
+    const {a,b,l,point,o}=walls[0]
+    const sign=(b.x-a.x)*(raw.y-point.y)-(b.y-a.y)*(raw.x-point.x)>=0?1:-1
+    f.host=o.id;f.mount.heading=Math.atan2((b.y-a.y)*sign,(b.x-a.x)*sign)
+    f.mount.center=xyz({x:point.x-(b.y-a.y)*sign*.5/l,y:point.y+(b.x-a.x)*sign*.5/l},o.y+4)
+   }
+  }
+  return m.fixtures
+ }
+ snapped(q,free){
+  const step=free?0:this.snap
+  return step?{x:Math.round(q.x/step)*step,y:Math.round(q.z/step)*step}:flat(q)
+ }
+ clearGhost(){
+  this.restoreOpening()
+  this.pointer=null;this.outlineKey=null
+  if(this.ghostActive)this.v.ghost?.(null)
+  this.ghostActive=false;this.ghostPoint=null
+ }
+ showGhost(){
+  if(!this.pointer||!(this.placing||this.aperture||this.drawing)||!this.v.ghost||this.pending)return
+  const e=this.pointer,q=this.v.plane(e,this.y)
+  if(!q)return this.clearGhost()
+  try{
+   if(this.drawing)return this.outlineGhost(this.snapped(q,e.altKey))
+   if(this.aperture)return this.previewOpening(flat(q),this.snapped(q,e.altKey))
+   const fixtures=this.placement(e,flat(q),this.snapped(q,e.altKey))
+   this.v.ghost({fixtures,objects:[],doors:[]})
+   this.ghostActive=true;this.ghostPoint=fixtures[0].mount.center
+  }catch(error){this.clearGhost();if(!this.aperture&&!this.drawing)this.note(error.message)}
+ }
+ moveSelection(m,d,p,e){
+  const o=find(m,this.id)
+  if(d.opening){const op=o.openings.find(op=>op.id===d.opening);op.distance=fitSpan(openingGuide(o),p,p,op.width,op.id)}
+  else if(d.key){const q=o.knots[d.index];o[d.key][d.index]={x:p.x-q.x,y:p.y-q.y}}
+  else if(d.index!=null){
+   const pts=o.knots??o.points,from=pts[d.index]
+   for(const i of this.vertices??[d.index])pts[i]={x:pts[i].x+p.x-from.x,y:pts[i].y+p.y-from.y}
+   if(o.stairs)o.authored=true
+  }else{
+   const dy=(d.screen.y-e.clientY)/15
+   transform(m,o.id,d.axis.includes('X')?p.x-d.p.x:0,d.axis==='Y'?Math.round(dy*2)/2:0,d.axis.includes('Z')?p.y-d.p.y:0,d.axis==='R'?dy*.25:0,d.axis==='S'?Math.max(.1,1+dy*.1):1)
+  }
+ }
+ dragPreview(p,e){
+  if(!this.drag||!this.start||dist(this.start,{x:e.clientX,y:e.clientY})<=4)return
+  const draft=structuredClone(this.m)
+  try{
+   this.moveSelection(draft,this.drag,p,e)
+   prepare(draft,this.api)
+   this.v.preview(draft)
+   this.v.level(this.y,this.showRoof,{next:this.nextDeck})
+   this.live=draft
+   draw(this)
+  }catch(err){this.note(err.message)}
+ }
+ cancelDrag(){
+  this.drag=this.start=null
+  if(this.live){this.live=null;this.v.preview(this.m);this.v.level(this.y,this.showRoof,{next:this.nextDeck});draw(this)}
+ }
  input(e){
   try{
    if(this.publishing||!this.svg)return
+   if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
    const q=this.v.plane(e,this.y)
-   if(!q)return
+   if(!q){this.clearGhost();if(e.type==='pointerup')this.cancelDrag();return}
    const raw=flat(q),step=e.altKey||brushes.includes(this.tool)?0:this.snap
    this.cursor=step?{x:Math.round(q.x/step)*step,y:Math.round(q.z/step)*step}:raw
    if(this.tool==='Samples'&&e.type!=='pointermove')this.cursor=samplePoint(this.m.terrain,raw,this.fine)
    const p=this.cursor
-   if(e.type==='pointermove'){draw(this);return}
+   if(e.type==='pointermove'){if(this.drag)this.dragPreview(p,e)
+    else{if(this.placing||this.aperture||this.drawing){this.pointer={clientX:e.clientX,clientY:e.clientY,altKey:e.altKey};this.showGhost()}draw(this)}return}
    if(e.type==='pointerdown'){
-    if(e.button===2){this.railStart=null;this.pts.pop();this.pending=null;this.render();return}
+    if(e.button===2){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.pts.pop();this.pending=null;this.render();return}
     if(e.button!==0)return
     if(brushes.includes(this.tool))return this.beginStroke(e,p)
     this.anchor=p;this.start={x:e.clientX,y:e.clientY}
@@ -170,19 +340,10 @@ export class Workbench{
    this.start=null
    if(this.drag){
     const d=this.drag;this.drag=null
+    if(this.live){this.live=null;this.v.preview(this.m);this.v.level(this.y,this.showRoof,{next:this.nextDeck})}
     if(!moved)return this.render()
     return this.edit(m=>{
-     const o=find(m,this.id)
-     if(d.opening)o.openings.find(op=>op.id===d.opening).distance=nearest(openingGuide(o),p).distance
-     else if(d.key){const q=o.knots[d.index];o[d.key][d.index]={x:p.x-q.x,y:p.y-q.y}}
-     else if(d.index!=null){
-      const pts=o.knots??o.points,from=pts[d.index]
-      for(const i of this.vertices??[d.index])pts[i]={x:pts[i].x+p.x-from.x,y:pts[i].y+p.y-from.y}
-      if(o.stairs)o.authored=true
-     }else{
-      const dy=(d.screen.y-e.clientY)/15
-      transform(m,o.id,d.axis.includes('X')?p.x-d.p.x:0,d.axis==='Y'?Math.round(dy*2)/2:0,d.axis.includes('Z')?p.y-d.p.y:0,d.axis==='R'?dy*.25:0,d.axis==='S'?Math.max(.1,1+dy*.1):1)
-     }
+     this.moveSelection(m,d,p,e)
     })
    }
    if(moved&&this.mode==='Path'&&['Floor','Wall','Foundation','Room'].includes(this.tool)){
@@ -201,7 +362,7 @@ export class Workbench{
     return this.render()
    }
    if(this.tool==='Sample'){const hit=this.v.pick(e,{preferStairs:e.shiftKey});if(hit)this.y=hit.y;return this.render()}
-   if(this.tool==='Select')return this.select(this.hit(raw)?.id,e.shiftKey)
+   if(this.tool==='Select')return this.select(this.v.surface(e)?.host??this.hit(raw)?.id,e.shiftKey)
    if(this.tool==='Insert'||this.tool==='Curve')return this.edit(m=>{
     const o=find(m,this.id);check(o?.points&&o.kind!=='Patch'&&(!o.stairs||o.authored),'Select an editable path first')
     const knots=o.knots??o.points,hit=nearest({...o,points:knots},raw)
@@ -216,35 +377,18 @@ export class Workbench{
      o.out[hit.i]={x:(p.x-hit.a.x)*2/3,y:(p.y-hit.a.y)*2/3}
      o.in[(hit.i+1)%knots.length]={x:(p.x-hit.b.x)*2/3,y:(p.y-hit.b.y)*2/3}}
    })
-   if(['Prop','Light','Groups'].includes(this.tool)){
-    return this.edit(m=>{
-     const asset=this.tool==='Light'?'Light':this.asset
-     const support=this.onSurface&&this.api.geometry(m).surface(xyz(p,this.y))
-     const base=Number.isFinite(support)&&Math.abs(support-this.y)<2?support:this.y
-     const f=this.tool==='Groups'?instantiate(m,library().find(g=>g.id===this.prefab),xyz(p,base),this.rotation*Math.PI/180,this.scale):fixture(m,asset,xyz(p,base+(asset==='Light'?6:asset==='Torch'?4:0)),this.rotation*Math.PI/180,this.scale,this.count)
-     const host=m.objects.find(o=>['Floor','Foundation'].includes(o.kind)&&o.y===base&&contains(o.points,p)&&!m.objects.some(c=>c.floorOwner===o.id&&contains(c.points,p)))
-     if(host&&this.onSurface)for(const part of m.fixtures.filter(a=>a===f||f.bundle&&a.bundle===f.bundle))part.host=host.id
-     if(asset==='Torch'&&this.tool!=='Groups'){
-      const walls=m.objects.filter(o=>o.kind==='Wall'&&Math.abs(o.y-base)<.1).map(o=>({o,...nearest(o,p)})).sort((a,b)=>a.gap-b.gap)
-      if(walls[0]?.gap<3){
-       const {a,b,l,point,o}=walls[0]
-       const sign=(b.x-a.x)*(raw.y-point.y)-(b.y-a.y)*(raw.x-point.x)>=0?1:-1
-       f.host=o.id;f.mount.heading=Math.atan2((b.y-a.y)*sign,(b.x-a.x)*sign)
-       f.mount.center=xyz({x:point.x-(b.y-a.y)*sign*.5/l,y:point.y+(b.x-a.x)*sign*.5/l},o.y+4)
-      }
-     }
-     this.id=f.id
-    })
+   if(this.placing){
+    const parts=this.placement(e,raw,p)
+    this.clearGhost()
+    this.edit(m=>m.fixtures.push(...parts))
+    this.id=parts[0].id;this.render()
+    return
    }
-   if(['Door','Window'].includes(this.tool)){
-    const w=this.m.objects.filter(o=>(o.kind==='Wall'||o.roof&&!o.roof.cone&&(['Gable','Shed'].includes(o.kind)||o.kind==='Patch'&&o.roof.openingPath))&&o.y===this.y).map(openingGuide).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
-    check(w&&nearest(w,raw).gap<3,'Click near a wall at this elevation')
-    const chosen=this.sel
-    if(chosen?.roof&&chosen.y===this.y&&nearest(openingGuide(chosen),raw).gap<3&&(!chosen.roof.cone&&['Gable','Shed','Patch'].includes(chosen.kind))){
-     this.id=chosen.id
-    }else this.id=w.id
-    const target=openingGuide(find(this.m,this.id))
-    return this.edit(m=>(find(m,target.id).openings??=[]).push({id:uid(),distance:nearest(target,p).distance,width:this.width,height:this.tool==='Window'?4:Math.min(8,target.rise),arch:this.arch,window:this.tool==='Window',leaf:this.tool==='Door'&&this.leaf,double:this.double}))
+   if(this.aperture){
+    const {target,op}=this.opening(raw,p)
+    this.clearGhost()
+    this.id=target.id
+    return this.edit(m=>(find(m,target.id).openings??=[]).push(op))
    }
    if(this.tool==='Rail')return this.rail(raw)
    if(this.tool==='Terrain')check([this.terrainW,this.terrainH].every(n=>Number.isInteger(n)&&n>0&&n<=600),'Use dimensions of 1 to 600 whole feet')
@@ -254,6 +398,7 @@ export class Workbench{
     return this.render()
    }
    if(this.tool==='Portal'&&this.polygon){this.pts.push({...p,elevation:this.y});draw(this);return}
+   if(this.drawing)this.clearGhost()
    if(this.pts.length>=3&&dist(p,this.pts[0])<.1)return this.finish(true)
    if(!this.pts.length||dist(p,this.pts.at(-1))>.001)this.pts.push(this.tool==='Stairs'?{...p,grade:this.pts.length?this.pts.at(-1).grade+this.rise:0}:p)
    if((this.mode!=='Path'||this.tool==='Portal')&&this.pts.length===2)this.finish()
@@ -284,15 +429,39 @@ export class Workbench{
   }
   this.id=f.id;this.edit(m=>m.fixtures.push(f))
  }
+ shape(points,loop=false){
+  const kind=this.tool,closed=kind==='Wall'?loop||this.closed||this.mode!=='Path':!['Stairs','Portal'].includes(kind)
+  check(points.length>=(this.mode==='Path'&&closed?3:2),'Add more points')
+  const o={id:uid(),kind,points:outline(this.mode,points),closed,y:this.y,rise:this.rise}
+  if(this.mode==='Path')for(const [i,p] of points.entries())if(p.tangent)smooth(o,i,p.tangent)
+  if(kind==='Wall')o.openings=[]
+  if(kind==='Stairs')Object.assign(o,{authored:true,width:this.width,filled:!!this.filled,levels:points.map(p=>p.grade),rise:points.at(-1).grade})
+  if(this.category==='Roofs'){
+   o.roof={direction:0,overhang:1,cone:kind==='Cone'}
+   if(kind==='Cone')o.kind='Gable'
+  }
+  return o
+ }
+ get drawing(){
+  return this.pts.length>0&&(['Floor','Wall','Stairs'].includes(this.tool)||this.category==='Roofs')
+ }
+ outlineGhost(p){
+  const last=this.pts.at(-1)
+  if(dist(p,last)<.001)return this.clearGhost()
+  const key=[this.tool,this.mode,this.y,this.rise,this.width,this.filled,this.closed,this.pts.length,p.x,p.y].join('/')
+  if(this.outlineKey===key)return
+  const points=this.pts.concat(this.tool==='Stairs'?{...p,grade:last.grade+this.rise}:p)
+  const object=this.shape(points)
+  const draft={version:1,revision:1,origin:this.m.origin,objects:[object],fixtures:[],doors:[],portals:[],rooms:[],zones:[]}
+  prepare(draft,this.api)
+  this.v.ghost(draft)
+  this.ghostActive=true;this.outlineKey=key
+ }
  finish(loop=false){
   if(['Shelf','Road','Breakline'].includes(this.tool))return this.edit(m=>sculpt(m.terrain,this.tool,this.pts,this.height,this.brush,this))
-  const kind=this.tool,closed=kind==='Wall'?loop||this.closed||this.mode!=='Path':!['Stairs','Portal'].includes(kind)
-  check(this.pts.length>=(this.mode==='Path'&&closed?3:2),'Add more points')
-  const o={id:uid(),kind,points:outline(this.mode,this.pts),closed,y:this.y,rise:this.rise}
-  if(kind==='Cut')return this.preview({...o,kind:'Floor',depth:this.sel.depth},true)
-  if(this.mode==='Path')for(const [i,p] of this.pts.entries())if(p.tangent)smooth(o,i,p.tangent)
+  const kind=this.tool,o=this.shape(this.pts,loop)
+  if(kind==='Cut'){check(this.sel?.kind==='Floor','Choose a base floor before drawing a cut');return this.preview({...o,kind:'Floor',depth:this.sel.depth,noWalk:this.sel.noWalk},true)}
   let key='objects'
-  if(kind==='Wall')o.openings=[]
   if(kind==='Foundation'){
    o.depth=1
    if(this.autoBase!==false&&this.m.terrain){
@@ -304,12 +473,7 @@ export class Workbench{
     if(Number.isFinite(top)){o.y=top+1;o.depth=Math.max(1,o.y);this.y=o.y}
    }
   }
-  if(kind==='Stairs')Object.assign(o,{authored:true,width:this.width,filled:!!this.filled,levels:this.pts.map(p=>p.grade),rise:this.pts.at(-1).grade})
-  if(this.category==='Roofs'){
-   o.roof={direction:0,overhang:1,cone:kind==='Cone'}
-   if(kind==='Cone')o.kind='Gable'
-   this.roof=true
-  }
+  if(this.category==='Roofs')this.roof=null
   if(kind==='Room'){key='rooms';o.group=o.id;o.top=o.y+o.rise}
   if(kind==='Portal'){
    key='portals';o.height=o.rise;o.from=o.to='outside'
@@ -329,7 +493,7 @@ export class Workbench{
   const [first,last]=this.vertices
   const result=withoutArc(o,reverse?last:first,reverse?first:last)
   Object.assign(o,result);prepare(next,this.api)
-  this.pending=[result];this.result=next;this.render()
+  this.v.preview(next);this.pending=[result];this.result=next;this.render()
  }
  async roofTrim(){
   const next=structuredClone(this.m)
@@ -337,29 +501,38 @@ export class Workbench{
   const source=this.m
   const pending=await trim(this.v,next,a,b)
   check(source===this.m,'The draft changed during trim. Preview again.')
-  prepare(next,this.api);this.pending=pending;this.result=next;this.render()
+  prepare(next,this.api);this.v.preview(next);this.pending=pending;this.result=next;this.render()
+ }
+ cancelPreview(){
+  if(!this.pending)return
+  this.pending=this.result=null;this.v.preview(this.m)
  }
  preview(other,cut){
   const next=structuredClone(this.m)
   check(this.sel,'Select a floor or wall first')
-  this.pending=(this.sel.kind==='Wall'?wallBoolean:booleanFloor)(next,this.sel,other,cut)
-  prepare(next,this.api);this.result=next;this.pts=[];this.render()
+  const pending=(this.sel.kind==='Wall'?wallBoolean:booleanFloor)(next,this.sel,other,cut)
+  prepare(next,this.api)
+  this.v.preview(next)
+  this.pending=pending;this.result=next;this.pts=[];this.render()
  }
  key(e){
   const k=e.key.toLowerCase()
+  if(k==='escape')this.tileDrag=null
   try{
+   if(this.pending){if(k==='escape'){this.cancelPreview();this.render()}else if(k==='enter')this.edit(n=>Object.assign(n,this.result));return true}
    if(this.paint){if(k==='escape'){this.endStroke();draw(this)}return true}
    if(e.ctrlKey&&k==='s')this.publish().catch(err=>this.note(err.message))
    else if(e.ctrlKey&&['z','y'].includes(k)){this.h.undo(k==='y');this.sync()}
    else if(e.ctrlKey||e.altKey)return false
-   else if(k==='escape'){this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.drag=null;this.pending=null;this.render()}
+   else if(k==='escape'&&this.catalogOpen){this.catalogOpen=false;this.render()}
+   else if(k==='escape'){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.drag=null;this.pending=null;this.render()}
    else if(k==='enter'&&this.pts.length)this.finish()
    else if(k==='delete'&&this.sel)this.edit(m=>remove(m,this.id))
    else if(k==='g'){this.grid=!this.grid;this.render()}
-   else if(k==='c')this.choose('Objects')
+   else if(k==='c'){this.catalogOpen=!this.catalogOpen||this.tool!=='Prop';this.choose('Objects')}
    else if(k==='r'){this.rotation+=15;this.render()}
    else if(k==='f'&&this.sel)this.v.focus(pos(this.sel))
-   else if(['arrowup','arrowdown'].includes(k)){this.y+=k==='arrowup'?10:-10;this.render()}
+   else if(['arrowup','arrowdown'].includes(k)){this.floorStep(k==='arrowup')}
    else return false
   }catch(err){this.note(err.message)}
   return true

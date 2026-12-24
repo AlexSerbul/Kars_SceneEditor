@@ -119,7 +119,14 @@ export function booleanFloor(m,a,b,cut){
  }
  m.objects=m.objects.filter(o=>!ids.includes(o.id)&&!ids.includes(o.floorOwner)).concat(shapes)
  for(const o of m.objects)if(o.stairs&&ids.includes(o.stairs.slab))o.stairs.slab=a.id
- for(const f of m.fixtures)if(ids.includes(f.host)&&(!f.rail||m.objects.find(o=>o.id===f.rail.guide)?.stairs))f.host=a.id
+ for(const f of m.fixtures)if(ids.includes(f.host)){
+  if(f.rail){if(m.objects.find(o=>o.id===f.rail.guide)?.stairs)f.host=a.id;continue}
+  const p=flat(f.mount.center)
+  const owner=shapes.find(o=>o.kind==='Floor'&&(contains(o.points,p)||nearest(o,p).gap<.0001)&&
+   !shapes.some(c=>c.floorOwner===o.id&&(contains(c.points,p)||nearest(c,p).gap<.0001)))
+  check(owner,'Move the mounted '+f.asset+' away from the removed floor first')
+  f.host=owner.id
+ }
  return shapes
 }
 
@@ -155,13 +162,36 @@ export function smooth(o,i,tangent){
 }
 export function wallBoolean(m,a,b,cut){
  check(a.closed&&b?.closed&&b.kind==='Wall'&&a!==b&&a.y===b.y&&a.rise===b.rise,'Choose two closed walls with matching base and height')
- check(!m.fixtures.some(f=>[a.id,b.id].includes(f.host)),'Detach mounted objects before merging walls')
  const rings=booleanFloor({objects:[],fixtures:[]},{...a,kind:'Floor'},{...b,kind:'Floor'},cut)
  const shapes=rings.map(r=>({...a,id:r.id,points:r.points,knots:null,in:null,out:null,bends:null,openings:[]}))
+ for(const f of m.fixtures.filter(f=>[a.id,b.id].includes(f.host))){
+  const source=f.host===a.id?a:b
+  const p=nearest(source,flat(f.mount.center)).point
+  const wall=shapes.find(o=>nearest(o,p).gap<.001)
+  check(wall,'Move the mounted '+f.asset+' away from the removed wall first')
+  f.host=wall.id
+ }
  for(const host of [a,b])for(const op of host.openings){
   const p=at(host,op.distance),wall=shapes.find(o=>nearest(o,p).gap<.001)
   check(wall,'Move openings away from the removed wall')
-  wall.openings.push({...op,distance:nearest(wall,p).distance})
+  const hit=nearest(wall,p),next={...op,distance:hit.distance}
+  const from=at(host,op.distance-op.width/2),to=at(host,op.distance+op.width/2)
+  const along=at(wall,next.distance-op.width/2),end=at(wall,next.distance+op.width/2)
+  const reversed=dist(from,end)<.001&&dist(to,along)<.001
+  check(reversed||dist(from,along)<.001&&dist(to,end)<.001,'Keep the full opening on a surviving straight edge')
+  if(reversed){
+   // Clipper may reverse the contour. Preserve the real hinge, swing and
+   // independent open state of each leaf, including older imported IDs.
+   if(op.leaf){
+    next.leafIds=[1,0].map(i=>op.leafIds?.[i]??op.id+'-'+i)
+    if(!op.double)next.flip=!op.flip
+    next.reverse=!op.reverse
+   }
+   if(['from','to'].includes(op.secretSide))next.secretSide=op.secretSide==='from'?'to':'from'
+   const portal=m.portals?.find(v=>v.opening===op.id)
+   if(portal)[portal.fromOverride,portal.toOverride]=[portal.toOverride,portal.fromOverride]
+  }
+  wall.openings.push(next)
  }
  m.objects=m.objects.filter(o=>o.id!==a.id&&o.id!==b.id).concat(shapes)
  return shapes

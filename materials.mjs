@@ -1,16 +1,21 @@
 // Only the palette lives here. All scene rendering and hit testing belong to Support.
 export const finishes=[
- {key:'stone',name:'Stone Wall',tags:'masonry block stone brick grey'},
+ {key:'stone',name:'Stone Wall',tags:'masonry block stone brick grey sandstone lintel quoin'},
  {key:'log',name:'Log Wall',tags:'wood logs timber horizontal brown'},
  {key:'house',name:'House Wall',tags:'timber plaster original default restore'}
 ]
 export function swatch(key){
  let art=''
  if(key==='stone'){
-  const colors=['#8a8782','#9a9996','#797974','#a3998b','#848588']
+  const colors=['#c0a77f','#d1c09f','#a99780','#b8a792','#95887b']
   for(let i=0;i<5;i++)for(let j=0;j<5;j++){
    const x=j*32-(i%2?21:6),y=i*16-4
    art+='<g transform="translate('+x+' '+y+')"><path fill="'+colors[(j*2+i)%5]+'" d="M1 3L4 1H28L31 4V12L28 15H4L1 12Z"/><path fill="#fff" opacity=".22" d="M1 3L4 1H28L30 3H5L1 10Z"/><path fill="#000" opacity=".26" d="M1 12H27L31 7V12L28 15H4Z"/></g>'
+  }
+  // Alternating long and short dressed stones at the outside corner.
+  for(let i=0;i<3;i++){
+   const w=i===1?34:23
+   art+='<g transform="translate(0 '+i*24+')"><rect width="'+(w+1)+'" height="24" fill="#635749"/><rect width="'+(w-1)+'" y="1" height="22" rx="2" fill="'+(i===1?'#d5c5a9':'#b9ab92')+'"/><path d="M0 2H'+(w-3)+'" stroke="#eedebf" stroke-width="2"/><path d="M0 22H'+(w-2)+'" stroke="#85735c" stroke-width="2"/></g>'
   }
  }else if(key==='log'){
   for(let i=0;i<5;i++){

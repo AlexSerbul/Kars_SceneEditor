@@ -41,12 +41,13 @@ export function draw(w){
    html+='<polygon points="'+f.vertices.map(p=>v.project(p).join(',')).join(' ')+'" stroke="'+color+'" fill="none" stroke-width="2"/>'
    continue
   }
-  path(f.points,f.y,color,f.closed,2);path(f.points,top,color,f.closed,1)
+  const open=f.kind==='Room'&&f.openTop===true&&!f.orphan
+  path(f.points,f.y,color,f.closed,2);path(f.points,top,open?'#ffd16a':color,f.closed,open?3:1)
   for(const p of f.points){
    const a=project(p,f.y),b=project(p,top)
    html+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+color+'"/>'
   }
-  dot(v.project(pos(f)),color,4,(f.kind==='Room'?'Room ':f.kind==='Portal'?'Link ':'Zone ')+String(f.group??f.id).replace(/[^a-z0-9]/gi,'').slice(0,5))
+  dot(v.project(pos(f)),color,4,(open?'Courtyard ':f.kind==='Room'?'Room ':f.kind==='Portal'?'Link ':'Zone ')+String(f.group??f.id).replace(/[^a-z0-9]/gi,'').slice(0,5))
  }
  w.handles=[]
  const gold='#ffd071'

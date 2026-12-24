@@ -143,7 +143,7 @@ export function panel(w){
  },'text')+'</details>'
  if(w.pending)html+=row(btn('Confirm',()=>w.edit(n=>Object.assign(n,w.result)),true),btn('Cancel',()=>{w.pending=null;w.render()}))
  else if(!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window'].includes(t))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>{w.pts.pop();w.render()}))
- const list=all(m).filter(a=>a.points||a.mount).map(a=>[a.id,(a.orphan?'! ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
+ const list=all(m).filter(a=>a.points||a.mount).map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
  html+='</div><div class="kw-section"><div class="kw-title">Selection <span>'+list.length+(list.length===1?' item':' items')+'</span></div>'+select([['','Select an item'],...list],w.id,v=>w.select(v))
  if(o){
   html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
@@ -233,6 +233,9 @@ export function panel(w){
    }
    if(o.kind==='Room'){
     html+=prop('Top','top')+'<small>Group '+clean(o.group.slice(0,7))+'</small>'
+    const open=o.openTop===true
+    html+=row(btn(icon('sun')+'Open top',()=>edit(a=>{if(open)delete a.openTop;else a.openTop=true}),open).replace('<button ','<button aria-pressed="'+open+'" '))
+    html+='<small>'+(open?'Courtyard · Sight must pass through the highlighted top into this volume. Roofs and bridges still block sight.':'Closed above · For a courtyard, select the highest exposed volume and enable Open top.')+'</small>'
     html+=row(...['Merge','Assign','Split','Auto'].map(k=>btn(k,()=>edit((a,n)=>{
      const b=find(n,w.second)
      if(['Merge','Assign'].includes(k))check(b?.kind==='Room','Select a second room')

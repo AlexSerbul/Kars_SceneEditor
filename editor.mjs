@@ -96,8 +96,8 @@ async function toggle(){
 Hooks.once('ready',()=>{
  if(game.release.generation!==14)return
  const runtime=game.modules.get(support)
- if(!runtime?.active||!compatible(runtime.api)||foundry.utils.isNewerVersion('0.2.5',runtime.version)){
-  if(game.user.isGM)ui.notifications.warn('Kars Scene Editor requires Kars 3D Support 0.2.5 with authoring API v1. Check module versions and reload.')
+ if(!runtime?.active||!compatible(runtime.api)||foundry.utils.isNewerVersion('0.4.11',runtime.version)){
+  if(game.user.isGM)ui.notifications.warn('Kars Scene Editor requires Kars 3D Support 0.4.11 with authoring API v1. Check module versions and reload.')
   return
  }
  api=runtime.api

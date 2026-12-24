@@ -1,10 +1,10 @@
-# Kars Scene Editor 0.1.5
+# Kars Scene Editor 0.1.6
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
 ## Requirements and installation
 
-Use Foundry VTT v14 and Kars 3D Support with authoring API v1. The editor retains the API minimum of Support 0.2.5. Install Support 0.4.3 or later for system-independent play. Version 0.1.5 was tested on Foundry 14.371 with Support 0.4.3. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
+Use Foundry VTT v14 and Kars 3D Support 0.4.11 or later with authoring API v1. Version 0.1.6 was tested on Foundry 14.371 with Support 0.4.11. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
 
 1. Back up your world and module folders. In Foundry Setup, open Add-on Modules and choose Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install. Repeat with the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json).
 2. Start Foundry, enable Support and the editor in Manage Modules, then reload.
@@ -19,7 +19,7 @@ Export unfinished drafts, save a native Scene export and back up the world and o
 - The default is a terrain-free floor. Click two opposite corners. Try the Coordinates field with `-20,-10 17.5,10`. Switch to Walls, choose Rect and repeat. Use Door on a straight wall, leaving at least half the opening width on each side. Window defaults to a 3 ft sill.
 - Set Base to 10 for an upper Floor, leaving part of the hall open. Return to Base 0. Draw stairs from the foot to a point on the upper floor and press Enter. Leave a clear 6 ft landing on both ends. A new editor-created scene gets its native upper Level on Publish. The first Level creation redraws Foundry and may return to Play. Existing Levels are retained. Existing scenes with a single Level can use native Level configuration or Support’s unlinked floor toggle.
 - Select a floor and Shift-click a second floor or choose it in the list. Preview a merge or cut and confirm the gold outline. To draw a new cutter select only the floor, then Cut floor. Select a hole to move its vertices or delete it. Stair openings follow their flight.
-- In Rooms choose Detect room volumes after changing walls. Inspect the list and correct room grouping or portal sides. A manual room covers its Base to Top. Room names and group membership are independent. Use Zones to link any world actor to a hazard, enter a UUID directly or set a destination. These links are setup data only.
+- In Rooms choose Detect room volumes after changing walls. Inspect the list and correct room grouping or portal sides. A manual room covers its Base to Top. Room names and group membership are independent. For a courtyard, select the highest exposed room volume and enable **Open top**. The gold outline marks its opening at Top. This applies to that volume alone. After splitting levels, check the top selection again. Walls, bridges and roofs remain solid. Existing rooms stay closed above. An observer must see through the opening into the room. Moving the camera or hiding the roof visually does not reveal it. Very narrow gaps between obstacles can be missed. Use Zones to link any world actor to a hazard, enter a UUID directly or set a destination. These links are setup data only.
 - Use Objects for furniture, presets and lights. Choose Edit to inspect a selection. Drag the colored axes, rotation or scale handles. Shift-select a second prop to group. Use the item list for obscured objects. To adjust a rail, edit distances along its path in feet and zero-based gap indices.
 - **Publish** writes one checked revision. **Play** or Tab leaves Build without publishing and releases the local scene lock. Disable the editor after publishing to test playback. Keep Support enabled.
 

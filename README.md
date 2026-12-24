@@ -1,10 +1,10 @@
-# Kars Scene Editor 0.1.7
+# Kars Scene Editor 0.1.8
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
 ## Requirements and installation
 
-Use Foundry VTT v14 and Kars 3D Support 0.4.13 or later with authoring API v1. Version 0.1.7 was tested on Foundry 14.371 with Support 0.4.13. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
+Use Foundry VTT v14 and Kars 3D Support 0.4.13 or later with authoring API v1. Editor 0.1.8 was checked offline with Support 0.4.13 and 0.4.14. Use Support 0.4.14 or later for the Underground visibility and Build rendering fixes. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
 
 1. Back up your world and module folders. In Foundry Setup, open Add-on Modules and choose Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install. Repeat with the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json).
 2. Start Foundry, enable Support and the editor in Manage Modules, then reload.
@@ -14,12 +14,16 @@ Use Foundry VTT v14 and Kars 3D Support 0.4.13 or later with authoring API v1. V
 
 Export unfinished drafts, save a native Scene export and back up the world and old module folders. Update Support first and Scene Editor second. Restart and reload all clients. Check an existing scene in Play, then test edits and publication on a copy. Keep browser storage until draft recovery is verified.
 
+## Changes in 0.1.8
+
+Moving the pointer now skips redundant placement previews and reuses the projected grid. Underground scenes show the active room count and warn about uncovered token positions before publication. Existing rooms and discovery data are preserved.
+
 ## Visual editing
 
 - In **Objects** open **Library** or press C. Search by name or keyword, press Enter to lock a suggested tag, and click a tag to remove it. Group by pack or tag and sort by name or tag. Choose a tile to arm it. With Surface enabled, hover over the tabletop or another prop to place on top. R rotates. Ctrl plus wheel rotates in smaller steps and Shift plus wheel adjusts scale.
 - In **Floors** or **Walls**, choose the base in Selection and a second matching shape for merge or subtraction. Closed walls need the same elevation and rise. Cut floor without a second selection draws a new opening. Review the actual result and confirm or press Escape. Move obstructing mounted objects and openings first.
 - Expand **Scene** to grow the grid in feet. The preview stays local until publishing, just like terrain and structures. Terrain is optional and remains in its existing location. The scene grows from its center.
-- Enable **Underground** in Scene to author an interior. Draw walls, create the upper floor and stairs, then detect room volumes. Group volumes intended to share discovery. Give playable floors room volumes and leave physical openings for stairs. Automatic ceilings do not require a visible roof. Build retains the GM view.
+- Enable **Underground** in Scene to author an interior. Draw walls, create the upper floor and stairs, then detect room volumes. Group volumes intended to share discovery. Give playable floors room volumes and leave physical openings for stairs. Check the active room count after detection. Before publishing, Underground warns if there are no usable volumes or placed token centers fall outside them. Token elevation includes the base and excludes the top. Cancel to adjust the room or the token, or continue intentionally. Automatic ceilings do not require a visible roof. Build retains the GM view.
 - The roof is visible by default at the highest work plane. Use the floor arrows to move between decks and Roofs to override. Auto roofs restores floor-dependent visibility.
 
 ## First build

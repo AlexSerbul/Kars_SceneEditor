@@ -30,30 +30,44 @@ export function draw(w){
   html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="#141d27" stroke-width="1.5" fill="'+color+'"/>'
   if(label)tag(x,y,label,color)
  }
- if(w.grid){
+ if(!w.gridLayer||w.gridLayer.parentNode!==svg){
+  w.gridLayer=document.createElementNS(svg.namespaceURI,'g')
+  w.detailLayer=document.createElementNS(svg.namespaceURI,'g')
+  svg.replaceChildren(w.gridLayer,w.detailLayer)
+  w.gridKey=w.detailMarkup=null
+ }
+ if(!w.grid){
+  if(w.gridKey!=null)w.gridLayer.replaceChildren()
+  w.gridKey=null
+ }else{
   const {width,height}=w.bounds,a=m.origin.x,b=m.origin.z
   const west=a-width/2,east=a+width/2,south=b-height/2,north=b+height/2
-  // Bound guide work on oversized scenes and preserve the snap lattice.
-  const step=5*Math.max(1,Math.ceil(Math.max(width,height)/2000))
-  // Clip against the near viewport edge in world space. Projecting an
-  // endpoint behind the camera would flip the segment across the horizon.
-  const edge=(x,z)=>v.plane({clientX:x,clientY:z},y)
-  const near=edge(0,innerHeight+2),right=edge(innerWidth,innerHeight+2),center=edge(innerWidth/2,innerHeight-2)
-  const cross=p=>(p.x-near.x)*(right.z-near.z)-(p.y-near.z)*(right.x-near.x)
-  const sign=near&&right&&center?Math.sign(cross(flat(center))):0
-  function guide(u,t,alpha,border=false){
-   if(sign){
-    const du=sign*cross(u),dt=sign*cross(t)
-    if(du<0&&dt<0)return
-    if(du<0)u=lerp(u,t,du/(du-dt))
-    else if(dt<0)t=lerp(u,t,du/(du-dt))
-   }
-   path([u,t],y,border?gold:'#9bd2df',false,border?1.5:1,alpha)
-  }
-  for(let i=0,x=Math.ceil(west/step)*step;x<=east&&i<402;i++,x+=step)guide({x,y:south},{x,y:north},x?.13:.4)
-  for(let i=0,z=Math.ceil(south/step)*step;z<=north&&i<402;i++,z+=step)guide({x:west,y:z},{x:east,y:z},z?.13:.4)
+  // Four projected corners identify the plane under perspective, including zoom.
   const corners=[{x:west,y:south},{x:east,y:south},{x:east,y:north},{x:west,y:north}]
-  corners.forEach((p,i)=>guide(p,corners.at(i-1),.75,true))
+  const gridKey=[width,height,a,b,y,innerWidth,innerHeight,...corners.flatMap(p=>project(p))].join(',')
+  if(gridKey!==w.gridKey){
+   // Bound guide work on oversized scenes and preserve the snap lattice.
+   const step=5*Math.max(1,Math.ceil(Math.max(width,height)/2000))
+   // Clip against the near viewport edge in world space. Projecting an
+   // endpoint behind the camera would flip the segment across the horizon.
+   const edge=(x,z)=>v.plane({clientX:x,clientY:z},y)
+   const near=edge(0,innerHeight+2),right=edge(innerWidth,innerHeight+2),center=edge(innerWidth/2,innerHeight-2)
+   const cross=p=>(p.x-near.x)*(right.z-near.z)-(p.y-near.z)*(right.x-near.x)
+   const sign=near&&right&&center?Math.sign(cross(flat(center))):0
+   function guide(u,t,alpha,border=false){
+    if(sign){
+     const du=sign*cross(u),dt=sign*cross(t)
+     if(du<0&&dt<0)return
+     if(du<0)u=lerp(u,t,du/(du-dt))
+     else if(dt<0)t=lerp(u,t,du/(du-dt))
+    }
+    path([u,t],y,border?gold:'#9bd2df',false,border?1.5:1,alpha)
+   }
+   for(let i=0,x=Math.ceil(west/step)*step;x<=east&&i<402;i++,x+=step)guide({x,y:south},{x,y:north},x?.13:.4)
+   for(let i=0,z=Math.ceil(south/step)*step;z<=north&&i<402;i++,z+=step)guide({x:west,y:z},{x:east,y:z},z?.13:.4)
+   corners.forEach((p,i)=>guide(p,corners.at(i-1),.75,true))
+   w.gridLayer.innerHTML=html;w.gridKey=gridKey;html=''
+  }
  }
  for(const f of [...m.rooms,...m.zones,...m.portals]){
   if(w.category!=='Rooms'&&w.category!=='Zones'&&f!==o)continue
@@ -135,5 +149,5 @@ export function draw(w){
   if(w.ghostPoint)tag(...v.project(w.ghostPoint),'Y '+Number(w.ghostPoint.y.toFixed(2))+' ft',gold)
   else dot(project(w.cursor),'white',3,last?dist(last,w.cursor).toFixed(1)+' ft':'X '+w.cursor.x.toFixed(1)+'  Z '+w.cursor.y.toFixed(1))
  }
- svg.innerHTML=html
+ if(w.detailMarkup!==html){w.detailLayer.innerHTML=html;w.detailMarkup=html}
 }

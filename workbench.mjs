@@ -1,3 +1,4 @@
+import {undergroundIssues} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
 import {uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,withoutArc,length,at,runs} from './paths.mjs'
@@ -124,6 +125,7 @@ export class Workbench{
    if(!geo.walk(low,low,2.5,5))issues.push('Allow 5 ft clearance at stair foot')
    if(!geo.walk(high,high,2.5,5))issues.push('Allow 5 ft clearance at upper landing')
   }
+  issues.push(...undergroundIssues(m,this.api,this.scene))
   if(m.rooms.some(r=>r.orphan))issues.push('Review unmatched rooms')
   if(m.rooms.length&&this.api.portalGraph(m).some(p=>p.ambiguous))issues.push('Review portal sides')
   if(m.zones.some(z=>z.kind!=='Zone'&&!z.target))issues.push('Set trigger targets')
@@ -135,7 +137,7 @@ export class Workbench{
   check(!this.pts.length&&!this.pending&&!this.railStart&&!this.paint,'Finish or cancel the current outline first')
   check(!this.m.objects.some(o=>o.kind==='Stairs'&&o.authored&&!o.stairs.slab),'Connect stairs to an upper floor before publishing')
   const issues=this.inspect()
-  if(issues.length&&!await foundry.applications.api.DialogV2.confirm({window:{title:'Review before publishing'},content:'<p>'+issues.join('<br>')+'</p><p>Publish anyway?</p>'}))return
+  if(issues.length&&!await foundry.applications.api.DialogV2.confirm({window:{title:'Review before publishing'},content:'<p>'+issues.map(msg=>msg.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';')).join('<br>')+'</p><p>Publish anyway?</p>'}))return
   this.clearGhost()
   const data=prepare(structuredClone(this.m),this.api)
   const bounds=data.buildBounds
@@ -260,7 +262,26 @@ export class Workbench{
   const step=free?0:this.snap
   return step?{x:Math.round(q.x/step)*step,y:Math.round(q.z/step)*step}:flat(q)
  }
+ queuePlacement(e){
+  // Keep only the newest hover. Clicks still pick their own surface at release.
+  this.pointer={clientX:e.clientX,clientY:e.clientY,altKey:e.altKey}
+  if(this.ghostFrame!=null)return
+  if(!this.ghostActive)return this.showGhost()
+  const flush=()=>{
+   // Support can draw at a lower rate than the browser. Wait for a pending
+   // ghost to paint before replacing it, with a bound for a stalled canvas.
+   if(this.lastGhostDraw!=null&&this.lastGhostDraw===this.api.frames?.()&&performance.now()-this.ghostTime<50){
+    this.ghostFrame=requestAnimationFrame(flush)
+    return
+   }
+   this.ghostFrame=null
+   this.showGhost()
+  }
+  this.ghostFrame=requestAnimationFrame(flush)
+ }
  clearGhost(){
+  if(this.ghostFrame!=null)cancelAnimationFrame(this.ghostFrame)
+  this.ghostFrame=null;this.poseKey=null;this.lastGhostDraw=null
   this.restoreOpening()
   this.pointer=null;this.outlineKey=null
   if(this.ghostActive)this.v.ghost?.(null)
@@ -273,8 +294,17 @@ export class Workbench{
   try{
    if(this.drawing)return this.outlineGhost(this.snapped(q,e.altKey))
    if(this.aperture)return this.previewOpening(flat(q),this.snapped(q,e.altKey))
-   const fixtures=this.placement(e,flat(q),this.snapped(q,e.altKey))
+   this.cursor=this.snapped(q,e.altKey)
+   const fixtures=this.placement(e,flat(q),this.cursor)
+   // Placement creates fresh IDs, but only the model and pose affect the ghost.
+   const key=JSON.stringify([this.prefab,...fixtures.map(f=>{
+    const {center,heading,scale}=f.mount
+    // Ignore sub-millimetre ray jitter on a flat surface. Commit uses the exact hit.
+    return [f.asset,f.host,Math.round(center.x*1e5),Math.round(center.y*1e5),Math.round(center.z*1e5),heading,scale,f.height,f.roll]
+   })])
+   if(this.poseKey===key&&this.ghostActive)return
    this.v.ghost({fixtures,objects:[],doors:[]})
+   this.poseKey=key;this.lastGhostDraw=this.api.frames?.();this.ghostTime=performance.now()
    this.ghostActive=true;this.ghostPoint=fixtures[0].mount.center
   }catch(error){this.clearGhost();if(!this.aperture&&!this.drawing)this.note(error.message)}
  }
@@ -311,6 +341,7 @@ export class Workbench{
   try{
    if(this.publishing||!this.svg)return
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
+   if(this.placing&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
    const q=this.v.plane(e,this.y)
    if(!q){this.clearGhost();if(e.type==='pointerup')this.cancelDrag();return}
    const raw=flat(q),step=e.altKey||brushes.includes(this.tool)?0:this.snap
@@ -318,7 +349,7 @@ export class Workbench{
    if(this.tool==='Samples'&&e.type!=='pointermove')this.cursor=samplePoint(this.m.terrain,raw,this.fine)
    const p=this.cursor
    if(e.type==='pointermove'){if(this.drag)this.dragPreview(p,e)
-    else{if(this.placing||this.aperture||this.drawing){this.pointer={clientX:e.clientX,clientY:e.clientY,altKey:e.altKey};this.showGhost()}draw(this)}return}
+    else{if(this.aperture||this.drawing){this.pointer={clientX:e.clientX,clientY:e.clientY,altKey:e.altKey};this.showGhost()}draw(this)}return}
    if(e.type==='pointerdown'){
     if(e.button===2){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.pts.pop();this.pending=null;this.render();return}
     if(e.button!==0)return

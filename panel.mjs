@@ -4,7 +4,7 @@ import {sculpt,grade,brushes,bake,changeSamples,maxGrade} from './landscape.mjs'
 import {library,capture,remember,forget} from './prefabs.mjs'
 import {tools} from './workbench.mjs'
 import {all,find,pos,remove,transform,joinRails} from './model.mjs'
-import {detect} from './spaces.mjs'
+import {detect,usableRoom} from './spaces.mjs'
 import {check,uid,smooth} from './paths.mjs'
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export function panel(w){
@@ -158,7 +158,11 @@ export function panel(w){
   if(v==='')return
   const g=m.gaps[Number(v)];w.id=g.a;w.second=g.b;w.y=find(m,g.a).y;w.render()
  })
- if(cat==='Rooms')html+=btn('Detect room volumes',()=>w.edit(detect))
+ if(cat==='Rooms'){
+  const count=m.rooms.filter(usableRoom).length
+  html+=btn('Detect room volumes',()=>w.edit(detect))
+  html+='<small>'+count+' active room volume'+(count===1?'':'s')+(count?'':' · Enclose walls or draw a Room manually.')+'</small>'
+ }
  if(['Wall','Floor','Cut','Foundation','Room','Stairs','Gable','Flat','Shed','Portal','Zone','Hazard','Teleport'].includes(t))html+='<details><summary>Coordinates</summary>'+field('X,Z pairs','',v=>{
   const pts=v.trim().split(/\s+/).map(pair=>pair.split(',').map(Number))
   check(pts.every(p=>p.length===2&&p.every(Number.isFinite)),'Enter pairs such as 0,0 20,15')
@@ -268,7 +272,7 @@ export function panel(w){
     for(const d of m.doors.filter(d=>d.opening===op.id))html+=btn(d.open?'Close leaf':'Open leaf',()=>w.edit(n=>n.doors.find(f=>f.id===d.id).open=!d.open))
    }
    if(o.kind==='Room'){
-    html+=prop('Top','top')+'<small>Group '+clean(o.group.slice(0,7))+'</small>'
+    html+=prop('Top','top')+'<small>Group '+clean(o.group?.slice(0,7)??'unassigned')+'</small>'
     const open=o.openTop===true
     html+=row(btn(icon('sun')+'Open top',()=>edit(a=>{if(open)delete a.openTop;else a.openTop=true}),open).replace('<button ','<button aria-pressed="'+open+'" '))
     html+='<small>'+(open?'Courtyard · Sight must pass through the highlighted top into this volume. Roofs and bridges still block sight.':'Closed above · For a courtyard, select the highest exposed volume and enable Open top.')+'</small>'

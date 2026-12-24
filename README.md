@@ -1,4 +1,4 @@
-# Kars Scene Editor 0.1.10
+# Kars Scene Editor 0.1.11
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
@@ -14,16 +14,22 @@ Use Foundry VTT v14 and Kars 3D Support 0.4.15 or later with authoring API v1 fo
 
 Export unfinished drafts, save a native Scene export and back up the world and old module folders. Update Support first and Scene Editor second. Restart and reload all clients. Check an existing scene in Play, then test edits and publication on a copy. Keep browser storage until draft recovery is verified.
 
-## Changes in 0.1.10
+## Build workspace in 0.1.11
+
+Only the GM in Build sees the workspace. Tab switches back to Play outside of text fields and dialogs. Use the left rail to choose a tool. Click the current family again to collapse its inspector. The top bar saves the local draft, steps through history and publishes to the scene. The menu holds scene dimensions, export and discard. The bottom bar offers snapping, the grid, hints and camera controls. Fit centers the current objects and zooms within the shared camera limits.
+
+Open Scene Hierarchy from the top bar. Click a floor name to set the working height. Use the arrow beside it to expand or collapse the floor. Each item appears under the floor at or immediately below its base. A stair belongs to its starting floor and shows the destination height. Search keeps matching parent floors visible. Select a row to edit that object. Shift-click to choose a second item. The active floor uses a green marker and selected objects use gold.
+
+### Wall paths
 
 In Walls → Path, click to fix each point. The wall remains visible between clicks. Hover the first point after placing at least three points to preview a closed loop, then click it to finish. Use right-click or Back to remove the last point, Enter to finish an open path, or Escape to cancel. A first preview can pause while the graphics driver compiles a shader.
 
 ## Visual editing
 
-- In **Objects** open **Library** or press C. Search by name or keyword, press Enter to lock a suggested tag, and click a tag to remove it. Group by pack or tag and sort by name or tag. Choose a tile to arm it. With Surface enabled, hover over the tabletop or another prop to place on top. R rotates. Ctrl plus wheel rotates in smaller steps and Shift plus wheel adjusts scale.
-- In **Floors** or **Walls**, choose the base in Selection and a second matching shape for merge or subtraction. Closed walls need the same elevation and rise. Cut floor without a second selection draws a new opening. Review the actual result and confirm or press Escape. Move obstructing mounted objects and openings first.
+- In **Objects** open **Library** with F or use C to open it from another tool. Escape returns without changing the placement choice. Browse Recent, Favorites or the Core categories. Textures is an empty library view reserved for future packs. Search by name or keyword, press Enter to lock a suggested tag, and click a tag to remove it. Group by pack or tag and sort by name or tag. Choose a tile to arm it. With Surface enabled, hover over the tabletop or another prop to place on top. R rotates. Ctrl plus wheel rotates in smaller steps and Shift plus wheel adjusts scale.
+- In **Floors** or **Walls**, choose the base under boundaries and a second matching shape for merge or subtraction. Closed walls need the same elevation and rise. Cut floor without a second selection draws a new opening. Review the actual result and confirm or press Escape. Move obstructing mounted objects and openings first.
 - Expand **Scene** to grow the grid in feet. The preview stays local until publishing, just like terrain and structures. Terrain is optional and remains in its existing location. The scene grows from its center.
-- Enable **Underground** in Scene to author an interior. Draw walls, create the upper floor and stairs, then detect room volumes. Group volumes intended to share discovery. Give playable floors room volumes and leave physical openings for stairs. Check the active room count after detection. Before publishing, Underground warns if there are no usable volumes or placed token centers fall outside them. Token elevation includes the base and excludes the top. Cancel to adjust the room or the token, or continue intentionally. Automatic ceilings do not require a visible roof. Build retains the GM view.
+- Right-click a **Scene Hierarchy** floor or open its ellipsis menu with the keyboard and check **Underground**. A dungeon icon persists when collapsed. Support 0.4.18 or later is required to publish edited floor settings. Each distinct floor or foundation elevation, plus zero, defines a band up to the next elevation. The lowest extends down. Slabs at the same elevation share one setting, so a cave and exterior at the same height cannot have different floor settings. Legacy maps retain their whole-scene setting until a floor is toggled. Older readers treat the whole scene as underground if any band is underground. Draw walls, create the upper floor and stairs, then detect room volumes. Group volumes intended to share discovery. Give playable floors room volumes and leave physical openings for stairs. Check the active room count after detection. Before publishing, Underground warns if there are no usable volumes or placed token centers fall outside them. Token elevation includes the base and excludes the top. Cancel to adjust the room or the token, or continue intentionally. Automatic ceilings do not require a visible roof. Build retains the GM view.
 - The roof is visible by default at the highest work plane. Use the floor arrows to move between decks and Roofs to override. Auto roofs restores floor-dependent visibility.
 
 ## First build

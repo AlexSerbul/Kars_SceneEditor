@@ -1,3 +1,4 @@
+import {filtered,shortcuts} from './workspace.mjs'
 import {undergroundIssues} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
@@ -26,7 +27,7 @@ export class Workbench{
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
  mount(){
-  this.el=document.createElement('section');this.el.id='kars-workshop';this.el.className='standard-form'
+  this.el=document.createElement('section');this.el.id='kars-workshop';this.el.className='standard-form themed theme-dark'
   this.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');this.svg.id='kars-guides'
   document.body.append(this.svg,this.el);document.body.classList.add('kars-building')
   this.off=this.v.overlay(()=>draw(this))
@@ -41,6 +42,12 @@ export class Workbench{
   }
   this.gesture=new AbortController()
   const opts={signal:this.gesture.signal,capture:true}
+  window.addEventListener('pointerdown',e=>{
+   if(this.floorMenu!=null&&!e.target.closest?.('.kw-floor-menu,[data-floor]')){
+    this.floorMenu=null;this.el.querySelector('.kw-floor-menu')?.remove()
+    this.el.querySelector('[data-floor] [aria-expanded=true][aria-haspopup]')?.setAttribute('aria-expanded','false')
+   }
+  },opts)
   window.addEventListener('pointerout',e=>{if(this.pointer&&e.target.matches?.('#kars3d canvas')){this.leaveHover();this.cursor=null;draw(this)}},opts)
   window.addEventListener('pointermove',e=>{
    if(e.buttons!==1)return
@@ -64,13 +71,19 @@ export class Workbench{
    }
   },opts)
   window.addEventListener('wheel',this.wheel,{capture:true,passive:false})
+  window.addEventListener('resize',()=>{clearTimeout(this.reflow);this.reflow=setTimeout(()=>{if(this.el.isConnected)this.render()},130)},opts)
   this.render()
  }
  destroy(){
-  this.clearGhost();this.gesture?.abort();this.endStroke();this.off?.();this.el?.remove();this.svg?.remove();document.body.classList.remove('kars-building')
-  if(this.wheel)window.removeEventListener('wheel',this.wheel,true)
+  try{this.clearGhost();this.endStroke()}
+  finally{
+   clearTimeout(this.reflow);clearTimeout(this.fitTimer);this.gesture?.abort()
+   if(this.wheel)window.removeEventListener('wheel',this.wheel,true)
+   this.el?.remove();this.svg?.remove();document.body.classList.remove('kars-building')
+   this.off?.()
+  }
  }
- note(msg){this.message=msg;const el=this.el?.querySelector('small');if(el){el.textContent=msg;el.classList.toggle('kw-alert',!/^(Draft saved|Local draft|Published|Saved )/.test(msg))}}
+ note(msg){this.message=msg;const el=this.el?.querySelector('.kw-state');if(el){el.textContent=msg;el.classList.toggle('kw-alert',!/^(Draft saved|Local draft|Published|Saved )/.test(msg))}}
  get decks(){
   return [...new Set(this.m.objects.filter(o=>o.kind==='Floor'||o.kind==='Foundation').map(o=>o.y))].sort((a,b)=>a-b)
  }
@@ -107,7 +120,7 @@ export class Workbench{
   this.h.edit(fn);this.sync()
  }
  sync(){
-  this.apertureKey=null;this.dragKey=null;this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
+  this.multi=null;this.apertureKey=null;this.dragKey=null;this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
   this.save();this.v.preview(this.m);this.render()
   const map=this.m
   this.fitting=fitPillars(map,this.v).then(updates=>{
@@ -133,6 +146,7 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
+  check(!this.m.undergroundFloors?.length||typeof this.api.undergroundAt==='function','Install Kars 3D Support 0.4.18 or later to publish floor-specific Underground settings. Your local draft is safe.')
   check(!this.drag,'Finish or cancel the current drag first')
   check(!this.pts.length&&!this.pending&&!this.railStart&&!this.paint,'Finish or cancel the current outline first')
   check(!this.m.objects.some(o=>o.kind==='Stairs'&&o.authored&&!o.stairs.slab),'Connect stairs to an upper floor before publishing')
@@ -154,6 +168,7 @@ export class Workbench{
   }finally{this.publishing=false}
  }
  choose(category,tool=tools[category][1]){
+  this.collapsed=this.menu=false;this.multi=null;if(tool!=='Prop'){this.catalogOpen=false;this.textures=false}
   this.widths??={Door:5,Window:4,Stairs:6}
   if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width
   if(Object.hasOwn(this.widths,tool))this.width=this.widths[tool]
@@ -166,8 +181,19 @@ export class Workbench{
  select(id,second=false){
   this.cancelPreview()
   if(second)this.second=id
-  else{this.id=id;this.second=null;this.vertex=0;this.vertices=[]}
+  else{
+   this.id=id;this.multi=null;this.second=null;this.vertex=0;this.vertices=[];this.collapsed=false
+   if(this.sel){
+    if(!filtered(this,this.sel)){this.search='';this.typeFilter=''}
+    this.reveal=true
+   }
+  }
   this.render()
+ }
+ async deleteSelection(){
+  const ids=this.multi??[this.id]
+  if(ids.length>1&&!await foundry.applications.api.DialogV2.confirm({window:{title:'Delete selection?'},content:'Remove '+ids.length+' selected items and their attachments?'}))return
+  if(this.el.isConnected)this.edit(n=>ids.forEach(id=>remove(n,id)))
  }
  hit(p){
   const list=all(this.m).filter(o=>o.points||o.mount).filter(o=>Math.abs((o.y??o.mount.center.y)-this.y)<.05)
@@ -442,7 +468,7 @@ export class Workbench{
     const parts=this.placement(e,raw,p)
     this.clearGhost()
     this.edit(m=>m.fixtures.push(...parts))
-    this.id=parts[0].id;this.render()
+    this.select(parts[0].id)
     return
    }
    if(this.aperture){
@@ -613,6 +639,7 @@ export class Workbench{
   const k=e.key.toLowerCase()
   if(k==='escape')this.tileDrag=null
   try{
+   if(k==='escape'&&this.menu){this.menu=false;this.render();return true}
    if(this.pending){if(k==='escape'){this.cancelPreview();this.render()}else if(k==='enter')this.edit(n=>Object.assign(n,this.result));return true}
    if(this.paint){if(k==='escape'){this.endStroke();draw(this)}return true}
    if(e.ctrlKey&&k==='s')this.publish().catch(err=>this.note(err.message))
@@ -621,9 +648,10 @@ export class Workbench{
    else if(k==='escape'&&this.catalogOpen){this.catalogOpen=false;this.render()}
    else if(k==='escape'){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.drag=null;this.pending=null;this.render()}
    else if(k==='enter'&&this.pts.length)this.finish()
-   else if(k==='delete'&&this.sel)this.edit(m=>remove(m,this.id))
+   else if(k==='delete'&&this.sel)this.deleteSelection().catch(e=>this.note(e.message))
    else if(k==='g'){this.grid=!this.grid;this.render()}
-   else if(k==='c'){this.catalogOpen=!this.catalogOpen||this.tool!=='Prop';this.choose('Objects')}
+   else if(k==='c'||k==='f'&&this.tool==='Prop'){this.textures=false;this.catalogOpen=true;this.choose('Objects')}
+   else if(shortcuts[k]&&!e.metaKey&&!e.shiftKey)this.choose(shortcuts[k])
    else if(k==='r'){this.rotation+=15;this.render()}
    else if(k==='f'&&this.sel)this.v.focus(pos(this.sel))
    else if(['arrowup','arrowdown'].includes(k)){this.floorStep(k==='arrowup')}

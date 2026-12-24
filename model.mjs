@@ -1,6 +1,6 @@
 import {roofGroups,openingHosts,legacyGuides} from './roofs.mjs'
 import {uid,dist,lerp,xyz,flat,center,check,runs,nearest,at,length,sample,contains,validPath,validCuts} from './paths.mjs'
-import {portals} from './spaces.mjs'
+import {portals,updateFloors} from './spaces.mjs'
 export const all=m=>[...m.objects,...m.fixtures,...m.rooms,...m.portals,...m.zones]
 export const find=(m,id)=>all(m).find(o=>o.id===id)
 export const pos=o=>o.mount?.center??xyz(center(o.points),o.y)
@@ -188,6 +188,7 @@ export async function fitPillars(m,v){
  return pillars.map(f=>[f,pillarHeight(m,f,faces)]).filter(([f,h])=>f.height!==h)
 }
 export function prepare(m,api){
+ updateFloors(m)
  if(m.terrain){
   const {w,h,faces=[]}=m.terrain
   check(w>0&&h>0&&w<=600&&h<=600,'Terrain must fit within 600 ft per side')

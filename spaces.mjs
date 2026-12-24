@@ -1,5 +1,21 @@
 import {openingHosts} from './roofs.mjs'
 import {runs,nearest,contains,uid,at,lerp} from './paths.mjs'
+// A construction floor is an elevation, shared by every slab at that height.
+// An unedited legacy scene has no overrides and must stay that way.
+export function floorBases(m){
+ return [...new Set([0,...m.objects.filter(a=>a.kind==='Floor'||a.kind==='Foundation').map(a=>a.y)])].sort((a,b)=>a-b)
+}
+export function undergroundAt(m,y){
+ const rows=m.undergroundFloors
+ if(!rows?.length)return m.underground===true
+ return (rows.findLast(row=>row.y<=y)??rows[0]).underground
+}
+export function updateFloors(m,toggleY){
+ if(toggleY===undefined&&!m.undergroundFloors?.length)return
+ const rows=floorBases(m).map(y=>({y,underground:y===toggleY?!undergroundAt(m,y):undergroundAt(m,y)}))
+ m.undergroundFloors=rows
+ m.underground=rows.some(row=>row.underground)
+}
 // Publication is advisory. Never change room ownership or exploration here.
 export function usableRoom(r){
  if(r.orphan||!r.group||!Number.isFinite(r.y)||!Number.isFinite(r.top)||r.top<=r.y||!Array.isArray(r.points)||r.points.length<3)return false
@@ -7,33 +23,39 @@ export function usableRoom(r){
  return Number.isFinite(area)&&Math.abs(area)>.01
 }
 export function undergroundIssues(m,api,scene){
- if(!m.underground)return []
+ const rows=m.undergroundFloors?.length?m.undergroundFloors:[{y:0,underground:m.underground}]
+ if(!rows.some(r=>r.underground))return []
+ const issues=[]
  const rooms=m.rooms.filter(usableRoom)
- if(!rooms.length){
-  const fix=m.objects.some(o=>o.kind==='Wall')?'Close gaps and check that wall heights overlap, then use Rooms → Detect room volumes.':'Floors alone do not create rooms. Draw a closed wall loop, then use Rooms → Detect room volumes.'
-  return ['Underground has no usable room volumes. Players may see only darkness. '+fix+' Or draw a Room around the playable area.']
+ for(const [i,row] of rows.entries()){
+  if(!row.underground)continue
+  const low=i===0?-Infinity:row.y,high=rows[i+1]?.y??Infinity
+  if(rooms.some(room=>room.top>low&&room.y<high))continue
+  const fix=m.objects.some(o=>o.kind==='Wall'&&o.y>=low&&o.y<high)?'Close gaps and check that wall heights overlap, then use Rooms → Detect room volumes.':'Floors alone do not create rooms. Draw a closed wall loop, then use Rooms → Detect room volumes.'
+  issues.push((rows.length>1?row.y+' ft · ':'')+'Underground has no usable room volumes. Players may see only darkness. '+fix+' Or draw a Room around the playable area.')
  }
  // Use all placed token documents, including storeys not currently on the canvas.
  const tokens=scene.tokens?.contents??scene.tokens
- if(!tokens?.length)return []
+ if(!tokens?.length||!rooms.length)return issues
  const grid=scene.grid??canvas.grid
  const rect=scene.getDimensions?.().sceneRect??canvas.dimensions?.sceneRect
- if(!rect||!grid?.size)return ['Underground token positions could not be checked. Verify starting positions in Rooms.']
+ if(!rect||!grid?.size)return [...issues,'Underground token positions could not be checked. Verify starting positions in Rooms.']
  const basis=api.coordinates(rect,grid,m.origin)
  const groups=new Set(rooms.map(r=>r.group))
  const missed=[]
  for(const t of tokens){
   const p=basis.fromBoard(t.x+t.width*grid.size/2,t.y+t.height*grid.size/2,t.elevation??0)
   if(![p.x,p.y,p.z].every(Number.isFinite))continue
+  if(!undergroundAt(m,p.y))continue
   const group=api.roomAt(m,p)
   if(groups.has(group))continue
   const footprints=rooms.filter(r=>contains(r.points,{x:p.x,y:p.z}))
   const span=footprints.length?' (room heights '+footprints.slice(0,3).map(r=>r.y+'–'+r.top+' ft').join(', ')+')':''
   missed.push((t.name||'Token')+' at '+p.y+' ft'+span)
  }
- if(!missed.length)return []
+ if(!missed.length)return issues
  const more=missed.length>3?' and '+(missed.length-3)+' more':''
- return ['Underground · Outside room volumes — '+missed.slice(0,3).join(', ')+more+'. Players starting there may see only darkness. Move the token center inside a room or edit the room boundary and height. Token elevation must be at or above the base and below Top.']
+ return [...issues,'Underground · Outside room volumes — '+missed.slice(0,3).join(', ')+more+'. Players starting there may see only darkness. Move the token center inside a room or edit the room boundary and height. Token elevation must be at or above the base and below Top.']
 }
 
 // Split T and X junctions before walking the left face of each directed edge.

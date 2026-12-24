@@ -1,5 +1,5 @@
 import {applySection,splitSection} from './cliffs.mjs'
-import {matches,pickAsset,libraryView} from './catalog.mjs'
+import {workspace,props} from './workspace.mjs'
 import {sculpt,grade,brushes,bake,changeSamples,maxGrade} from './landscape.mjs'
 import {library,capture,remember,forget} from './prefabs.mjs'
 import {tools} from './workbench.mjs'
@@ -8,6 +8,8 @@ import {detect,usableRoom} from './spaces.mjs'
 import {check,uid,smooth,reshape} from './paths.mjs'
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export function panel(w){
+ const priorCatalog=w.el.querySelector('.kw-results-scroll')
+ if(priorCatalog)w.libraryScroll=priorCatalog.scrollTop
  const {el,m,sel:o,tool:t,category:cat}=w,scroll=el.querySelector('.kw-scroll')?.scrollTop??0
  const expanded=new Set([...el.querySelectorAll('details[data-fold][open]')].map(d=>d.dataset.fold))
  const actions=[]
@@ -34,24 +36,19 @@ export function panel(w){
   Section:'Click a cliff to inspect and edit the connected section.',Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set Base. Shift-click a stair through its upper slab.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
  }
  const hint=w.pending?'Review the preview. Confirm applies one edit. Esc cancels.':hints[t]??(brushes.includes(t)?'Drag to paint. Release to apply. Esc cancels.':t==='Road'?'Set Height before each point. Radius is half the road width.':t==='Breakline'?'Draw a path with separate left and right heights.':cat==='Terrain'?'Click the map to apply the selected tool.':w.mode==='Rect'?'Click opposite corners to draw a rectangle.':w.mode==='Circle'?'Click the center, then set the radius.':'Click corners. Enter to finish.')
- let html='<div class="tools" role="group" aria-label="Build tools">'+Object.entries(tools).map(([c,[glyph]])=>btn(icon(glyph)+c,()=>w.choose(c),cat===c).replace('<button ','<button aria-pressed="'+(cat===c)+'" ')).join('')+'</div>'
- html+='<div class="kw-card"><div class="kw-head"><header><strong>Workshop</strong><span>Build</span>'+btn('Play',w.toggle)+'</header>'
- html+=row(btn('Undo',()=>{w.h.undo();w.sync()}),btn('Redo',()=>{w.h.undo(true);w.sync()}),btn('Publish',()=>w.publish(),true))
- html+='<small role="status">'+clean(w.message||'Local draft · revision '+w.revision)+'</small></div>'
- html+='<div class="kw-scroll"><div class="kw-section"><div class="kw-title">'+cat+'</div>'
- html+=row(...tools[cat].slice(1).map(k=>btn(k,()=>w.choose(cat,k),t===k)))
- html+='<div class="kw-hint">'+hint+'</div></div><div class="kw-section"><div class="kw-title">Work plane · ft</div>'
- html+=row(num('Base','y'),num('Snap','snap'))+row(toggle('Grid','grid'),btn('Roofs',()=>{w.roof=!w.showRoof;w.render()},w.showRoof),btn('Center',()=>w.v.focus(o?.points||o?.mount?pos(o):{...m.origin,y:w.y})))
- if(w.decks.length>1)html+=row(btn('↓ Floor',()=>w.floorStep(false)),btn('↑ Floor',()=>w.floorStep(true)),btn('Auto roofs',()=>{w.roof=null;w.render()},w.roof==null))
+ const kit={btn,icon,clean,row,select,num,toggle,tools,action}
+ const layout=workspace(w,kit)
+ const {top,rail,head,modes,docks,actions:quick,bottom}=layout
+ const oldList=el.querySelector('.kw-list')?.scrollTop??0
+ let dialog='',html=''
  const size=w.bounds
- html+='<details class="kw-map" '+(w.mapOpen?'open':'')+'><summary>Scene · '+Number(size.width.toFixed(2))+' × '+Number(size.height.toFixed(2))+' ft'+(m.underground?' · Underground':'')+'</summary>'
- html+=row(btn(icon('mountain')+'Underground',()=>w.edit(n=>{n.underground=!n.underground}),m.underground===true).replace('<button ','<button aria-pressed="'+(m.underground===true)+'" '))
+ html+='<details class="kw-map" '+(w.mapOpen!==false?'open':'')+'><summary>Scene · '+Number(size.width.toFixed(2))+' × '+Number(size.height.toFixed(2))+' ft'+'</summary>'
  html+='<div class="row"><label>Width <input type="number" step="5" data-width value="'+size.width+'"></label><label>Depth <input type="number" step="5" data-height value="'+size.height+'"></label></div>'
  html+=row(btn('Extend grid',()=>w.resize(el.querySelector('[data-width]').valueAsNumber,el.querySelector('[data-height]').valueAsNumber)),btn('+ 20 ft',()=>w.resize(size.width+20,size.height+20)))
  html+='<small>Feet · Grows around the center on Publish. Existing terrain stays in place.</small>'
- if(m.underground)html+='<small>Use Rooms → Detect room volumes. Connect stairs through a floor cut and group the adjoining volumes. Automatic ceilings block sight in Play. No roof model needed.</small>'
- html+='</details></div><div class="kw-section kw-config">'
- if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
+ const sceneSettings=html+'</details>'
+ html=''
+ if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(icon(({Path:'draw-polygon',Rect:'vector-square',Circle:'circle'})[k])+k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
  if(['Wall','Room','Stairs','Portal','Gable','Shed','Cone','Zone','Teleport','Hazard'].includes(t))html+=num('Rise (ft)','rise')
  if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
  if(t==='Foundation')html+=toggle('Terrain + 1 ft','autoBase')
@@ -70,33 +67,10 @@ export function panel(w){
    }))
   }else html+='<small>Group two or more props in Select, then Save group. Select a saved group here and click to place it.</small>'
  }
- if(t==='Prop'){
-  const locked=w.lockedTags??=[]
-  const {groups,suggestion,results}=libraryView(w.query,locked,!w.byPack,w.alpha)
-  const options=[...new Set(results.map(e=>e.name))]
-  const lock=()=>{if(suggestion){locked.push(suggestion);w.query='';w.catalogOpen=true;w.render();w.el.querySelector('input[type=search]')?.focus()}}
-  html+=row(btn(icon('book-open')+'Library',()=>{w.catalogOpen=!w.catalogOpen;w.render()},w.catalogOpen),w.query||locked.length?btn('Clear',()=>{w.query='';w.lockedTags=[];w.render()}):'')
-  html+='<input aria-label="Search" placeholder="Search Core or #tag" type="search" value="'+clean(w.query)+'" data-library>'
-  if(locked.length||suggestion)html+='<div class="kw-tags">'+locked.map(tag=>btn('#'+clean(tag)+' ×',()=>{w.lockedTags=locked.filter(k=>k!==tag);w.render()},true)).join('')+(suggestion?btn('Lock #'+clean(suggestion)+' ↵',lock):'')+'</div>'
-  w.lockTag=lock
-  if(w.catalogOpen){
-   html+='<div class="kw-library"><div class="kw-title">Object library · Core</div>'+row(btn('Group · '+(w.byPack?'Pack':'Tag'),()=>{w.byPack=!w.byPack;w.render()}),btn('Sort · '+(w.alpha?'Name':'Tag'),()=>{w.alpha=!w.alpha;w.render()}))
-   html+='<small>Core · '+results.length+' results</small>'
-   for(const [tag,tiles] of groups)html+='<div class="kw-title">'+tag+'</div><div class="kw-tiles">'+tiles.map(e=>btn(icon(e.icon)+e.label,()=>pickAsset(w,e.name,e.arched),e.name===w.asset).replace('<button ','<button data-asset="'+clean(e.name)+'" data-arch="'+e.arched+'" ')).join('')+'</div>'
-   if(!results.length)html+='<small>No matches. Remove a tag or clear filters.</small>'
-   html+='</div>'
-  }
-  html+=select([...(options.includes(w.asset)?[]:[['',options.length?'Choose a match':'No matching items']]),...options],w.asset,v=>{if(v)pickAsset(w,v,results.find(e=>e.name===v)?.arched)})
-  if(!options.includes(w.asset))html+='<small>Placing '+clean(w.asset)+' until you choose another item.</small>'
-  html+=row(num('Yaw','rotation'),num('Scale','scale'))
-  let favorites=[]
-  try{const data=JSON.parse(localStorage.getItem('kars.favorites')??'[]');if(Array.isArray(data))favorites=data.filter(f=>f&&matches().includes(f.asset))}catch{}
-  html+=row(toggle('Surface','onSurface'),btn('★ Save preset',()=>{
-   const {asset,rotation,scale,count}=w
-   localStorage.setItem('kars.favorites',JSON.stringify([{asset,rotation,scale,count},...favorites].slice(0,20)));w.render()
-  }))
-  if(favorites.length)html+=select([['','Favorites'],...favorites.map((f,i)=>[String(i),f.asset+' ×'+f.scale+' · '+f.rotation+'°'])],'',i=>{if(i!==''){const {asset,rotation,scale,count}=favorites[i];Object.assign(w,{asset,rotation,scale,count,query:''});w.render()}})
-  if(w.asset==='Dining set')html+=num('Chairs','count')
+ if(t==='Prop'||w.catalogOpen){
+  const catalog=props(w,kit,layout)
+  if(t==='Prop')html+=catalog.config
+  dialog=catalog.dialog
  }
  if(cat==='Zones')html+=select(['Box','Cylinder','Sphere'],w.zone,v=>{w.zone=v;w.render()})
  if(cat==='Terrain'&&m.terrain){
@@ -169,8 +143,10 @@ export function panel(w){
   w.pts=pts.map(([x,y],i)=>({x,y,...t==='Stairs'?{grade:i*w.rise}:{}}));w.finish()
  },'text')+'</details>'
  if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
- const list=all(m).filter(a=>a.points||a.mount).map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
- html+='</div><div class="kw-section"><div class="kw-title">Selection <span>'+list.length+(list.length===1?' item':' items')+'</span></div>'+select([['','Select an item'],...list],w.id,v=>w.select(v))
+ const selectable=all(m).filter(a=>a.points||a.mount),byId=new Map(selectable.map(a=>[a.id,a]))
+ const list=selectable.map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
+ const config=html
+ html=''
  const kind=t==='Floor'||t==='Cut'?'Floor':t==='Wall'?'Wall':cat==='Select'&&['Floor','Wall'].includes(o?.kind)?o.kind:null
  if(kind&&!w.pending){
   const wall=kind==='Wall',base=o?.kind===kind?o:null,b=find(m,w.second)
@@ -180,17 +156,21 @@ export function panel(w){
   const op=(label,cut,disabled)=>btn(label,()=>cut&&!b&&!wall?drawCut():w.preview(b,cut)).replace('<button ',disabled?'<button disabled ':'<button ')
   function drawCut(){w.y=base.y;w.mode='Rect';w.choose('Floors','Cut')}
   html+='<div class="kw-pair"><div class="kw-title">'+kind+' boundaries</div>'
-  if(base)html+=select([['','Second selection (Shift)'],...list.filter(([id])=>id!==base.id&&find(m,id)?.kind===kind)],w.second,v=>w.select(v,true))
+  html+=select([['','Choose base '+kind.toLowerCase()],...list.filter(([id])=>byId.get(id)?.kind===kind)],base?.id,v=>w.select(v))
+  if(base)html+=select([['','Second selection (Shift)'],...list.filter(([id])=>id!==base.id&&byId.get(id)?.kind===kind)],w.second,v=>w.select(v,true))
+  if(cat!=='Select'&&!wall)html+=row(btn('Add',()=>w.choose('Floors'),t!=='Cut'),btn('Subtract',drawCut,t==='Cut').replace('<button ',base?'<button ':'<button disabled '))
+  html+='<small>Preview before applying</small>'
   html+=row(op(wall?'Merge walls':'Merge floors',false,why),op(wall?'Cut walls':'Cut floor',true,why&&(wall||!base||b)))
   if(why)html+='<small>'+why+(!wall&&base&&!b?' Or use Cut floor to draw an opening.':'')+'</small>'
   else html+='<small>Merge joins both shapes. Cut subtracts the second from the first.</small>'
   html+='</div>'
  }
- if(o){
-  html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
+ if(o&&!w.multi?.length&&cat!=='Objects'){
+  if(cat!=='Select')html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
   if(cat==='Select'||o.kind==='Room'||o.kind==='Portal'||m.zones.includes(o)){
    html+='<div class="kw-title">'+clean(o.asset||o.kind)+' inspector</div>'
    html+=prop('Name','name','text')
+   if(o.asset||['Wall','Foundation','Floor'].includes(o.kind))html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
    if(!kind&&(o.points||o.mount))html+=select([['','Second selection (Shift)'],...list.filter(([id])=>id!==o.id)],w.second,v=>w.select(v,true))
    if(o.kind==='Wall'&&o.closed&&w.vertices?.length===2)html+=row(btn('Preview arc',()=>w.arc()),btn('Other arc',()=>w.arc(true)))
    if(['Wall','Floor','Room','Foundation','FloorCut'].includes(o.kind)||o.stairs&&o.authored)html+=row(btn('Smooth',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex)))),btn('Sharp',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex,false)))))
@@ -302,41 +282,79 @@ export function panel(w){
    if(o.points||o.mount)html+=fold('Position · ft',row(...['x','y','z'].map((key,i)=>field(key,pos(o)[key].toFixed(2),v=>edit((a,n)=>{const d=[0,0,0];d[i]=v-pos(a)[key];transform(n,a.id,...d)})))))
   }
  }
- html+='</div><div class="kw-section kw-end">'+fold('Draft options',row(btn('Export draft',()=>foundry.utils.saveDataToFile(JSON.stringify(m,null,2),'application/json','workshop-draft.json')),btn('Discard',async()=>{
+ const draft=fold('Draft options',row(btn('Export draft',()=>foundry.utils.saveDataToFile(JSON.stringify(m,null,2),'application/json','workshop-draft.json')),btn('Discard',async()=>{
   if(await foundry.applications.api.DialogV2.confirm({window:{title:'Discard local edits?'},content:'<p>Keep the published version and leave Build?</p>'})){w.store.clear();await w.toggle()}
  })))
- html+='<small>Alt · Free placement &nbsp; Esc · Cancel<br>Right-click · Undo point</small></div></div></div>'
+ const menu=w.menu?'<div class="kw-card kw-menu">'+layout.title('Scene settings','sliders',layout.change(()=>w.menu=false))+'<div class="kw-section">'+sceneSettings+draft+'</div></div>':''
+ const idle=cat==='Select'&&!o
+ const pane=w.collapsed?'':'<aside class="kw-card kw-panel">'+head+'<div class="kw-scroll"><div class="kw-section kw-modes">'+modes+'</div>'+
+  (config?'<div class="kw-section kw-config">'+config+'</div>':'')+
+  (html&&!idle?'<div class="kw-section kw-inspect">'+html+'</div>':'')+'</div></aside>'
+ const help=w.hideHints?'':'<div class="kw-help">'+icon('computer-mouse')+' '+clean(hint)+(t==='Wall'&&w.mode==='Path'?' · Right-click to step back · First point to close':t==='Prop'?' · F opens catalog':'')+'</div>'
+ html=top+rail+pane+docks+quick+help+bottom+menu+dialog
  const view=cat+'/'+t+(w.pending?'/pending':'')
  const same=el.dataset.view===view
  el.dataset.view=view
  if(w.pending){
-  html='<div></div><div class="kw-card"><div class="kw-section"><div class="kw-title">Preview</div><small>Review the gold boundary. Esc cancels.</small>'+row(btn('Confirm',()=>w.edit(n=>Object.assign(n,w.result)),true),btn('Cancel',()=>{w.cancelPreview();w.render()}))+'</div></div>'
+  html='<div class="kw-card kw-panel"><div class="kw-section"><div class="kw-title">Preview</div><small>Review the gold boundary. Esc cancels.</small>'+row(btn('Confirm',()=>w.edit(n=>Object.assign(n,w.result)),true),btn('Cancel',()=>{w.cancelPreview();w.render()}))+'</div></div>'
  }
  el.innerHTML=html
  const mapPanel=el.querySelector('.kw-map')
  if(mapPanel)mapPanel.ontoggle=()=>{if(mapPanel.isConnected)w.mapOpen=mapPanel.open}
  if(w.message&&!w.pending)w.note(w.message)
- if(!w.pending)el.querySelector('.kw-scroll').scrollTop=same?scroll:0
+ const scroller=el.querySelector('.kw-scroll')
+ if(scroller)scroller.scrollTop=same?scroll:0
+ const items=el.querySelector('.kw-list')
+ if(items){
+  items.scrollTop=oldList
+  items.querySelector('.kw-floor-menu')?.scrollIntoView({block:'nearest'})
+  if(w.reveal)items.querySelector('.chosen')?.scrollIntoView({block:'nearest'})
+ }
+ w.reveal=false
+ if(w.catalogOpen&&dialog){
+  const content=el.querySelector('.kw-results-scroll')
+  if(content)content.scrollTop=w.libraryScroll??0
+  ;(el.querySelector('[data-library]')??el.querySelector('.kw-library button'))?.focus({preventScroll:true})
+ }
+
  el.querySelectorAll('button.on:not([aria-pressed])').forEach(b=>{if(!['Publish','Confirm'].includes(b.textContent))b.setAttribute('aria-pressed','true')})
  function run(fn){try{Promise.resolve(fn()).catch(e=>w.note(e.message))}catch(e){w.note(e.message)}}
- el.onclick=e=>{const b=e.target.closest('[data-go]');if(b&&!w.publishing){b.blur();run(actions[b.dataset.go])}}
+ el.oncontextmenu=e=>{
+  const target=e.target.closest('[data-floor] [aria-haspopup]')??e.target.closest('[data-floor]')?.querySelector('[aria-haspopup]')
+  if(target){e.preventDefault();e.stopPropagation();target.click()}
+ }
+ el.onclick=e=>{const b=e.target.closest('[data-go]');if(b&&!w.publishing){b.blur();run(()=>actions[b.dataset.go](e))}}
  el.onpointerdown=e=>{
   const tile=e.target.closest('[data-asset]')
   if(!tile||e.button!==0||w.publishing)return
-  const {asset,arch}=tile.dataset
-  w.tileDrag={id:e.pointerId,x:e.clientX,y:e.clientY,arm:()=>pickAsset(w,asset,arch==='true')}
+  w.tileDrag={id:e.pointerId,x:e.clientX,y:e.clientY,arm:()=>run(()=>actions[tile.dataset.go](e))}
  }
  el.oninput=e=>{
+  if(e.target.dataset.slider){
+   e.target.closest('.kw-range').querySelector('input[type=number]').value=e.target.value;return
+  }
+  if(e.target.hasAttribute('data-search')){
+   w.search=e.target.value;w.multi=null;w.render();el.querySelector('[data-search]').focus({preventScroll:true});return
+  }
   if(!e.target.hasAttribute('data-library'))return
   const i=e.target.selectionStart
-  w.query=e.target.value;w.catalogOpen=true;w.render()
+  w.query=e.target.value;w.catalogOpen=true;w.render();el.querySelector('.kw-results-scroll').scrollTop=0
   const search=el.querySelector('[data-library]')
   search.focus({preventScroll:true});search.setSelectionRange(i,i)
  }
  el.onkeydown=e=>{
+  const row=e.target.closest('[data-floor]')
+  if(row&&(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')){
+   e.preventDefault();e.stopPropagation();row.querySelector('[aria-haspopup]').click();return
+  }
+  if(e.key==='Escape'&&w.floorMenu!=null){
+   e.preventDefault();e.stopPropagation();const y=w.floorMenu;w.floorMenu=null;w.render()
+   el.querySelector('[data-floor="'+y+'"] [aria-haspopup]')?.focus({preventScroll:true});return
+  }
+  if(w.catalogOpen&&e.key==='Escape'){e.preventDefault();e.stopPropagation();w.catalogOpen=false;w.render();return}
   if(!e.target.hasAttribute('data-library'))return
   if(e.key==='Enter'){e.preventDefault();w.lockTag()}
   if(e.key==='Escape'){w.catalogOpen=false;w.render()}
  }
- el.onchange=e=>{const f=e.target;if(f.dataset.set!=null&&!w.publishing)run(()=>actions[f.dataset.set](f))}
+ el.onchange=e=>{const f=e.target;if(f.dataset.slider){w[f.dataset.slider]=Number(f.value);w.render();return}if(f.dataset.set!=null&&!w.publishing)run(()=>actions[f.dataset.set](f))}
 }

@@ -13,7 +13,7 @@ export function draw(w){
   html+='<polyline points="'+coords.join(' ')+(closed?' '+coords[0]:'')+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" opacity="'+alpha+'"/>'
  }
  const occupied=[]
- const edge=w.el?.getBoundingClientRect().right??0
+ const edge=w.el?.querySelector('.kw-panel')?.getBoundingClientRect().right??48
  function tag(x,y,text,color){
   const width=Math.ceil(text.length*7.4)+16
   if(x<0||x>innerWidth||y<0||y>innerHeight)return
@@ -85,8 +85,20 @@ export function draw(w){
   dot(v.project(pos(f)),color,4,(open?'Courtyard ':f.kind==='Room'?'Room ':f.kind==='Portal'?'Link ':'Zone ')+String(f.group??f.id).replace(/[^a-z0-9]/gi,'').slice(0,5))
  }
  w.handles=[]
- if(o?.points||o?.mount){
+ if(w.multi?.length){
+  const marked=new Set(w.multi)
+  for(const a of [...m.objects,...m.fixtures,...m.rooms,...m.portals,...m.zones])if(marked.has(a.id)){
+   if(a.points)path(a.points,a.y,gold,a.closed,2)
+   else dot(v.project(pos(a)),gold,5)
+  }
+ }else if(o?.points||o?.mount){
   const c=pos(o),base=v.project(c)
+  const quick=w.el?.querySelector('.kw-actions')
+  if(quick&&o.mount){
+   const [a,b]=({Table:[5,3],Chair:[1.8,1.8],Bed:[4,7],Chest:[3,1.84],Shelf:[4,1.4]})[o.asset]??[3,3]
+   const h=o.mount.heading??0,s=(o.mount.scale??1)/2,u=Math.cos(h)*s,r=Math.sin(h)*s
+   path([[-a,-b],[a,-b],[a,b],[-a,b]].map(([i,j])=>({x:c.x+u*i-r*j,y:c.z+r*i+u*j})),c.y,gold,true,1.6)
+  }
   if(o.points){
    path(o.points,o.y,gold,o.closed,2.5)
    for(const op of o.openings??[]){
@@ -110,6 +122,14 @@ export function draw(w){
    const [x,y]=v.project({x:c.x+a,y:c.y+b,z:c.z+d})
    html+='<line x1="'+base[0]+'" y1="'+base[1]+'" x2="'+x+'" y2="'+y+'" stroke="'+color+'" stroke-width="2.5"/>'
    dot([x,y],color,6,axis);w.handles.push({axis,x,y})
+  }
+  if(quick){
+   // Leave the entire projected transform gizmo and its labels clickable.
+   let top=base[1],bottom=base[1]
+   for(const h of w.handles){top=Math.min(top,h.y);bottom=Math.max(bottom,h.y)}
+   const x=base[0],y=top>140?top-84:bottom+40
+   quick.hidden=x<edge+75||x>innerWidth-(w.el.querySelector('.kw-docks')?.offsetWidth??0)-85||y<50||y>innerHeight-132
+   quick.style.transform='translate('+Math.round(x-70)+'px,'+Math.round(y)+'px)'
   }
  }
  for(const f of w.pending??[]){

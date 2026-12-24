@@ -15,7 +15,7 @@ Hooks.once('init',()=>{
  if(game.release.generation!==14)return
  game.keybindings.register(id,'toggle',{name:'Toggle Build and Play',restricted:true,editable:[{key:'Tab'}],precedence:CONST.KEYBINDING_PRECEDENCE.PRIORITY,repeat:true,
   onDown:ctx=>{
-   if(!api||!gm()||!board()||focused()||document.querySelector('dialog[open]')||(!active&&!api.visible&&!storage(canvas.scene).read()))return false
+   if(!api||!gm()||!board()||active?.catalogOpen||focused()||document.querySelector('dialog[open]')||(!active&&!api.visible&&!storage(canvas.scene).read()))return false
    if(!ctx.repeat)toggle()
    return true
   }})
@@ -59,14 +59,34 @@ async function create(name){
  await toggle()
  return scene
 }
+function restoreFocus(w){
+ const prior=w.focusBefore?.id==='kars-switch'?document.getElementById('kars-switch'):w.focusBefore
+ if(!prior?.isConnected||prior===document.body)return
+ const restore=()=>{
+  if(!active&&canvas.scene===w.scene&&!document.querySelector('dialog[open]')&&document.activeElement===document.body)
+   prior.focus({preventScroll:true})
+ }
+ // Support protects Play with an inert canvas until its first safe frame.
+ const shield=prior.closest('[inert]')
+ if(!shield)return restore()
+ const observer=new MutationObserver(()=>{
+  if(shield.inert)return
+  observer.disconnect();restore()
+ })
+ observer.observe(shield,{attributes:true,attributeFilter:['inert']})
+ setTimeout(()=>observer.disconnect(),8000)
+}
 async function leave(teardown=false){
  const w=active
  if(!w)return
- active=null;clearInterval(w.timer);w.destroy()
- try{if(!teardown)await api.authoring.close()}
+ active=null;clearInterval(w.timer)
+ try{try{w.destroy()}finally{if(!teardown)await api.authoring.close()}}
  finally{
-  if(w.scene.getFlag(id,'build')?.session===w.session)await w.scene.unsetFlag(id,'build')
-  status()
+  try{if(w.scene.getFlag(id,'build')?.session===w.session)await w.scene.unsetFlag(id,'build')}
+  finally{
+   status()
+   if(!teardown)restoreFocus(w)
+  }
  }
 }
 async function toggle(){
@@ -78,13 +98,16 @@ async function toggle(){
   const scene=canvas.scene,live=api.snapshot(scene),store=storage(scene),draft=store.read()
   const h=new History(draft?.map??live,api)
   const w=new Workbench(scene,api,h,store,toggle)
+  w.focusBefore=document.activeElement
   w.revision=draft?.revision??live?.revision??0
   w.base=draft?.base??structuredClone(h.map)
   w.session=crypto.randomUUID()
   const lock=()=>scene.setFlag(id,'build',{user:game.user.id,time:Date.now(),session:w.session})
   active=w
   await api.authoring.open(scene,h.map)
+  if(active!==w)return
   await lock()
+  if(active!==w){if(scene.getFlag(id,'build')?.session===w.session)await scene.unsetFlag(id,'build');return}
   w.timer=setInterval(()=>{if(active===w&&gm())lock().catch(report)},30000)
   w.mount()
   if(draft)w.note(w.revision===(live?.revision??0)?'Local draft resumed.':'Conflict. Export your draft before discarding.')
@@ -113,7 +136,17 @@ Hooks.once('ready',()=>{
  status()
  window.addEventListener('keydown',e=>{
   if(document.querySelector('#kars-wip')&&!focused()){e.stopImmediatePropagation();e.preventDefault();return}
-  if(!active||focused()||e.key==='Tab')return
+  if(!active?.el||document.querySelector('dialog[open]'))return
+  if(active.catalogOpen){
+   if(e.key==='Escape'){active.catalogOpen=false;active.render();e.preventDefault();e.stopImmediatePropagation()}
+   else if(e.key==='Tab'){
+    const choices=[...active.el.querySelectorAll('.kw-library :is(button,input,select):not(:disabled)')]
+    const i=choices.indexOf(document.activeElement)
+    choices[(i+choices.length+(e.shiftKey?-1:1))%choices.length]?.focus();e.preventDefault();e.stopImmediatePropagation()
+   }
+   return
+  }
+  if(focused()||e.key==='Tab'||e.metaKey)return
   if(active.key(e)){e.preventDefault();e.stopImmediatePropagation()}
  },true)
 })

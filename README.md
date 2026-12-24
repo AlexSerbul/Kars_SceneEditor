@@ -1,4 +1,4 @@
-# Kars Scene Editor 0.1.9
+# Kars Scene Editor 0.1.10
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
@@ -14,9 +14,9 @@ Use Foundry VTT v14 and Kars 3D Support 0.4.15 or later with authoring API v1 fo
 
 Export unfinished drafts, save a native Scene export and back up the world and old module folders. Update Support first and Scene Editor second. Restart and reload all clients. Check an existing scene in Play, then test edits and publication on a copy. Keep browser storage until draft recovery is verified.
 
-## Changes in 0.1.9
+## Changes in 0.1.10
 
-Door and window previews update the affected wall section as the pointer moves. Each section runs between consecutive control points, including curves and the closing edge. Editing a corner keeps openings on later sections in place. Press Escape to cancel or click to apply one edit. A first preview can pause while the graphics driver compiles a shader.
+In Walls → Path, click to fix each point. The wall remains visible between clicks. Hover the first point after placing at least three points to preview a closed loop, then click it to finish. Use right-click or Back to remove the last point, Enter to finish an open path, or Escape to cancel. A first preview can pause while the graphics driver compiles a shader.
 
 ## Visual editing
 

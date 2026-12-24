@@ -51,7 +51,7 @@ export function panel(w){
  html+='<small>Feet · Grows around the center on Publish. Existing terrain stays in place.</small>'
  if(m.underground)html+='<small>Use Rooms → Detect room volumes. Connect stairs through a floor cut and group the adjoining volumes. Automatic ceilings block sight in Play. No roof model needed.</small>'
  html+='</details></div><div class="kw-section kw-config">'
- if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(k,()=>{w.mode=k;w.pts=[];w.render()},w.mode===k)))
+ if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
  if(['Wall','Room','Stairs','Portal','Gable','Shed','Cone','Zone','Teleport','Hazard'].includes(t))html+=num('Rise (ft)','rise')
  if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
  if(t==='Foundation')html+=toggle('Terrain + 1 ft','autoBase')
@@ -168,7 +168,7 @@ export function panel(w){
   check(pts.every(p=>p.length===2&&p.every(Number.isFinite)),'Enter pairs such as 0,0 20,15')
   w.pts=pts.map(([x,y],i)=>({x,y,...t==='Stairs'?{grade:i*w.rise}:{}}));w.finish()
  },'text')+'</details>'
- if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>{w.pts.pop();w.render()}))
+ if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
  const list=all(m).filter(a=>a.points||a.mount).map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
  html+='</div><div class="kw-section"><div class="kw-title">Selection <span>'+list.length+(list.length===1?' item':' items')+'</span></div>'+select([['','Select an item'],...list],w.id,v=>w.select(v))
  const kind=t==='Floor'||t==='Cut'?'Floor':t==='Wall'?'Wall':cat==='Select'&&['Floor','Wall'].includes(o?.kind)?o.kind:null

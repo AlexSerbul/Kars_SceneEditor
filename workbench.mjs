@@ -41,7 +41,7 @@ export class Workbench{
   }
   this.gesture=new AbortController()
   const opts={signal:this.gesture.signal,capture:true}
-  window.addEventListener('pointerout',e=>{if(this.pointer&&e.target.matches?.('#kars3d canvas')){this.clearGhost();this.cursor=null;draw(this)}},opts)
+  window.addEventListener('pointerout',e=>{if(this.pointer&&e.target.matches?.('#kars3d canvas')){this.leaveHover();this.cursor=null;draw(this)}},opts)
   window.addEventListener('pointermove',e=>{
    if(e.buttons!==1)return
    const tile=this.tileDrag
@@ -52,7 +52,7 @@ export class Workbench{
     if(tile.armed&&e.target.matches?.('#kars3d canvas'))this.input(e)
    }else if(this.drag&&e.target.matches?.('#kars3d canvas'))this.input(e)
   },opts)
-  for(const type of ['pointercancel','blur'])window.addEventListener(type,()=>{this.tileDrag=null;this.cancelDrag();this.clearGhost()},{signal:this.gesture.signal})
+  for(const type of ['pointercancel','blur'])window.addEventListener(type,()=>{this.tileDrag=null;this.cancelDrag();this.leaveHover()},{signal:this.gesture.signal})
   window.addEventListener('pointerup',e=>{
    const tile=this.tileDrag
    this.tileDrag=null
@@ -287,20 +287,30 @@ export class Workbench{
   }
   this.ghostFrame=requestAnimationFrame(flush)
  }
- clearGhost(){
+ stopHover(){
   if(this.ghostFrame!=null)cancelAnimationFrame(this.ghostFrame)
-  this.ghostFrame=null;this.poseKey=null;this.lastGhostDraw=null
+  this.ghostFrame=null;this.pointer=null;this.lastGhostDraw=null
+ }
+ leaveHover(){
+  if(!this.wallPath)return this.clearGhost()
+  this.stopHover()
+  this.previewPath()
+ }
+ clearGhost(){
+  this.stopHover();this.poseKey=null
   this.restoreOpening()
-  this.pointer=null;this.outlineKey=null
+  this.outlineKey=null
   if(this.ghostActive)this.v.ghost?.(null)
   this.ghostActive=false;this.ghostPoint=null
  }
  showGhost(){
+  if(this.wallPath&&!this.pointer&&!this.pending)return this.previewPath()
   if(!this.pointer||!(this.placing||this.aperture||this.drawing)||!this.v.ghost||this.pending)return
   const e=this.pointer,q=this.v.plane(e,this.y)
-  if(!q)return this.clearGhost()
+  if(!q)return this.leaveHover()
   try{
    this.cursor=this.snapped(q,e.altKey)
+   if(this.wallPath)return this.previewPath(this.cursor)
    if(this.drawing)return this.outlineGhost(this.cursor)
    if(this.aperture)return this.previewOpening(flat(q),this.cursor)
    const fixtures=this.placement(e,flat(q),this.cursor)
@@ -362,7 +372,7 @@ export class Workbench{
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
    if((this.placing||this.aperture||this.drawing)&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
    const q=this.v.plane(e,this.y)
-   if(!q){this.clearGhost();if(e.type==='pointerup')this.cancelDrag();return}
+   if(!q){this.leaveHover();if(e.type==='pointerup')this.cancelDrag();return}
    const raw=flat(q),step=e.altKey||brushes.includes(this.tool)?0:this.snap
    this.cursor=step?{x:Math.round(q.x/step)*step,y:Math.round(q.z/step)*step}:raw
    if(this.tool==='Samples'&&e.type!=='pointermove')this.cursor=samplePoint(this.m.terrain,raw,this.fine)
@@ -370,6 +380,7 @@ export class Workbench{
    if(e.type==='pointermove'){if(this.drag)this.dragPreview(p,e)
     else draw(this);return}
    if(e.type==='pointerdown'){
+    if(e.button===2&&this.wallPath)return this.backPoint()
     if(e.button===2){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.pts.pop();this.pending=null;this.render();return}
     if(e.button!==0)return
     if(brushes.includes(this.tool))return this.beginStroke(e,p)
@@ -395,7 +406,9 @@ export class Workbench{
     catch(error){this.cancelDrag();throw error}
    }
    if(moved&&this.mode==='Path'&&['Floor','Wall','Foundation','Room'].includes(this.tool)){
-    this.pts.push({...this.anchor,tangent:{x:p.x-this.anchor.x,y:p.y-this.anchor.y}});draw(this);return
+    this.pts.push({...this.anchor,tangent:{x:p.x-this.anchor.x,y:p.y-this.anchor.y}})
+    if(this.wallPath)this.leaveHover()
+    draw(this);return
    }
    if(moved&&this.mode!=='Rect')return
    if(this.tool==='Section'){
@@ -447,9 +460,10 @@ export class Workbench{
     return this.render()
    }
    if(this.tool==='Portal'&&this.polygon){this.pts.push({...p,elevation:this.y});draw(this);return}
-   if(this.drawing)this.clearGhost()
-   if(this.pts.length>=3&&dist(p,this.pts[0])<.1)return this.finish(true)
+   if(this.drawing&&!this.wallPath)this.clearGhost()
+   if(this.closesPath(p))return this.finish(true)
    if(!this.pts.length||dist(p,this.pts.at(-1))>.001)this.pts.push(this.tool==='Stairs'?{...p,grade:this.pts.length?this.pts.at(-1).grade+this.rise:0}:p)
+   if(this.wallPath)this.leaveHover()
    if((this.mode!=='Path'||this.tool==='Portal')&&this.pts.length===2)this.finish()
    else draw(this)
   }catch(err){this.note(err.message)}
@@ -478,8 +492,8 @@ export class Workbench{
   }
   this.id=f.id;this.edit(m=>m.fixtures.push(f))
  }
- shape(points,loop=false){
-  const kind=this.tool,closed=kind==='Wall'?loop||this.closed||this.mode!=='Path':!['Stairs','Portal'].includes(kind)
+ shape(points,loop=this.closed){
+  const kind=this.tool,closed=kind==='Wall'?loop||this.mode!=='Path':!['Stairs','Portal'].includes(kind)
   check(points.length>=(this.mode==='Path'&&closed?3:2),'Add more points')
   const o={id:uid(),kind,points:outline(this.mode,points),closed,y:this.y,rise:this.rise}
   if(this.mode==='Path')for(const [i,p] of points.entries())if(p.tangent)smooth(o,i,p.tangent)
@@ -494,20 +508,50 @@ export class Workbench{
  get drawing(){
   return this.pts.length>0&&(['Floor','Wall','Stairs'].includes(this.tool)||this.category==='Roofs')
  }
+ closesPath(p){return this.pts.length>=3&&dist(p,this.pts[0])<.1}
+ get wallPath(){return this.tool==='Wall'&&this.mode==='Path'}
+ backPoint(){
+  this.pts.pop()
+  if(this.wallPath){this.stopHover();this.cursor=null}
+  this.render()
+ }
+ previewPath(p,loop=this.closed){
+  // A click promotes the hover endpoint into the fixed path. Submit the
+  // same shape at rest, without clearing or duplicating its final edge.
+  const fixed=this.pts,last=fixed.at(-1)
+  const closing=p&&this.closesPath(p)
+  const extend=p&&last&&!closing&&dist(p,last)>.001
+  const points=extend?fixed.concat(p):fixed
+  if(points.length<2)return this.clearGhost()
+  const closed=points.length>=3&&!!(closing||loop)
+  const key=JSON.stringify(['wall',this.y,this.rise,closed,points])
+  if(this.outlineKey===key)return
+  try{
+   this.submitOutline(this.shape(points,closed),key)
+  }catch(err){
+   // A crossing cursor or a bad closing edge must not erase the last
+   // usable span. Full validation still runs when the GM finishes.
+   if(extend||closing)return this.previewPath()
+   if(closed)return this.previewPath(undefined,false)
+   this.note(err.message)
+  }
+ }
  outlineGhost(p){
   const last=this.pts.at(-1)
   if(dist(p,last)<.001)return this.clearGhost()
   const key=[this.tool,this.mode,this.y,this.rise,this.width,this.filled,this.closed,this.pts.length,p.x,p.y].join('/')
   if(this.outlineKey===key)return
   const points=this.pts.concat(this.tool==='Stairs'?{...p,grade:last.grade+this.rise}:p)
-  const object=this.shape(points)
+  this.submitOutline(this.shape(points),key)
+ }
+ submitOutline(object,key){
   const draft={version:1,revision:1,origin:this.m.origin,objects:[object],fixtures:[],doors:[],portals:[],rooms:[],zones:[]}
   prepare(draft,this.api)
   this.v.ghost(draft)
   this.ghostActive=true;this.outlineKey=key
   this.lastGhostDraw=this.api.frames?.();this.ghostTime=performance.now()
  }
- finish(loop=false){
+ finish(loop=this.closed){
   if(['Shelf','Road','Breakline'].includes(this.tool))return this.edit(m=>sculpt(m.terrain,this.tool,this.pts,this.height,this.brush,this))
   const kind=this.tool,o=this.shape(this.pts,loop)
   if(kind==='Cut'){check(this.sel?.kind==='Floor','Choose a base floor before drawing a cut');return this.preview({...o,kind:'Floor',depth:this.sel.depth,noWalk:this.sel.noWalk},true)}

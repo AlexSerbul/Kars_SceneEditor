@@ -1,8 +1,9 @@
+import {finishes} from './materials.mjs'
 import {filtered,shortcuts} from './workspace.mjs'
 import {undergroundIssues,floorBases} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
-import {uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
+import {paintFace,uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
 import {find,all,pos,fixture,wallPreview,transform,remove,prepare,fitPillars} from './model.mjs'
 import {instantiate,library} from './prefabs.mjs'
 import {sculpt,brushes,stroke,samplePoint} from './landscape.mjs'
@@ -12,7 +13,7 @@ import {panel} from './panel.mjs'
 export const tools={
  Select:['arrow-pointer','Select','Move','Insert','Curve'],
  Terrain:['mountain','Terrain','Sample'],
- Walls:['archway','Wall','Door','Window'],
+ Walls:['archway','Wall','Door','Window','Material'],
  Floors:['layer-group','Floor','Foundation','Cut'],
  Stairs:['stairs','Stairs','Rail'],
  Roofs:['house','Gable','Flat','Shed','Cone'],
@@ -22,7 +23,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Table',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
+  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Table',finishKey:'stone',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -30,7 +31,16 @@ export class Workbench{
   this.el=document.createElement('section');this.el.id='kars-workshop';this.el.className='standard-form themed theme-dark'
   this.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');this.svg.id='kars-guides'
   document.body.append(this.svg,this.el);document.body.classList.add('kars-building')
-  this.off=this.v.overlay(()=>draw(this))
+  this.off=this.v.overlay(()=>{
+   draw(this)
+   if(this.tool!=='Material'||!this.pointer||this.ghostFrame!=null)return
+   // Camera motion can change the pointed face even at a stationary cursor.
+   const view=this.v.project({x:0,y:this.y,z:0}).concat(this.v.project({x:5,y:this.y,z:5}))
+   if(!this.faceView||view.some((v,i)=>Math.abs(v-this.faceView[i])>.01)){
+    this.faceView=view
+    this.faceInput({...this.pointer,type:'pointermove'})
+   }
+  })
   this.wheel=e=>{
    if(!e.target.matches('#kars3d canvas'))return
    const step=-Math.sign(e.deltaY)
@@ -51,6 +61,7 @@ export class Workbench{
   window.addEventListener('pointerout',e=>{if(this.pointer&&e.target.matches?.('#kars3d canvas')){this.leaveHover();this.cursor=null;draw(this)}},opts)
   window.addEventListener('pointermove',e=>{
    if(e.buttons!==1)return
+   if(this.faceStart&&dist(this.faceStart,{x:e.clientX,y:e.clientY})>4)this.faceStart=null
    const tile=this.tileDrag
    if(tile?.id===e.pointerId){
     if(!tile.armed&&Math.hypot(tile.x-e.clientX,tile.y-e.clientY)>5){
@@ -148,6 +159,7 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
+  check(this.canFinish||!this.m.objects.some(o=>o.kind==='Wall'&&o.sections?.some(s=>s.front||s.back)),'Update Kars 3D Support to publish wall materials. Your draft is safe.')
   check(!this.m.undergroundFloors?.length||typeof this.api.undergroundAt==='function','Install Kars 3D Support 0.4.18 or later to publish floor-specific Underground settings. Your local draft is safe.')
   check(!this.drag,'Finish or cancel the current drag first')
   check(!this.pts.length&&!this.pending&&!this.railStart&&!this.paint,'Finish or cancel the current outline first')
@@ -324,7 +336,48 @@ export class Workbench{
   this.stopHover()
   this.previewPath()
  }
+ get canFinish(){return typeof this.v.wallFace==='function'&&typeof this.v.highlightFace==='function'}
+ faceInput(e){
+  if(!this.canFinish||this.catalogOpen)return
+  const p={x:e.clientX,y:e.clientY}
+  if(e.type==='pointerdown'){
+   if(e.button!==0)return this.clearGhost()
+   this.faceStart=p
+  }else if(e.type==='pointermove'){
+   if(this.faceStart&&dist(p,this.faceStart)>4)this.faceStart=null
+   this.pointer={clientX:p.x,clientY:p.y}
+   if(this.ghostFrame!=null)return
+   this.ghostFrame=requestAnimationFrame(()=>{
+    this.ghostFrame=null
+    try{this.showFace(this.v.wallFace(this.pointer))}
+    catch(error){this.clearGhost();this.note(error.message)}
+   })
+  }else if(e.type==='pointerup'&&e.button===0){
+   const start=this.faceStart
+   this.faceStart=null
+   if(!start||dist(start,p)>4)return
+   const hit=this.v.wallFace(e)
+   this.clearGhost()
+   if(!hit)return
+   const {wallId,index,side}=hit,key=this.finishKey
+   if((find(this.m,wallId)?.sections?.[index]?.[side]??'house')===key)return
+   this.edit(m=>paintFace(find(m,wallId),index,side,key))
+  }
+ }
+ showFace(hit){
+  const last=this.faceHit
+  if(last?.wallId===hit?.wallId&&last?.index===hit?.index&&last?.side===hit?.side)return
+  this.faceHit=hit
+  this.v.highlightFace(hit)
+  const label=this.el.querySelector('[data-face]')
+  if(!label)return
+  if(!hit){label.textContent='Hover over a wall face';return}
+  const wall=find(this.m,hit.wallId),key=wall?.sections?.[hit.index]?.[hit.side]??'house'
+  label.textContent=(wall?.name||'Wall')+' · '+(hit.index+1)+' · '+hit.side+' · '+finishes.find(f=>f.key===key)?.name
+ }
  clearGhost(){
+  this.faceStart=null;this.faceView=null
+  if(this.faceHit)this.showFace(null)
   this.stopHover();this.poseKey=null
   this.restoreOpening()
   this.outlineKey=null
@@ -398,6 +451,7 @@ export class Workbench{
   try{
    if(this.publishing||!this.svg)return
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
+   if(this.tool==='Material')return this.faceInput(e)
    if((this.placing||this.aperture||this.drawing)&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
    const q=this.v.plane(e,this.y)
    if(!q){this.leaveHover();if(e.type==='pointerup')this.cancelDrag();return}

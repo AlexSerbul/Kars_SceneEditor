@@ -117,6 +117,7 @@ export function booleanFloor(m,a,b,cut){
  check(b.kind==='Floor'||cut&&b.closed,'Merge requires two floors')
  if(b.kind==='Floor')check((a.depth??.5)===(b.depth??.5)&&!!a.noWalk===!!b.noWalk,'Match slab settings')
  const C=globalThis.ClipperLib,clip=new C.Clipper(),tree=new C.PolyTree()
+ if(a.sections||b.sections)clip.PreserveCollinear=true
  function add(o,type){
   for(const ring of [o,...m.objects.filter(c=>c.floorOwner===o.id)]){
    const path=ring.points.map(p=>({X:Math.round(p.x*10000),Y:Math.round(p.y*10000)}))
@@ -177,9 +178,18 @@ export function split(o,i,t){
  while(o.in.length<k.length)o.in.push(null)
  while(o.out.length<k.length)o.out.push(null)
  const curved=o.out[i]||o.in[j]
+ const control=!curved&&o.bends?.[i]
+ if(control){
+  const left=lerp(p,control,t),right=lerp(control,q,t)
+  o.bends[i]=left;o.bends.splice(i+1,0,right)
+  k.splice(i+1,0,lerp(left,right,t))
+ }else{
+  if(o.bends)o.bends.splice(i+1,0,null)
+  k.splice(i+1,0,curved?point:lerp(p,q,t))
+ }
  if(curved){o.out[i]=offset(d,p);o.in[j]=offset(f,q)}
  o.in.splice(i+1,0,curved?offset(l,point):null);o.out.splice(i+1,0,curved?offset(r,point):null)
- k.splice(i+1,0,curved?point:lerp(p,q,t))
+ if(o.sections)o.sections.splice(i+1,0,{...o.sections[i],id:uid()})
 }
 export function smooth(o,i,tangent){
  const knots=o.knots??=o.points
@@ -189,10 +199,42 @@ export function smooth(o,i,tangent){
  const t=tangent??{x:(q.x-p.x)/6,y:(q.y-p.y)/6}
  o.out[i]=t;o.in[i]={x:-t.x,y:-t.y}
 }
+export function paintFace(wall,index,side,key){
+ check(wall?.kind==='Wall'&&['front','back'].includes(side)&&['house','stone','log'].includes(key),'Choose a wall face and material')
+ const count=(wall.knots??wall.points).length-(wall.closed?0:1)
+ check(Number.isInteger(index)&&index>=0&&index<count,'Pick a wall section again')
+ if((wall.sections?.[index]?.[side]??'house')===key)return false
+ wall.sections??=Array.from({length:count},()=>({id:uid()}))
+ if(key==='house')delete wall.sections[index][side]
+ else wall.sections[index][side]=key
+ return true
+}
+// Preserve the physical side when clipping changes the winding or start point.
+// The first surviving piece keeps its ID. Further fragments inherit both finishes.
+function remapSections(shapes,sources){
+ const used=new Set(),edges=sources.map(wallEdges)
+ for(const shape of shapes)shape.sections=runs(shape).map(({a,b})=>{
+  for(const [i,host] of sources.entries()){
+   const hit=nearest(host,lerp(a,b,.5))
+   if(hit.gap>.0002)continue
+   const edge=edges[i].find(e=>hit.i>=e.first&&hit.i<e.first+e.count)
+   const from=host.sections?.[edge.index]
+   if(!from)continue
+   const next={id:used.has(from.id)?uid():from.id}
+   used.add(next.id)
+   const same=(hit.b.x-hit.a.x)*(b.x-a.x)+(hit.b.y-hit.a.y)*(b.y-a.y)>0
+   if(from.front)next[same?'front':'back']=from.front
+   if(from.back)next[same?'back':'front']=from.back
+   return next
+  }
+  return {id:uid()}
+ })
+}
 export function wallBoolean(m,a,b,cut){
  check(a.closed&&b?.closed&&b.kind==='Wall'&&a!==b&&a.y===b.y&&a.rise===b.rise,'Choose two closed walls with matching base and height')
  const rings=booleanFloor({objects:[],fixtures:[]},{...a,kind:'Floor'},{...b,kind:'Floor'},cut)
  const shapes=rings.map(r=>({...a,id:r.id,points:r.points,knots:null,in:null,out:null,bends:null,openings:[]}))
+ if(a.sections||b.sections)remapSections(shapes,[a,b])
  for(const f of m.fixtures.filter(f=>[a.id,b.id].includes(f.host))){
   const source=f.host===a.id?a:b
   const p=nearest(source,flat(f.mount.center)).point
@@ -234,6 +276,7 @@ export function withoutArc(wall,first,last){
  const indices=[last]
  while(indices.at(-1)!==first)indices.push((indices.at(-1)+1)%n)
  const next={...wall,closed:false,knots:indices.map(i=>knots[i])}
+ if(wall.sections)next.sections=indices.slice(0,-1).map(i=>wall.sections[i])
  for(const key of ['in','out','bends'])if(wall[key])next[key]=indices.map(i=>wall[key][i]??null)
  sample(next);validPath(next)
  next.openings=wall.openings.map(op=>{

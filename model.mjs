@@ -200,6 +200,12 @@ export function prepare(m,api){
   if(o.kind==='Wall'||o.stairs)check(o.rise>0&&o.rise<=200,'Rise must be between 0 and 200 ft')
   if(o.depth!=null)check(o.depth>=0&&o.depth<=500,'Check slab depth')
   sample(o);validPath(o)
+  if(o.kind==='Wall'&&o.sections!=null){
+   const a=o.sections
+   check(Array.isArray(a)&&a.length===(o.knots??o.points).length-(o.closed?0:1)&&
+    a.every(s=>typeof s?.id==='string'&&s.id&&[s.front,s.back].every(v=>v==null||v==='stone'||v==='log'))&&
+    new Set(a.map(s=>s.id)).size===a.length,'Wall finishes must match the control points. Check the wall before saving.')
+  }
   if(o.kind==='Stairs'&&o.authored)stairs(m,o)
   if(o.roof&&!o.roof.cone&&o.kind!=='Patch')check(o.points.length===4,'Roof needs four corners')
  }

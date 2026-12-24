@@ -1,9 +1,10 @@
+import {finishes,materialTiles} from './materials.mjs'
 import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
 import {libraryView,pickAsset} from './catalog.mjs'
 import {thumbnail} from './previews.mjs'
 export const shortcuts={v:'Select',t:'Terrain',w:'Walls',b:'Floors',s:'Stairs',h:'Roofs',u:'Rooms',p:'Objects',z:'Zones'}
-const icons={Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
+const icons={Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
 const kind=o=>o.asset||o.kind
 export const items=w=>all(w.m).filter(o=>o.points||o.mount)
 export const filtered=(w,o)=>(!w.typeFilter||kind(o)===w.typeFilter)&&(!w.search||[o.name,kind(o),o.id].join(' ').toLowerCase().includes(w.search.toLowerCase()))
@@ -60,6 +61,7 @@ export function workspace(w,kit){
   w.select(list[0].id);w.multi=list.map(n=>n.id);w.render()
  })
  const cluster=cat==='Select'?filter+allBtn+(multi?btn('Delete '+multi,()=>w.deleteSelection()):'')
+  :t==='Material'?'<span>'+finishes.find(f=>f.key===w.finishKey).name+'</span>'
   :t==='Prop'||t==='Groups'?num('Scale','scale')+num('Yaw °','rotation')
   :(['Door','Window','Stairs'].includes(t)?num('Width','width'):'')+(['Wall','Door','Window','Stairs','Room','Gable','Cone','Shed','Portal'].includes(t)?num('Rise','rise'):'')+num('Base','y')
  const disabled=flag=>flag?'disabled':''
@@ -170,11 +172,15 @@ export function props(w,kit,layout){
  const grid=scope==='Recent'||scope==='Favorites'?'<div class="kw-tiles">'+presetTiles((scope==='Recent'?recent:favorites).filter(f=>visible.some(e=>e.name===f.asset&&!!f.arched===e.arched)),scope==='Favorites')+'</div>':
  [...groups].map(([tag,arr])=>{const tiles=arr.filter(e=>visible.includes(e));return tiles.length?'<div class="kw-title">'+tag+'</div><div class="kw-tiles">'+tiles.map(e=>tile(e)).join('')+'</div>':''}).join('')
  const textures=w.textures
+ const query=w.finishQuery??''
+ const matches=finishes.filter(f=>query.toLowerCase().split(/[#\s]+/).every(q=>(f.name+' '+f.tags).toLowerCase().includes(q)))
  const tabs=row(btn('Props',change(()=>w.textures=false),!textures),btn('Textures',change(()=>w.textures=true),textures))
  const sizes=row(...['Small','Medium','Large'].map((size,i)=>btn(size,change(()=>w.thumbSize=i),(w.thumbSize??1)===i)))
  const dialog='<div class="kw-shade"><section role="dialog" aria-modal="true" aria-label="Asset catalog" class="kw-card kw-library" data-size="'+(w.thumbSize??1)+'">'+title('Asset catalog','book-open',change(()=>w.catalogOpen=false))+
- '<nav>'+tabs+(textures?'<small>All textures · 0</small><small>Recent · 0</small><small>Favorites · 0</small>':tree)+'</nav><div class="kw-results">'+
- (textures?'<div class="kw-title">Textures / All textures<span>0 results</span></div><div class="kw-empty">'+icon('swatchbook')+'<strong>No textures available</strong><p>This library has no texture packs. Choose Props to browse the Core collection.</p></div>':
+ '<nav>'+tabs+(textures?'<small>Wall finishes · 3</small>':tree)+'</nav><div class="kw-results">'+
+ (textures?'<div class="kw-title">Textures / Wall finishes<span>'+matches.length+' results</span></div>'+
+ '<div class="row"><input aria-label="Search wall finishes" type="search" data-library placeholder="Search wall finishes" value="'+clean(query)+'">'+btn('Clear',change(()=>w.finishQuery=''))+'</div>'+
+ '<div class="kw-results-scroll">'+(!w.canFinish?'Update Kars 3D Support to paint wall faces.':matches.length?materialTiles(w,{btn},matches):'No matching wall finishes.')+'</div>'+sizes:
  '<div class="kw-title">Core &nbsp; / &nbsp; '+scope+'<span>'+visible.length+' results</span></div>'+
  '<div class="row"><input aria-label="Search" type="search" placeholder="Search names or #tags" value="'+clean(w.query)+'" data-library>'+btn('Clear',change(()=>{w.query='';w.lockedTags=[];w.scope=null;w.usedOnly=false}))+
  toggle('Used in scene','usedOnly')+btn('Group · '+(w.byPack?'Pack':'Tag'),change(()=>w.byPack=!w.byPack))+btn('Sort · '+(w.alpha?'Name':'Tag'),change(()=>w.alpha=!w.alpha))+'</div>'+

@@ -1,3 +1,4 @@
+import {materialTiles} from './materials.mjs'
 import {applySection,splitSection} from './cliffs.mjs'
 import {workspace,props} from './workspace.mjs'
 import {sculpt,grade,brushes,bake,changeSamples,maxGrade} from './landscape.mjs'
@@ -29,6 +30,7 @@ export function panel(w){
  const edit=fn=>w.edit(next=>fn(find(next,w.id),next))
  const prop=(name,key,type='number')=>field(name,o[key],v=>edit(a=>{a[key]=v;if(a.stairs)a.authored=true}),type)
  const hints={
+  Material:'Click a wall panel to paint one side. House Wall restores the original.',
   Prop:'Choose from Library or search. Click a surface to place. R rotates.',Cut:'Select a base floor, then draw the area to remove.',
   Select:'Click an item. Shift-click to select a second.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
   Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.railStart?'Click the same rim to finish the span.':w.railRange?'Click the start of the rail. Follow the rim in drawing order.':'Click a slab edge, cut rim or stair.',
@@ -66,6 +68,11 @@ export function panel(w){
     if(await foundry.applications.api.DialogV2.confirm({window:{title:'Remove saved group?'},content:'Existing instances stay on the map.'})){forget(w.prefab);w.prefab=null;w.render()}
    }))
   }else html+='<small>Group two or more props in Select, then Save group. Select a saved group here and click to place it.</small>'
+ }
+ if(t==='Material'){
+  html+=w.canFinish?'<div class="kw-title">Wall finish</div>'+materialTiles(w,kit)+
+   btn(icon('swatchbook')+'Browse textures',()=>{w.clearGhost();w.textures=true;w.catalogOpen=true;w.render()})+
+   '<small data-face aria-live="polite">Hover over a wall face</small><small>Posts, frames and glass keep their finish.</small>':'<small>Update Kars 3D Support to paint wall faces.</small>'
  }
  if(t==='Prop'||w.catalogOpen){
   const catalog=props(w,kit,layout)
@@ -142,7 +149,7 @@ export function panel(w){
   check(pts.every(p=>p.length===2&&p.every(Number.isFinite)),'Enter pairs such as 0,0 20,15')
   w.pts=pts.map(([x,y],i)=>({x,y,...t==='Stairs'?{grade:i*w.rise}:{}}));w.finish()
  },'text')+'</details>'
- if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
+ if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window','Material'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
  const selectable=all(m).filter(a=>a.points||a.mount),byId=new Map(selectable.map(a=>[a.id,a]))
  const list=selectable.map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
  const config=html
@@ -179,7 +186,7 @@ export function panel(w){
     if(cuts.length)html+=btn('Edit cut',()=>w.select(cuts[0].id))
    }
    if(o.kind==='FloorCut')html+=btn('Parent floor',()=>w.select(o.floorOwner))
-   if(o.points&&o.kind!=='Patch')html+=row(btn('Remove point',()=>edit(a=>{(a.knots??a.points).splice(w.vertex,1);a.bends?.splice(w.vertex,1);a.in?.splice(w.vertex,1);a.out?.splice(w.vertex,1);if(a.stairs){a.authored=true;a.levels?.splice(w.vertex,1);if(a.levels){const base=a.levels[0];a.levels=a.levels.map(h=>h-base)}}})),btn('Straighten',()=>edit(a=>reshape(a,()=>{a.bends=[];a.in=[];a.out=[]}))))
+   if(o.points&&o.kind!=='Patch')html+=row(btn('Remove point',()=>edit(a=>{if(a.sections)a.sections.splice(Math.min(w.vertex,a.sections.length-1),1);(a.knots??a.points).splice(w.vertex,1);a.bends?.splice(w.vertex,1);a.in?.splice(w.vertex,1);a.out?.splice(w.vertex,1);if(a.stairs){a.authored=true;a.levels?.splice(w.vertex,1);if(a.levels){const base=a.levels[0];a.levels=a.levels.map(h=>h-base)}}})),btn('Straighten',()=>edit(a=>reshape(a,()=>{a.bends=[];a.in=[];a.out=[]}))))
    if(o.kind==='Wall'||o.stairs||o.roof&&o.kind!=='Patch')html+=prop('Rise','rise')
    if(o.stairs?.slab)html+=btn('Rail stair opening',()=>w.rim())
    if(o.stairs)html+=prop('Width','width')+field('Heights',o.levels?.join(',')??'',v=>edit(a=>{a.levels=v?v.split(',').map(Number):null;a.authored=true}),'text')
@@ -338,7 +345,7 @@ export function panel(w){
   }
   if(!e.target.hasAttribute('data-library'))return
   const i=e.target.selectionStart
-  w.query=e.target.value;w.catalogOpen=true;w.render();el.querySelector('.kw-results-scroll').scrollTop=0
+  w[w.textures?'finishQuery':'query']=e.target.value;w.catalogOpen=true;w.render();el.querySelector('.kw-results-scroll').scrollTop=0
   const search=el.querySelector('[data-library]')
   search.focus({preventScroll:true});search.setSelectionRange(i,i)
  }
@@ -353,7 +360,7 @@ export function panel(w){
   }
   if(w.catalogOpen&&e.key==='Escape'){e.preventDefault();e.stopPropagation();w.catalogOpen=false;w.render();return}
   if(!e.target.hasAttribute('data-library'))return
-  if(e.key==='Enter'){e.preventDefault();w.lockTag()}
+  if(e.key==='Enter'&&!w.textures){e.preventDefault();w.lockTag()}
   if(e.key==='Escape'){w.catalogOpen=false;w.render()}
  }
  el.onchange=e=>{const f=e.target;if(f.dataset.slider){w[f.dataset.slider]=Number(f.value);w.render();return}if(f.dataset.set!=null&&!w.publishing)run(()=>actions[f.dataset.set](f))}

@@ -36,6 +36,35 @@ export function outline(mode,pts){
  if(mode==='Rect')return [a,{x:b.x,y:a.y},b,{x:a.x,y:b.y}]
  return Array.from({length:32},(_,i)=>({x:a.x+dist(a,b)*Math.cos(i*Math.PI/16),y:a.y+dist(a,b)*Math.sin(i*Math.PI/16)}))
 }
+// One authored edge can cover multiple sampled runs, including the last
+// edge back to the first control. Keep the v1 distance along the whole path.
+const curveSteps=16
+export function wallEdges(o){
+ const controls=o.knots??o.points,n=controls.length
+ const pieces=runs(o),edges=[]
+ let first=0
+ for(let i=0;i<n-(o.closed?0:1);i++){
+  const curved=o.knots&&(o.out?.[i]||o.in?.[(i+1)%n]||o.bends?.[i])
+  const count=curved?curveSteps:1,last=pieces[first+count-1]
+  edges.push({index:i,first,count,start:pieces[first].offset,end:last.offset+last.l})
+  first+=count
+ }
+ return edges
+}
+export function reshape(o,change){
+ if(o.kind!=='Wall'||!o.openings.length)return change()
+ const previous=wallEdges(o)
+ change()
+ sample(o)
+ const next=wallEdges(o)
+ for(const op of o.openings){
+  const edge=previous.find(e=>op.distance>=e.start&&op.distance<e.end)
+  if(!edge)continue
+  const span=next[edge.index]
+  op.distance+=span.start-edge.start
+  check(op.distance+op.width/2<=span.end+.0001,'Move the opening before shortening this wall segment')
+ }
+}
 export function sample(o){
  if(!o.knots)return
  o.points=o.knots.flatMap((p,i)=>{
@@ -43,10 +72,10 @@ export function sample(o){
   if(!q)return [p]
   if(o.out?.[i]||o.in?.[(i+1)%o.knots.length]){
    const [a,b]=bend(o,i)
-   return Array.from({length:16},(_,j)=>cubic(p,a,b,q,j/16).point)
+   return Array.from({length:curveSteps},(_,j)=>cubic(p,a,b,q,j/curveSteps).point)
   }
   if(!c)return [p]
-  return Array.from({length:16},(_,j)=>lerp(lerp(p,c,j/16),lerp(c,q,j/16),j/16))
+  return Array.from({length:curveSteps},(_,j)=>lerp(lerp(p,c,j/curveSteps),lerp(c,q,j/curveSteps),j/curveSteps))
  })
 }
 export function contains(poly,p){

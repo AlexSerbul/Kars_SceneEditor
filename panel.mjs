@@ -5,7 +5,7 @@ import {library,capture,remember,forget} from './prefabs.mjs'
 import {tools} from './workbench.mjs'
 import {all,find,pos,remove,transform,joinRails} from './model.mjs'
 import {detect,usableRoom} from './spaces.mjs'
-import {check,uid,smooth} from './paths.mjs'
+import {check,uid,smooth,reshape} from './paths.mjs'
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export function panel(w){
  const {el,m,sel:o,tool:t,category:cat}=w,scroll=el.querySelector('.kw-scroll')?.scrollTop??0
@@ -193,13 +193,13 @@ export function panel(w){
    html+=prop('Name','name','text')
    if(!kind&&(o.points||o.mount))html+=select([['','Second selection (Shift)'],...list.filter(([id])=>id!==o.id)],w.second,v=>w.select(v,true))
    if(o.kind==='Wall'&&o.closed&&w.vertices?.length===2)html+=row(btn('Preview arc',()=>w.arc()),btn('Other arc',()=>w.arc(true)))
-   if(['Wall','Floor','Room','Foundation','FloorCut'].includes(o.kind)||o.stairs&&o.authored)html+=row(btn('Smooth',()=>edit(a=>smooth(a,w.vertex))),btn('Sharp',()=>edit(a=>smooth(a,w.vertex,false))))
+   if(['Wall','Floor','Room','Foundation','FloorCut'].includes(o.kind)||o.stairs&&o.authored)html+=row(btn('Smooth',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex)))),btn('Sharp',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex,false)))))
    if(o.kind==='Floor'){
     const cuts=m.objects.filter(c=>c.floorOwner===o.id)
     if(cuts.length)html+=btn('Edit cut',()=>w.select(cuts[0].id))
    }
    if(o.kind==='FloorCut')html+=btn('Parent floor',()=>w.select(o.floorOwner))
-   if(o.points&&o.kind!=='Patch')html+=row(btn('Remove point',()=>edit(a=>{(a.knots??a.points).splice(w.vertex,1);a.bends?.splice(w.vertex,1);a.in?.splice(w.vertex,1);a.out?.splice(w.vertex,1);if(a.stairs){a.authored=true;a.levels?.splice(w.vertex,1);if(a.levels){const base=a.levels[0];a.levels=a.levels.map(h=>h-base)}}})),btn('Straighten',()=>edit(a=>{a.bends=[];a.in=[];a.out=[]})))
+   if(o.points&&o.kind!=='Patch')html+=row(btn('Remove point',()=>edit(a=>{(a.knots??a.points).splice(w.vertex,1);a.bends?.splice(w.vertex,1);a.in?.splice(w.vertex,1);a.out?.splice(w.vertex,1);if(a.stairs){a.authored=true;a.levels?.splice(w.vertex,1);if(a.levels){const base=a.levels[0];a.levels=a.levels.map(h=>h-base)}}})),btn('Straighten',()=>edit(a=>reshape(a,()=>{a.bends=[];a.in=[];a.out=[]}))))
    if(o.kind==='Wall'||o.stairs||o.roof&&o.kind!=='Patch')html+=prop('Rise','rise')
    if(o.stairs?.slab)html+=btn('Rail stair opening',()=>w.rim())
    if(o.stairs)html+=prop('Width','width')+field('Heights',o.levels?.join(',')??'',v=>edit(a=>{a.levels=v?v.split(',').map(Number):null;a.authored=true}),'text')

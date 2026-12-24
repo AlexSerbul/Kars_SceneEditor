@@ -1,8 +1,8 @@
 import {undergroundIssues} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
-import {uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,withoutArc,length,at,runs} from './paths.mjs'
-import {find,all,pos,fixture,transform,remove,prepare,fitPillars} from './model.mjs'
+import {uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
+import {find,all,pos,fixture,wallPreview,transform,remove,prepare,fitPillars} from './model.mjs'
 import {instantiate,library} from './prefabs.mjs'
 import {sculpt,brushes,stroke,samplePoint} from './landscape.mjs'
 import {trim,openingGuide} from './roofs.mjs'
@@ -107,7 +107,7 @@ export class Workbench{
   this.h.edit(fn);this.sync()
  }
  sync(){
-  this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
+  this.apertureKey=null;this.dragKey=null;this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
   this.save();this.v.preview(this.m);this.render()
   const map=this.m
   this.fitting=fitPillars(map,this.v).then(updates=>{
@@ -224,17 +224,25 @@ export class Workbench{
   const {target,op}=this.opening(raw,p)
   const key=[target.id,op.distance,op.width,op.height,op.window,op.leaf,op.arch,op.double].join('/')
   if(this.apertureKey===key)return
-  const draft=structuredClone(this.m)
-  ;(find(draft,target.id).openings??=[]).push(op)
-  prepare(draft,this.api)
-  const doors=draft.doors.filter(d=>d.opening===op.id)
-  draft.doors=draft.doors.filter(d=>d.opening!==op.id)
-  this.v.preview(draft)
+  let draft,doors
+  if(target.kind==='Wall'){
+   const result=wallPreview(this.m,target,(_,wall)=>wall.openings.push(op))
+   draft=result.map;doors=result.temporary
+  }else{
+   // Roof infill can share one opening across multiple clipped panels.
+   draft=structuredClone(this.m)
+   ;(find(draft,target.id).openings??=[]).push(op)
+   prepare(draft,this.api)
+   doors=draft.doors.filter(d=>d.opening===op.id)
+   draft.doors=draft.doors.filter(d=>d.opening!==op.id)
+  }
+  this.v.preview(draft,true)
   this.apertureKey=key
   this.v.level(this.y,this.showRoof,{next:this.nextDeck})
   this.v.ghost({objects:[],fixtures:[],doors})
   this.ghostActive=true
   this.ghostPoint=xyz(at(target,op.distance),target.y+op.height)
+  this.lastGhostDraw=this.api.frames?.();this.ghostTime=performance.now()
  }
  get placing(){return ['Prop','Light','Groups'].includes(this.tool)}
  placement(e,raw,snap){
@@ -292,9 +300,9 @@ export class Workbench{
   const e=this.pointer,q=this.v.plane(e,this.y)
   if(!q)return this.clearGhost()
   try{
-   if(this.drawing)return this.outlineGhost(this.snapped(q,e.altKey))
-   if(this.aperture)return this.previewOpening(flat(q),this.snapped(q,e.altKey))
    this.cursor=this.snapped(q,e.altKey)
+   if(this.drawing)return this.outlineGhost(this.cursor)
+   if(this.aperture)return this.previewOpening(flat(q),this.cursor)
    const fixtures=this.placement(e,flat(q),this.cursor)
    // Placement creates fresh IDs, but only the model and pose affect the ghost.
    const key=JSON.stringify([this.prefab,...fixtures.map(f=>{
@@ -311,37 +319,48 @@ export class Workbench{
  moveSelection(m,d,p,e){
   const o=find(m,this.id)
   if(d.opening){const op=o.openings.find(op=>op.id===d.opening);op.distance=fitSpan(openingGuide(o),p,p,op.width,op.id)}
-  else if(d.key){const q=o.knots[d.index];o[d.key][d.index]={x:p.x-q.x,y:p.y-q.y}}
-  else if(d.index!=null){
+  else if(d.key)reshape(o,()=>{const q=o.knots[d.index];o[d.key][d.index]={x:p.x-q.x,y:p.y-q.y}})
+  else if(d.index!=null)reshape(o,()=>{
    const pts=o.knots??o.points,from=pts[d.index]
    for(const i of this.vertices??[d.index])pts[i]={x:pts[i].x+p.x-from.x,y:pts[i].y+p.y-from.y}
    if(o.stairs)o.authored=true
-  }else{
+  })
+  else{
    const dy=(d.screen.y-e.clientY)/15
    transform(m,o.id,d.axis.includes('X')?p.x-d.p.x:0,d.axis==='Y'?Math.round(dy*2)/2:0,d.axis.includes('Z')?p.y-d.p.y:0,d.axis==='R'?dy*.25:0,d.axis==='S'?Math.max(.1,1+dy*.1):1)
   }
  }
  dragPreview(p,e){
   if(!this.drag||!this.start||dist(this.start,{x:e.clientX,y:e.clientY})<=4)return
-  const draft=structuredClone(this.m)
+  const wall=this.sel
+  const key=[p.x,p.y,['Y','R','S'].includes(this.drag.axis)?e.clientY:''].join('/')
+  if(this.dragKey===key&&this.live)return
   try{
-   this.moveSelection(draft,this.drag,p,e)
-   prepare(draft,this.api)
-   this.v.preview(draft)
+   let draft
+   const move=m=>this.moveSelection(m,this.drag,p,e)
+   if(wall?.kind==='Wall'&&!this.m.fixtures.some(f=>f.host===wall.id||f.rail?.guide===wall.id)){
+    draft=wallPreview(this.m,wall,move).map
+   }else{
+    draft=structuredClone(this.m)
+    move(draft)
+    prepare(draft,this.api)
+   }
+   this.v.preview(draft,true)
+   this.dragKey=key
    this.v.level(this.y,this.showRoof,{next:this.nextDeck})
    this.live=draft
    draw(this)
   }catch(err){this.note(err.message)}
  }
  cancelDrag(){
-  this.drag=this.start=null
+  this.drag=this.start=this.dragKey=null
   if(this.live){this.live=null;this.v.preview(this.m);this.v.level(this.y,this.showRoof,{next:this.nextDeck});draw(this)}
  }
  input(e){
   try{
    if(this.publishing||!this.svg)return
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
-   if(this.placing&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
+   if((this.placing||this.aperture||this.drawing)&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
    const q=this.v.plane(e,this.y)
    if(!q){this.clearGhost();if(e.type==='pointerup')this.cancelDrag();return}
    const raw=flat(q),step=e.altKey||brushes.includes(this.tool)?0:this.snap
@@ -349,7 +368,7 @@ export class Workbench{
    if(this.tool==='Samples'&&e.type!=='pointermove')this.cursor=samplePoint(this.m.terrain,raw,this.fine)
    const p=this.cursor
    if(e.type==='pointermove'){if(this.drag)this.dragPreview(p,e)
-    else{if(this.aperture||this.drawing){this.pointer={clientX:e.clientX,clientY:e.clientY,altKey:e.altKey};this.showGhost()}draw(this)}return}
+    else draw(this);return}
    if(e.type==='pointerdown'){
     if(e.button===2){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.pts.pop();this.pending=null;this.render();return}
     if(e.button!==0)return
@@ -370,12 +389,10 @@ export class Workbench{
    const moved=dist(this.start,{x:e.clientX,y:e.clientY})>4
    this.start=null
    if(this.drag){
-    const d=this.drag;this.drag=null
-    if(this.live){this.live=null;this.v.preview(this.m);this.v.level(this.y,this.showRoof,{next:this.nextDeck})}
-    if(!moved)return this.render()
-    return this.edit(m=>{
-     this.moveSelection(m,d,p,e)
-    })
+    const d=this.drag
+    if(!moved){this.cancelDrag();return this.render()}
+    try{return this.edit(m=>this.moveSelection(m,d,p,e))}
+    catch(error){this.cancelDrag();throw error}
    }
    if(moved&&this.mode==='Path'&&['Floor','Wall','Foundation','Room'].includes(this.tool)){
     this.pts.push({...this.anchor,tangent:{x:p.x-this.anchor.x,y:p.y-this.anchor.y}});draw(this);return
@@ -404,9 +421,9 @@ export class Workbench{
       o.levels.splice(hit.i+1,0,a+(b-a)*t)
      }
      split(o,hit.i,t)
-    }else{o.knots=knots;o.in??=[];o.out??=[]
+    }else reshape(o,()=>{o.knots=knots;o.in??=[];o.out??=[]
      o.out[hit.i]={x:(p.x-hit.a.x)*2/3,y:(p.y-hit.a.y)*2/3}
-     o.in[(hit.i+1)%knots.length]={x:(p.x-hit.b.x)*2/3,y:(p.y-hit.b.y)*2/3}}
+     o.in[(hit.i+1)%knots.length]={x:(p.x-hit.b.x)*2/3,y:(p.y-hit.b.y)*2/3}})
    })
    if(this.placing){
     const parts=this.placement(e,raw,p)
@@ -416,10 +433,11 @@ export class Workbench{
     return
    }
    if(this.aperture){
-    const {target,op}=this.opening(raw,p)
-    this.clearGhost()
-    this.id=target.id
-    return this.edit(m=>(find(m,target.id).openings??=[]).push(op))
+    try{
+     const {target,op}=this.opening(raw,p)
+     this.id=target.id
+     return this.edit(m=>(find(m,target.id).openings??=[]).push(op))
+    }catch(error){this.clearGhost();throw error}
    }
    if(this.tool==='Rail')return this.rail(raw)
    if(this.tool==='Terrain')check([this.terrainW,this.terrainH].every(n=>Number.isInteger(n)&&n>0&&n<=600),'Use dimensions of 1 to 600 whole feet')
@@ -487,6 +505,7 @@ export class Workbench{
   prepare(draft,this.api)
   this.v.ghost(draft)
   this.ghostActive=true;this.outlineKey=key
+  this.lastGhostDraw=this.api.frames?.();this.ghostTime=performance.now()
  }
  finish(loop=false){
   if(['Shelf','Road','Breakline'].includes(this.tool))return this.edit(m=>sculpt(m.terrain,this.tool,this.pts,this.height,this.brush,this))

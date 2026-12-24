@@ -141,6 +141,20 @@ function doors(m){
   }
  }
 }
+// Prepare only the affected wall for interactive rendering. Full validation,
+// portal membership and persisted leaf state are recomputed by History.edit.
+export function wallPreview(map,wall,change){
+ const copy=structuredClone(wall)
+ const ids=new Set(copy.openings.map(op=>op.id))
+ const local={version:1,revision:1,origin:map.origin,objects:[copy],fixtures:[],
+  rooms:[],zones:[],portals:[],doors:map.doors.filter(d=>ids.has(d.opening))}
+ change(local,copy)
+ sample(copy);validPath(copy);doors(local)
+ const leaves=new Map(local.doors.map(d=>[d.id,d]))
+ const objects=map.objects.map(o=>o===wall?copy:o)
+ const updated=map.doors.map(d=>leaves.get(d.id)??d)
+ return {map:{...map,objects,doors:updated},temporary:local.doors.filter(d=>!ids.has(d.opening))}
+}
 function covers(points,p){
  return contains(points,p)||nearest({points,closed:true},p).gap<.001
 }

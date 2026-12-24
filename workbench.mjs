@@ -67,8 +67,8 @@ export class Workbench{
   const m=this.m,geo=this.api.geometry(m),issues=[]
   for(const o of m.objects.filter(o=>o.stairs&&o.authored)){
    const [low,high]=geo.landings(o.stairs.stops)
-   if(!geo.walk(low,low,2.5,5))issues.push('Clear stair foot for Medium')
-   if(!geo.walk(high,high,2.5,5))issues.push('Clear upper landing for Medium')
+   if(!geo.walk(low,low,2.5,5))issues.push('Allow 5 ft clearance at stair foot')
+   if(!geo.walk(high,high,2.5,5))issues.push('Allow 5 ft clearance at upper landing')
   }
   if(m.rooms.some(r=>r.orphan))issues.push('Review unmatched rooms')
   if(m.rooms.length&&this.api.portalGraph(m).some(p=>p.ambiguous))issues.push('Review portal sides')

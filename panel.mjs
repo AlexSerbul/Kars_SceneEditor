@@ -250,7 +250,11 @@ export function panel(w){
     const destinations=game.scenes.flatMap(s=>(s===w.scene?m.zones:s.getFlag('kars-3d-support','scene')?.zones??[]).filter(z=>z.id!==o.id).map(z=>[s.id+'/'+z.id,s.name+' / '+(z.name||z.id.slice(0,5))]))
     html+=select([['','Destination zone'],...destinations],o.target,v=>edit(a=>a.target=v))
    }
-   if(o.kind==='Hazard')html+=select([['','Link hazard'],...game.actors.filter(a=>a.type==='hazard').map(a=>[a.uuid,a.name])],o.target,v=>edit(a=>a.target=v))
+   if(o.kind==='Hazard'){
+    const actors=game.actors.map(a=>[a.uuid,a.name]).sort((a,b)=>String(a[1]).localeCompare(String(b[1])))
+    if(o.target&&!actors.some(([id])=>id===o.target))actors.unshift([o.target,'Current UUID · '+o.target])
+    html+=select([['','Link world actor'],...actors],o.target,v=>edit(a=>a.target=v))
+   }
    if(m.zones.includes(o))html+=prop('Height','rise')+prop(o.kind==='Teleport'?'Scene ID / zone ID':'Trigger or actor UUID','target','text')
    if(o.points||o.mount)html+=row(...['x','y','z'].map((key,i)=>field(key,pos(o)[key].toFixed(2),v=>edit((a,n)=>{const d=[0,0,0];d[i]=v-pos(a)[key];transform(n,a.id,...d)}))))
   }

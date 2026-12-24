@@ -12,6 +12,7 @@ export function compatible(a){
  ['open','close','preview','plane','pick','project','overlay','level','focus','roofFaces','stairRim','roofClear'].every(k=>typeof a.authoring?.[k]==='function')
 }
 Hooks.once('init',()=>{
+ if(game.release.generation!==14)return
  game.keybindings.register(id,'toggle',{name:'Toggle Build and Play',restricted:true,editable:[{key:'Tab'}],precedence:CONST.KEYBINDING_PRECEDENCE.PRIORITY,repeat:true,
   onDown:ctx=>{
    if(!api||!gm()||!board()||focused()||document.querySelector('dialog[open]')||(!active&&!api.visible&&!storage(canvas.scene).read()))return false
@@ -93,6 +94,7 @@ async function toggle(){
  finally{busy=false}
 }
 Hooks.once('ready',()=>{
+ if(game.release.generation!==14)return
  const runtime=game.modules.get(support)
  if(!runtime?.active||!compatible(runtime.api)||foundry.utils.isNewerVersion('0.2.5',runtime.version)){
   if(game.user.isGM)ui.notifications.warn('Kars Scene Editor requires Kars 3D Support 0.2.5 with authoring API v1. Check module versions and reload.')

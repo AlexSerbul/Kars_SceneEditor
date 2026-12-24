@@ -1,5 +1,5 @@
 import {filtered,shortcuts} from './workspace.mjs'
-import {undergroundIssues} from './spaces.mjs'
+import {undergroundIssues,floorBases} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
 import {uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
@@ -139,6 +139,8 @@ export class Workbench{
    if(!geo.walk(high,high,2.5,5))issues.push('Allow 5 ft clearance at upper landing')
   }
   issues.push(...undergroundIssues(m,this.api,this.scene))
+  if(this.scene.levels?.size>1&&this.base&&floorBases(this.base).join()!==floorBases(m).join())
+   issues.push('Floor elevations changed. Native levels and links stay in place. Check token elevations, stairs and level visibility before publishing.')
   if(m.rooms.some(r=>r.orphan))issues.push('Review unmatched rooms')
   if(m.rooms.length&&this.api.portalGraph(m).some(p=>p.ambiguous))issues.push('Review portal sides')
   if(m.zones.some(z=>z.kind!=='Zone'&&!z.target))issues.push('Set trigger targets')

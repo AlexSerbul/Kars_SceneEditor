@@ -105,7 +105,9 @@ export function workspace(w,kit){
    w.floorMenu=null;w.edit(n=>updateFloors(n,y))
    w.el.querySelector('[data-floor="'+y+'"] [aria-haspopup]')?.focus({preventScroll:true})
   }).replace('class=""','role="menuitemcheckbox" aria-checked="'+checked+'" class="kw-underground"')
-  const menu=w.floorMenu===y?'<div class="kw-floor-menu" role="menu">'+option+'<small>Enclose this floor, then use Rooms → Detect room volumes. Without rooms, players may see darkness.</small></div>':''
+  const shared=m.objects.filter(a=>(a.kind==='Floor'||a.kind==='Foundation')&&a.y===y).length
+  const scope=shared>1?'All '+shared+' slabs at '+y+' ft share this setting.':'Applies across the '+y+' ft band.'
+  const menu=w.floorMenu===y?'<div class="kw-floor-menu" role="menu">'+option+'<small>'+scope+' Native level links stay unchanged.</small><small>Enclose the playable area and use Rooms → Detect room volumes. Without rooms, players may see darkness.</small></div>':''
   return '<div data-floor="'+y+'" class="kw-floor '+(active?'active':'')+'">'+
    (looking?icon('magnifying-glass'):ib((open?'Collapse ':'Expand ')+label,open?'chevron-down':'chevron-right',collapse,false,'aria-expanded="'+!!open+'"'))+
    btn(icon('layer-group')+label+flag+'<small>'+contents.length+'</small>',change(()=>{w.y=y;expanded.set(y,true)})).replace('<button ','<button data-tooltip-text="Right-click for floor settings" ')+

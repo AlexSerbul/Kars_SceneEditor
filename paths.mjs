@@ -251,16 +251,7 @@ export function wallBoolean(m,a,b,cut){
   const reversed=dist(from,end)<.001&&dist(to,along)<.001
   check(reversed||dist(from,along)<.001&&dist(to,end)<.001,'Keep the full opening on a surviving straight edge')
   if(reversed){
-   // Clipper may reverse the contour. Preserve the real hinge, swing and
-   // independent open state of each leaf, including older imported IDs.
-   if(op.leaf){
-    next.leafIds=[1,0].map(i=>op.leafIds?.[i]??op.id+'-'+i)
-    if(!op.double)next.flip=!op.flip
-    next.reverse=!op.reverse
-   }
-   if(['from','to'].includes(op.secretSide))next.secretSide=op.secretSide==='from'?'to':'from'
-   const portal=m.portals?.find(v=>v.opening===op.id)
-   if(portal)[portal.fromOverride,portal.toOverride]=[portal.toOverride,portal.fromOverride]
+   reverseOpening(m,next)
   }
   wall.openings.push(next)
  }
@@ -316,4 +307,17 @@ function remapRail(f,guide,shapes){
   }
  }
  return false
+}
+
+export function reverseOpening(m,next){
+ // Joining or clipping may reverse the contour. Preserve the real hinge, swing and
+ // independent open state of each leaf, including older imported IDs.
+ if(next.leaf){
+  next.leafIds=[1,0].map(i=>next.leafIds?.[i]??next.id+'-'+i)
+  if(!next.double)next.flip=!next.flip
+  next.reverse=!next.reverse
+ }
+ if(['from','to'].includes(next.secretSide))next.secretSide=next.secretSide==='from'?'to':'from'
+ const portal=m.portals?.find(v=>v.opening===next.id)
+ if(portal)[portal.fromOverride,portal.toOverride]=[portal.toOverride,portal.fromOverride]
 }

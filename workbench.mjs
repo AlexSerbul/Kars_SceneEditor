@@ -1,3 +1,4 @@
+import {placeWall} from './joins.mjs'
 import {finishes} from './materials.mjs'
 import {filtered,shortcuts} from './workspace.mjs'
 import {undergroundIssues,floorBases} from './spaces.mjs'
@@ -664,7 +665,9 @@ export class Workbench{
    }
   }
   if(this.category==='Zones'){key='zones';o.shape=this.zone}
-  this.edit(m=>m[key].push(o));this.select(o.id)
+  let id=o.id
+  this.edit(m=>{if(kind==='Wall')id=placeWall(m,o);else m[key].push(o)})
+  this.select(id)
  }
  arc(reverse=false){
   const next=structuredClone(this.m),o=find(next,this.id)

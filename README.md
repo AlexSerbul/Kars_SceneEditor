@@ -68,7 +68,7 @@ Export unfinished drafts, save a native Scene export and back up the world and o
 
 Only the GM in Build sees the workspace. Tab switches back to Play outside of text fields and dialogs. Use the left rail to choose a tool. Click the current family again to collapse its inspector. The top bar saves the local draft, steps through history and publishes to the scene. The menu holds scene dimensions, export and discard. The bottom bar offers snapping, the grid, hints and camera controls. Fit centers the current objects and zooms within the shared camera limits.
 
-Open Scene Hierarchy from the top bar. Click a floor name to set the working height. Use the arrow beside it to expand or collapse the floor. Each item appears under the floor at or immediately below its base. A stair belongs to its starting floor and shows the destination height. Search keeps matching parent floors visible. Select a row to edit that object. Shift-click to choose a second item. The active floor uses a green marker and selected objects use gold.
+Open Scene Hierarchy from the top bar. Click a floor name to set the working height. Press Up or Down to use the floor buttons from the keyboard while outside a form field. Use the arrow beside it to expand or collapse the floor. Each item appears under the floor at or immediately below its base. A stair belongs to its starting floor and shows the destination height. Search keeps matching parent floors visible. Select a row to edit that object. Shift-click to choose a second item. The active floor uses a green marker and selected objects use gold.
 
 ### Wall paths
 

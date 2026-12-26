@@ -32,14 +32,14 @@ export function snapRoad(t,p,exclude){
  }
  return target
 }
-export function makeRoad(t,knots,{roadWidth,roadSurface,roadFlat,roadId}){
+export function makeRoad(t,knots,{roadWidth,roadFlat,roadId}){
  check(t&&knots.length>=2,'Place at least two road points')
  check(roadWidth>=1&&roadWidth<=50&&roadFlat>=0&&roadFlat<=100,'Width 1–50 ft and flattening 0–100%')
- check(['dirt','gravel','stone'].includes(roadSurface),'Choose a road surface')
+ const surface=roadId?routes(t).find(l=>l.id===roadId)?.surface??'dirt':'dirt'
  check(knots.every((p,i)=>!i||dist(p,knots[i-1])>=.25),'Space road points at least 3 inches apart')
  const points=curve(knots)
  check(points.every(p=>p.x>=t.west&&p.x<=t.west+t.w&&p.y>=t.south&&p.y<=t.south+t.h),'Keep the road on the terrain')
- return {id:roadId||uid(),tool:'Road',surface:roadSurface,knots:structuredClone(knots),points,radius:roadWidth/2,flatten:roadFlat/100,graded:true,closed:false,shoulder:Math.min(3,roadWidth/3)}
+ return {id:roadId||uid(),tool:'Road',surface,knots:structuredClone(knots),points,radius:roadWidth/2,flatten:roadFlat/100,graded:true,closed:false,shoulder:Math.min(3,roadWidth/3)}
 }
 // Sample the untouched height field along each centerline. At junctions use
 // one nearest sample per road, blend their targets, then grade the base once.

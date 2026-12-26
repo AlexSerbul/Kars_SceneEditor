@@ -2,16 +2,16 @@
 
 ## Floors and the Scene Hierarchy
 
-- Click a floor to work inside with roofs and higher physical stories hidden. **Show all floors** restores the full exterior. Changing floor clears the previous selection. Ground, Foundation and Floor elevations supply automatic rows. For raised foundations use the matching Support cutaway update.
+- Use the chevron to expand or collapse a floor. Click the name to work inside with roofs and higher physical stories hidden. **Show all floors** restores the full exterior. Changing floor clears the previous selection. Ground, Foundation and Floor elevations supply automatic rows. For raised foundations use the matching Support cutaway update.
 - **New floor** creates a named editing group and work plane. Use the row menu to edit its name, base or ordering. Shift-click, Ctrl-click or Command-click several objects on the board or in the tree and use **Assign to floor**. Pair tools are available with exactly two compatible selections. A pin marks manual assignments. Revert with **Automatic by height**. The up and down row controls order objects. Removing a group leaves the objects in place. These corrections do not move geometry or change Foundry levels, collision, fog or room visibility.
 - For a physical storey, select a closed tall wall in Select. **Create upper floor** adds a walkable slab and splits the wall at the specified elevation, keeping lower openings. For a 20 ft wall at +5 the suggested height is +15. Tall rooms are never divided automatically. Review room detection, add stairs separately and check landing space. If the slab would cut an opening or overlap another floor, change the elevation or draw a custom outline with **Floors → Floor → Path**.
 
 
 ## Roads
 
-Choose **Roads → Draw** on terrain. Pick dirt, gravel or stone, a width from 1 to 50 feet and cross-slope flattening from 0 to 100 percent. Click to place points and drag them to shape the curve. Endpoints and road centerlines attract nearby points. Hold Alt to bypass snapping. Connections are positional. Moving a road away later can require re-snapping a branch.
+Choose **Roads → Draw** on terrain. Dirt paths widen at junctions and fade at exposed ends. Set a width from 1 to 50 feet and cross-slope flattening from 0 to 100 percent. Click to place points and drag them to shape the curve. Endpoints and road centerlines attract nearby points. Hold Alt to bypass snapping. Connections are positional. Moving a road away later can require re-snapping a branch.
 
-**Preview road** shows the textured result. **Confirm** commits one undoable edit. Enter previews or confirms, Esc cancels. Use **Reshape** to click an existing road or choose it from the list. Drag a control, click between controls to insert one, or delete the road. The Terrain tool keeps earlier grade-only roads editable. Road edits recalculate from underlying terrain, blending grades at junctions. Roads do not create floor slabs.
+**Preview road** shows the textured result. **Confirm** commits one undoable edit. Enter previews or confirms, Esc cancels. Use **Reshape** to click an existing road or choose it from the list. Drag a control, click between controls to insert one, or delete the road. The Terrain tool keeps earlier grade-only roads editable. Previous surface choices are preserved in saved data and displayed as dirt. Road edits recalculate from underlying terrain, blending grades at junctions. Roads do not create floor slabs.
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 

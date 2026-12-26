@@ -88,10 +88,11 @@ export function workspace(w,kit){
  }
  const groups=new Map(treeModel.rows.map(f=>[f.id,[]]))
  for(const a of list)groups.get(treeModel.of(a).id).push(a)
- const expanded=w.expanded??=new Map(),limits=w.limits??=new Map()
+ const limits=w.limits??=new Map()
  const looking=w.search||w.typeFilter
  const current=treeModel.byId.get(w.activeGroup)
  const activeId=current?.y===w.y?current.id:'level:'+treeModel.physical(w.y)
+ const expanded=w.expanded??=new Map([[activeId,true]])
  const nodeIds=new Set(nodes.map(a=>a.id))
  const picks=w.selection.filter(id=>nodeIds.has(id))
  function organize(fn,after){
@@ -112,13 +113,13 @@ export function workspace(w,kit){
    let key
    organize(n=>{key=saveFloor(n,f?.id,name,y)},()=>{
     if(!f||f.id===activeId){w.activeGroup=key;w.y=y;w.id=w.multi=w.second=null}
-    expanded.set(key,true);w.search='';w.typeFilter=''
+    w.search='';w.typeFilter=''
    })
    w.el.querySelector('[data-floor="'+key+'"]')?.scrollIntoView({block:'nearest'})
   }
   return '<label>Name<input data-floor-name maxlength="64" placeholder="Floor name" value="'+clean(f?.name??'')+'"></label>'+
    (!f||f.custom?'<label>Base (ft)<input type="number" step="any" data-floor-height value="'+elevation+'"></label>':'')+
-   row(btn(f?'Save name':'Create floor',apply),btn('Cancel',()=>floorMenu(null)))
+   row(btn(f?'Save name':'Create floor',apply).replace('<button ','<button data-floor-apply '),btn('Cancel',()=>floorMenu(null)))
  }
  const newer=w.floorMenu==='new'?'<div class="kw-floor-menu">'+form(null)+'<small>Organizes objects and sets a work plane. Draw a Floor for a walkable surface.</small></div>':''
  const physicalBases=new Set(floorBases(m))
@@ -127,10 +128,10 @@ export function workspace(w,kit){
   if(looking&&!contents.length)return ''
   const active=activeId===id
   if(w.reveal&&contents.some(a=>selected.has(a.id))){
-   expanded.set(id,true)
    limits.set(id,Math.max(limits.get(id)??60,contents.findLastIndex(a=>selected.has(a.id))+1))
   }
-  const open=!!looking||expanded.get(id)===true||(!expanded.has(id)&&active)
+  const open=expanded.get(id)??false
+  const picked=contents.filter(a=>selected.has(a.id)).length
   const label=clean(f.name),limit=limits.get(id)??60
   const collapse=change(()=>{expanded.set(id,!open);w.floorMenu=null})
   const physical=physicalBases.has(y)
@@ -148,13 +149,13 @@ export function workspace(w,kit){
     (f.custom?btn('Remove group',()=>organize(n=>ungroup(n,id)))+'<small>Objects return to automatic grouping. No geometry is deleted.</small>':'')+'</div>'
   }
   return '<div data-floor="'+id+'" class="kw-floor '+(active?'active':'')+'">'+
-   (looking?icon('magnifying-glass'):ib((open?'Collapse ':'Expand ')+label,open?'chevron-down':'chevron-right',collapse,false,'aria-expanded="'+!!open+'"'))+
-   btn(icon('layer-group')+'<span>'+label+'</span>'+flag+'<small>'+(f.custom||!f.name.endsWith(' ft')?y+' ft · ':'')+contents.length+'</small>',()=>{expanded.set(id,true);w.openDeck(y,id)}).replace('<button ','<button data-tooltip-text="Right-click for floor settings" ')+
+   (ib((open?'Collapse ':'Expand ')+label,open?'chevron-down':'chevron-right',collapse,false,'aria-expanded="'+!!open+'"'))+
+   btn(icon('layer-group')+'<span>'+label+'</span>'+flag+'<small>'+(f.custom||!f.name.endsWith(' ft')?y+' ft · ':'')+contents.length+(!open&&picked?' · '+picked+' selected':'')+'</small>',()=>{w.floorMenu=null;w.openDeck(y,id)}).replace('<button ','<button data-tooltip-text="Right-click for floor settings" ')+
    ib('Settings for '+label,'ellipsis',()=>floorMenu(id),false,'aria-haspopup="menu" aria-expanded="'+(w.floorMenu===id)+'"')+'</div>'+menu+
    (open?contents.slice(0,limit).map(entry).join('')+(contents.length>limit?btn('Show more',change(()=>limits.set(id,limit+60))):''):'')
  }).join(''):''
  const target=picks.length?select([['','Assign '+picks.length+' to floor…'],['auto','Automatic by height'],...treeModel.rows.map(f=>[f.id,f.name+' · '+f.y+' ft'])],'',value=>{
-  if(value)organize(n=>assign(n,picks,value),()=>{w.reveal=true;expanded.set(value,true)})
+  if(value)organize(n=>assign(n,picks,value),()=>{w.reveal=true})
  }).replace('<select ','<select aria-label="Assign to floor" '):''
  const siblings=o?groups.get(treeModel.of(o).id):[],at=siblings.indexOf(o)
  const sorting=!multi&&o&&!looking?row(at>0?ib('Move row up','arrow-up',()=>organize(m=>reorder(m,o.id,-1,true),()=>w.reveal=true)):'',

@@ -72,8 +72,7 @@ export function panel(w){
   const roads=routes(m.terrain)
   if(!m.terrain)html+='<small>Roads need terrain. Existing floor slabs are unaffected.</small>'+btn('Create terrain',()=>w.choose('Terrain'))
   else{
-   if(roads.length)html+=select([['','Choose existing road…'],...roads.map((l,i)=>[l.id,'Road '+(i+1)+' · '+l.surface+' · '+l.radius*2+' ft'])],w.roadId,v=>w.loadRoad(roads.find(l=>l.id===v))).replace('<select ','<select aria-label="Existing roads" ')
-   html+='<div class="kw-title">Road surface</div>'+row(...['dirt','gravel','stone'].map(k=>btn(k[0].toUpperCase()+k.slice(1),()=>{w.roadSurface=k;w.render()},w.roadSurface===k)))
+   if(roads.length)html+=select([['','Choose existing road…'],...roads.map((l,i)=>[l.id,'Road '+(i+1)+' · '+l.radius*2+' ft'])],w.roadId,v=>w.loadRoad(roads.find(l=>l.id===v))).replace('<select ','<select aria-label="Existing roads" ')
    html+=row(num('Width (ft)','roadWidth'),num('Flatten (%)','roadFlat'))
    html+='<small>0% follows the terrain. 100% levels across the road. Ends and crossings snap to nearby roads. Hold Alt to bypass.</small>'
    if(w.pts.length){
@@ -462,6 +461,9 @@ export function panel(w){
   search.focus({preventScroll:true});search.setSelectionRange(i,i)
  }
  el.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-floor-name],[data-floor-height]')){
+   e.preventDefault();e.stopPropagation();el.querySelector('[data-floor-apply]')?.click();return
+  }
   const row=e.target.closest('[data-floor]')
   if(row&&(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')){
    e.preventDefault();e.stopPropagation();row.querySelector('[aria-haspopup]').click();return

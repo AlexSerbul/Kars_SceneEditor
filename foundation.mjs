@@ -23,13 +23,13 @@ export function setOverhang(f,value,fromWallCenter=false){
  f.points=next;f.overhang=value
 }
 
-export function makeEntry(f,point,width,run,bottom){
+export function makeEntry(f,point,width,run,bottom,stairStyle='stone'){
  check(f?.kind==='Foundation','Select a foundation first')
  const r=nearest(f,point)
  check(r.gap<=3,'Click within 3 ft of the intended edge')
  check(r.l>=width,'Pick an edge wide enough for the stairs')
  const fraction=Math.min(1-width/(2*r.l),Math.max(width/(2*r.l),dist(r.a,r.point)/r.l))
- const o={kind:'Stairs',id:uid(),name:'Entry stairs',y:bottom,width,filled:true,authored:true,closed:false,
+ const o={kind:'Stairs',id:uid(),name:'Entry stairs',y:bottom,width,stairStyle,filled:stairStyle==='stone',authored:true,closed:false,
   entry:{foundationId:f.id,index:r.i,count:f.points.length,fraction,run}}
  connect(f,o)
  return o

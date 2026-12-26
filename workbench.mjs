@@ -32,7 +32,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
+  Object.assign(this,{stairStyle:"wood",entryStyle:"stone",roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -464,8 +464,8 @@ export class Workbench{
   try{
    this.cursor=this.snapped(q,e.altKey)
    if(this.tool==='Entry'){
-    const stair=makeEntry(this.sel,this.cursor,this.entryWidth,this.entryRun,this.entryBase)
-    const key=JSON.stringify([stair.points,stair.y,stair.width,stair.rise])
+    const stair=makeEntry(this.sel,this.cursor,this.entryWidth,this.entryRun,this.entryBase,this.entryStyle)
+    const key=JSON.stringify([stair.points,stair.y,stair.width,stair.rise,stair.stairStyle])
     if(this.outlineKey!==key){delete stair.entry;this.submitOutline(stair,key)}
     return
    }
@@ -645,7 +645,7 @@ export class Workbench{
    }
    if(moved&&this.mode!=='Rect')return
    if(this.tool==='Entry'){
-    const stair=makeEntry(this.sel,p,this.entryWidth,this.entryRun,this.entryBase)
+    const stair=makeEntry(this.sel,p,this.entryWidth,this.entryRun,this.entryBase,this.entryStyle)
     this.edit(m=>m.objects.push(stair));this.choose('Select');this.select(stair.id);return
    }
    if(this.tool==='Divide'){
@@ -744,7 +744,7 @@ export class Workbench{
   if(this.mode==='Path')for(const [i,p] of points.entries())if(p.tangent)smooth(o,i,p.tangent)
   if(kind==='Wall'){o.openings=[];dressWall(o,this.wallKey)}
   if(this.hasSurfaces&&['Floor','Foundation'].includes(kind))o.surface=this.floorKey
-  if(kind==='Stairs')Object.assign(o,{authored:true,width:this.width,filled:!!this.filled,levels:points.map(p=>p.grade),rise:points.at(-1).grade})
+  if(kind==='Stairs')Object.assign(o,{authored:true,width:this.width,filled:this.stairStyle==="stone",stairStyle:this.stairStyle,levels:points.map(p=>p.grade),rise:points.at(-1).grade})
   if(kind==='Foundation'){
    setOverhang(o,this.overhang,true)
    foundationTop(o,this.autoBase?this.m.terrain:null,this.api,this.foundationHeight)
@@ -789,7 +789,7 @@ export class Workbench{
  outlineGhost(p){
   const last=this.pts.at(-1)
   if(dist(p,last)<.001)return this.clearGhost()
-  const key=[this.tool,this.mode,this.wallKey,this.floorKey,this.roofKey,this.foundationHeight,this.overhang,this.autoBase,this.y,this.rise,this.width,this.filled,this.closed,this.pts.length,p.x,p.y].join('/')
+  const key=[this.tool,this.mode,this.wallKey,this.floorKey,this.roofKey,this.foundationHeight,this.overhang,this.autoBase,this.y,this.rise,this.width,this.stairStyle,this.closed,this.pts.length,p.x,p.y].join('/')
   if(this.outlineKey===key)return
   const points=this.pts.concat(this.tool==='Stairs'?{...p,grade:last.grade+this.rise}:p)
   this.submitOutline(this.shape(points),key)

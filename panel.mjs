@@ -70,6 +70,9 @@ export function panel(w){
  const toggle=(label,key)=>btn(label,()=>{w[key]=!w[key];w.render()},w[key]).replace('<button ','<button aria-pressed="'+!!w[key]+'" ')
  const edit=fn=>w.edit(next=>fn(find(next,w.id),next))
  const prop=(name,key,type='number')=>field(name,o[key],v=>edit(a=>{a[key]=v;if(a.stairs)a.authored=true}),type)
+ const stylePicker=(style,apply)=>'<div class="kw-title">Stair construction</div>'+
+  row(btn('Solid stone',()=>apply('stone'),style==='stone'),btn('Wood beams',()=>apply('wood'),style==='wood'))+
+  '<small>'+(style==='stone'?'Solid masonry to the base.':style==='wood'?'Open timber treads on paired supports.':'Existing stairs · choose a model to change them.')+'</small>'
  const hints={
   Entry:'Click a foundation edge to attach entry stairs. Esc returns to Select.',
   Divide:'Click twice to split across the floor. Confirm or cancel the preview.',
@@ -141,7 +144,10 @@ export function panel(w){
  }
  if(t==='Portal')html+=toggle('Polygon · change Base per point','polygon')
  if(t==='Door')html+=row(toggle('Leaf','leaf'),toggle('Double','double'),toggle('Arch','arch'))
- if(t==='Stairs')html+=row(toggle('Filled','filled'))
+ if(t==='Stairs'||t==='Entry'){
+  const key=t==='Entry'?'entryStyle':'stairStyle'
+  html+=stylePicker(w[key],style=>{w[key]=style;w.clearGhost();w.render()})
+ }
  if(t==='Rail')html+=row(num('Side ±1','side'),num('Scale','scale'))+btn('Start and end',()=>{w.railRange=!w.railRange;w.railStart=null;w.render()},w.railRange)
  if(t==='Groups'){
   const presets=library(),current=presets.find(p=>p.id===w.prefab)
@@ -307,6 +313,10 @@ export function panel(w){
      w.y=o.y;w.entryBase=o.y-depth;w.entryRun=Math.max(3,Math.ceil(depth*2));w.choose('Floors','Entry')
     })
    }
+   if(o.stairs)html+=stylePicker(o.stairStyle,style=>{
+    if(style===o.stairStyle)return
+    edit(a=>{a.stairStyle=style;a.stairs.filled=a.filled=style==='stone'})
+   })
    if(o.entry){
     html+='<div class="kw-title">Attached entry</div>'+row(prop('Width','width'),field('Run',o.entry.run,v=>edit(a=>a.entry.run=v)))
     html+=row(field('Bottom (ft)',o.y,v=>edit(a=>a.y=v)),field('Edge (%)',Math.round(o.entry.fraction*1000)/10,v=>edit(a=>a.entry.fraction=v/100)))

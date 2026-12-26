@@ -1,5 +1,10 @@
 # Kars Scene Editor 0.1.20
 
+## Stair construction
+
+Choose **Solid stone** or **Wood beams** before drawing a flight or attaching foundation steps. In Select, choose the stair and change its construction to update an existing flight. Stone fills the space below the treads. Wood leaves it open between the supports. The same path, width, rise, landings, floor opening and rail settings are retained. Previously saved stairs keep their original appearance until you choose a model. Use matching 3D Support to see both new models.
+
+
 Update 3D Support to 0.4.36 first. Workshop moves ordinary props without rebuilding the map at every pointer update. Delete removes the selection and asks before removing multiple objects. Long floor lists show 60 entries per page. Publishing no longer creates Foundry levels. Existing levels are retained.
 
 ## Grass fields

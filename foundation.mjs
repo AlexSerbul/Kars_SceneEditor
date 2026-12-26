@@ -4,7 +4,7 @@ const area=points=>points.reduce((a,p,i)=>{const q=points[(i+1)%points.length];r
 
 // Bake a true plan offset. Keep winding and point order for linked stair anchors.
 export function setOverhang(f,value){
- check(f?.kind==='Foundation'&&Number.isFinite(value)&&value>=0&&value<=30,'Use an overhang of 0–30 ft')
+ check(f?.kind==='Foundation'&&Number.isFinite(value)&&value>=0&&value<=30,'Use an overhang of 0–360 inches')
  const delta=value-(f.overhang??0)
  if(!delta)return
  check(!f.knots,'Use a straight foundation outline before offsetting')

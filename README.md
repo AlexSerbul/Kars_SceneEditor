@@ -85,7 +85,7 @@ Tab is rebindable in Foundry under Kars Scene Editor. Click the board first if a
 
 In **Walls → Material**, click one face or Shift-click to quick paint the room interior or the building exterior in one undo step. This follows the clicked side around closed walls on that floor, including separate wall objects. Opposite faces stay unchanged. Color overrides and opening finishes are preserved.
 
-In **Floors → Foundation**, set height and overhang in feet. Select the foundation and choose **Attach entry stairs**, then click an outside edge. Leave enough landing space for the token. The flight follows changes to the foundation and is removed with it.
+In **Floors → Foundation**, set height in feet and overhang in inches. New foundations extend 3 inches beyond the outline by default. Select the foundation and choose **Attach entry stairs**, then click an outside edge. Leave enough landing space for the token. The flight follows changes to the foundation and is removed with it.
 
 Committed edits autosave as a local delta against a base snapshot in this browser profile. An unfinished drag or path is transient. Reopen Build in the same world, account and browser to resume. History is kept in memory for up to 50 edits per Build session. Export draft saves a recipe for recovery, distinct from native Scene export. On revision conflict export the draft, Discard, reopen the current scene and reapply wanted edits. Browser storage quotas apply. Keep native world backups.
 

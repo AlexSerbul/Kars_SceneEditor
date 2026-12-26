@@ -26,6 +26,10 @@ export function panel(w){
  const fold=(name,content)=>'<details data-fold="'+clean(name)+'" '+(expanded.has(name)?'open':'')+'><summary>'+clean(name)+'</summary><div class="kw-fold">'+content+'</div></details>'
  const row=(...items)=>'<div class="row">'+items.join('')+'</div>'
  const field=(name,value,fn,type='number')=>'<label>'+name+'<input type="'+type+'" step="any" value="'+clean(value)+'" data-set="'+action(e=>fn(type==='number'?Number(e.value):e.value))+'"></label>'
+ const overhang=(ft,set)=>field('Overhang (in)',Number(((ft??0)*12).toFixed(6)),inches=>{
+  if(!Number.isFinite(inches)||inches<0||inches>360){w.render();w.note('Use an overhang of 0–360 inches');return}
+  set(inches/12)
+ }).replace('step="any"','min="0" max="360" step="1"')
  const num=(label,key)=>field(label,w[key],v=>{w[key]=v;w.render()})
  const select=(items,current,fn)=>'<select data-set="'+action(e=>fn(e.value))+'">'+items.map(a=>{
   const [value,label]=Array.isArray(a)?a:[a,a]
@@ -62,7 +66,7 @@ export function panel(w){
  if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
  if(t==='Divide')html+='<div class="kw-title">Split floor</div><small>Click two points to define a line across the selected floor. Confirm the preview, then edit either part independently.</small>'+btn('Cancel split',()=>w.choose('Floors','Floor'))
  if(t==='Foundation'){
-  html+=row(num('Height (ft)','foundationHeight'),num('Overhang (ft)','overhang'))
+  html+=row(num('Height (ft)','foundationHeight'),overhang(w.overhang,v=>{w.overhang=v;w.render()}))
   if(m.terrain)html+=toggle('Above terrain','autoBase')
   html+='<small>Draw the wall outline. Height rises from '+(m.terrain&&w.autoBase?'the highest ground sample':'Base')+'. Overhang extends beyond the outline.</small>'
  }
@@ -224,7 +228,7 @@ export function panel(w){
      check(Number.isFinite(v)&&v>=.1&&v<=200,'Use 0.1–200 ft')
      edit((a,n)=>{transform(n,a.id,0,v-depth,0);a.depth=v})
      w.y=w.sel.y;w.render()
-    }),field('Overhang (ft)',o.overhang??0,v=>edit(a=>setOverhang(a,v))))
+    }),overhang(o.overhang,v=>edit(a=>setOverhang(a,v))))
     html+='<small>Deck at '+o.y.toFixed(2)+' ft. Height keeps the base fixed. Independent walls stay in place.</small>'
     html+=btn('Attach entry stairs',()=>{
      w.y=o.y;w.entryBase=o.y-depth;w.entryRun=Math.max(3,Math.ceil(depth*2));w.choose('Floors','Entry')

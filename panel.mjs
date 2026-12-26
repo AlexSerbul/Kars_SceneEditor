@@ -99,7 +99,17 @@ export function panel(w){
  if(w.hasSurfaces&&w.category==='Roofs')html+='<div class="kw-title">New roof</div>'+materialTiles(w,kit,roofTiles,'roof')
  if(w.hasSurfaces&&t==='Terrain')html+='<div class="kw-title">'+(w.m.terrain?'Ground surface':'New terrain')+'</div>'+materialTiles(w,kit,grounds,'ground')
  if(w.hasSurfaces&&(['Wall','Floor','Foundation','Terrain'].includes(t)||w.category==='Roofs'))html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
- if(t==='Terrain'&&m.terrain)html+=colorButton(w,btn,m.terrain,true)
+ if(t==='Terrain'&&m.terrain){
+  html+=colorButton(w,btn,m.terrain,true)
+  const grass=(m.terrain.surface??'grass')==='grass'
+  const seeded=Number.isInteger(m.terrain.meadowSeed)
+  if(w.v.meadow&&grass){
+   const generate=()=>w.edit(n=>{n.terrain.meadowSeed=crypto.getRandomValues(new Uint32Array(1))[0]})
+   html+='<div class="kw-title">Ground cover</div>'
+   html+=row(btn(seeded?'Regenerate foliage':'Generate foliage',generate),seeded?btn('Clear foliage',()=>w.edit(n=>{delete n.terrain.meadowSeed})):'')
+   html+='<small>Low and tall grass with small plants across open meadow. Paths and buildings stay clear.</small>'
+  }else html+='<small>'+(grass?'Update 3D Support for grass fields.':'Choose Meadow to generate grass and small plants.')+'</small>'
+ }
  if(t==='Portal')html+=toggle('Polygon · change Base per point','polygon')
  if(t==='Door')html+=row(toggle('Leaf','leaf'),toggle('Double','double'),toggle('Arch','arch'))
  if(t==='Stairs')html+=row(toggle('Filled','filled'))

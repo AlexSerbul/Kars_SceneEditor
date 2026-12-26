@@ -1,25 +1,29 @@
-# Kars Scene Editor 0.1.18
+# Kars Scene Editor 0.1.19
+
+## Grass fields
+
+With matching 3D Support, choose Terrain → Meadow → Generate foliage for short and tall patches, small leaves and occasional seed heads. Regenerate changes the pattern. Clear removes only the field. Undo and redo work for all three. Switching terrain materials hides the field and switching back restores it. The scene stores one seed. Full rebuilds adapt to edited slopes, roads and buildings. The decorative field does not intercept clicks or change movement. No bushes are generated.
 
 ## Floors and the Scene Hierarchy
 
 - Use the chevron to expand or collapse a floor. Click the name to work inside with roofs and higher physical stories hidden. **Show all floors** restores the full exterior. Changing floor clears the previous selection. Ground, Foundation and Floor elevations supply automatic rows. For raised foundations use the matching Support cutaway update.
 - **New floor** creates a named editing group and work plane. Use the row menu to edit its name, base or ordering. Shift-click, Ctrl-click or Command-click several objects on the board or in the tree and use **Assign to floor**. Pair tools are available with exactly two compatible selections. A pin marks manual assignments. Revert with **Automatic by height**. The up and down row controls order objects. Removing a group leaves the objects in place. These corrections do not move geometry or change Foundry levels, collision, fog or room visibility.
-- For a physical storey, select a closed tall wall in Select. **Create upper floor** adds a walkable slab and splits the wall at the specified elevation, keeping lower openings. For a 20 ft wall at +5 the suggested height is +15. Tall rooms are never divided automatically. Review room detection, add stairs separately and check landing space. If the slab would cut an opening or overlap another floor, change the elevation or draw a custom outline with **Floors → Floor → Path**.
+- For a physical storey, select a closed tall wall in Select. **Create upper floor** adds a walkable slab and splits the wall at the specified elevation, keeping lower openings. For a 20 ft wall at +5 the suggested height is +15. Tall rooms are never divided automatically. Review room detection, add stairs separately and check landing space. If the slab would cut an opening or overlap another floor, change the elevation or draw a custom outline with **Floors в†’ Floor в†’ Path**.
 
 
 ## Roads
 
-Choose **Roads → Draw** on terrain. Dirt paths widen at junctions and fade at exposed ends. Set a width from 1 to 50 feet and cross-slope flattening from 0 to 100 percent. Click to place points and drag them to shape the curve. Endpoints and road centerlines attract nearby points. Hold Alt to bypass snapping. Connections are positional. Moving a road away later can require re-snapping a branch.
+Choose **Roads в†’ Draw** on terrain. Dirt paths widen at junctions and fade at exposed ends. Set a width from 1 to 50 feet and cross-slope flattening from 0 to 100 percent. Click to place points and drag them to shape the curve. Endpoints and road centerlines attract nearby points. Hold Alt to bypass snapping. Connections are positional. Moving a road away later can require re-snapping a branch.
 
 **Preview road** shows the textured result. **Confirm** commits one undoable edit. Enter previews or confirms, Esc cancels. Use **Reshape** to click an existing road or choose it from the list. Drag a control, click between controls to insert one, or delete the road. The Terrain tool keeps earlier grade-only roads editable. Previous surface choices are preserved in saved data and displayed as dirt. Road edits recalculate from underlying terrain, blending grades at junctions. Roads do not create floor slabs.
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
-Use Support 0.4.34 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
+Use Support 0.4.35 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
 
 ## Surface finishes
 
-Use matching Support 0.4.34 for textured surfaces. Keep the Editor module installed to serve Core/surfaces even if disabled for Play. Existing painted faces retain their assignments. Original tinted slabs keep their plain finish until edited.
+Use matching Support 0.4.35 for textured surfaces. Keep the Editor module installed to serve Core/surfaces even if disabled for Play. Existing painted faces retain their assignments. Original tinted slabs keep their plain finish until edited.
 
 - In Walls, choose House, Stone or Log before the first point. The choice stays active for new walls during this Build session. Material edits one side of one existing section.
 - Choose the floor, foundation or roof finish before drawing. Select an existing object to change its finish in the inspector.
@@ -28,7 +32,7 @@ Use matching Support 0.4.34 for textured surfaces. Keep the Editor module instal
 
 ### Split floors and threshold strips
 
-Choose a base floor under Floor boundaries. Split floor uses two clicks to define a straight line through the footprint. Check the preview and confirm. Each part is a separate editable floor. For a material change choose a second adjacent floor at the same height with matching depth and walk settings. Add separator cuts a flush 0.1–3 ft strip along the shared straight edge. Select the resulting floor strip to recolor it. To remove it without leaving a gap, select the neighboring floor first and merge the strip into it. Merge floors always uses the first floor’s finish. Undo restores the previous boundaries.
+Choose a base floor under Floor boundaries. Split floor uses two clicks to define a straight line through the footprint. Check the preview and confirm. Each part is a separate editable floor. For a material change choose a second adjacent floor at the same height with matching depth and walk settings. Add separator cuts a flush 0.1вЂ“3 ft strip along the shared straight edge. Select the resulting floor strip to recolor it. To remove it without leaving a gap, select the neighboring floor first and merge the strip into it. Merge floors always uses the first floorвЂ™s finish. Undo restores the previous boundaries.
 
 ### Chimneys
 
@@ -54,7 +58,7 @@ On publishing, supported fire sources get linked native AmbientLights. Select Li
 
 ## Requirements and installation
 
-Use Foundry VTT v14 and Kars 3D Support 0.4.34 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
+Use Foundry VTT v14 and Kars 3D Support 0.4.35 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
 
 1. Back up your world and module folders. In Foundry Setup, open Add-on Modules and choose Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install. Repeat with the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json).
 2. Start Foundry, enable Support and the editor in Manage Modules, then reload.
@@ -72,11 +76,11 @@ Open Scene Hierarchy from the top bar. Click a floor name to set the working hei
 
 ### Wall paths
 
-In Walls → Path, click to fix each point. The wall remains visible between clicks. Hover the first point after placing at least three points to preview a closed loop, then click it to finish. Use right-click or Back to remove the last point, Enter to finish an open path, or Escape to cancel. A first preview can pause while the graphics driver compiles a shader.
+In Walls в†’ Path, click to fix each point. The wall remains visible between clicks. Hover the first point after placing at least three points to preview a closed loop, then click it to finish. Use right-click or Back to remove the last point, Enter to finish an open path, or Escape to cancel. A first preview can pause while the graphics driver compiles a shader.
 
 ## Visual editing
 
-- Choose **Walls → Material** or open **Textures** in the catalog. Hover to identify a section and click to change only the facing side. **Stone Wall** replaces exposed structural timber with staggered masonry and larger corner stones, **Log Wall** adds horizontal logs and **House Wall** restores the original timber and plaster appearance with any existing tints. Painting needs a version of Support with wall face picking. Inserting a control point copies both finishes onto the new section. Removing a point between sections keeps the incoming finish. Undo and redo work before publishing.
+- Choose **Walls в†’ Material** or open **Textures** in the catalog. Hover to identify a section and click to change only the facing side. **Stone Wall** replaces exposed structural timber with staggered masonry and larger corner stones, **Log Wall** adds horizontal logs and **House Wall** restores the original timber and plaster appearance with any existing tints. Painting needs a version of Support with wall face picking. Inserting a control point copies both finishes onto the new section. Removing a point between sections keeps the incoming finish. Undo and redo work before publishing.
 - In **Objects** click **Library**. Escape returns without changing the placement choice. Browse Recent, Favorites or the Core categories. Search by name or keyword, press Enter to lock a suggested tag, and click a tag to remove it. Group by pack or tag and sort by name or tag. Choose a tile to arm it. With Surface enabled, hover over the tabletop or another prop to place on top. R rotates. Ctrl plus wheel rotates in smaller steps and Shift plus wheel adjusts scale.
 - In **Floors** or **Walls**, choose the base under boundaries and a second matching shape for merge or subtraction. Closed walls need the same elevation and rise. Cut floor without a second selection draws a new opening. Review the actual result and confirm or press Escape. Move obstructing mounted objects and openings first.
 - Expand **Scene** to grow the grid in feet. The preview stays local until publishing, just like terrain and structures. Terrain is optional and remains in its existing location. The scene grows from its center.
@@ -86,7 +90,7 @@ In Walls → Path, click to fix each point. The wall remains visible between cli
 ## First build
 
 - The default is a terrain-free floor. Click two opposite corners. Try the Coordinates field with `-20,-10 17.5,10`. Switch to Walls, choose Rect and repeat. Use Door on a straight wall, leaving at least half the opening width on each side. Window defaults to a 3 ft sill.
-- Set Base to 10 for an upper Floor, leaving part of the hall open. Return to Base 0. Draw stairs from the foot to a point on the upper floor and press Enter. Leave a clear 6 ft landing on both ends. A new editor-created scene gets its native upper Level on Publish. The first Level creation redraws Foundry and may return to Play. Existing Levels are retained. Existing scenes with a single Level can use native Level configuration or Support’s unlinked floor toggle.
+- Set Base to 10 for an upper Floor, leaving part of the hall open. Return to Base 0. Draw stairs from the foot to a point on the upper floor and press Enter. Leave a clear 6 ft landing on both ends. A new editor-created scene gets its native upper Level on Publish. The first Level creation redraws Foundry and may return to Play. Existing Levels are retained. Existing scenes with a single Level can use native Level configuration or SupportвЂ™s unlinked floor toggle.
 - Select a floor and Shift-click a second floor or choose it in the list. Preview a merge or cut and confirm the gold outline. To draw a new cutter select only the floor, then Cut floor. Select a hole to move its vertices or delete it. Stair openings follow their flight.
 - In Rooms choose Detect room volumes after changing walls. Inspect the list and correct room grouping or portal sides. A manual room covers its Base to Top. Room names and group membership are independent. For a courtyard, select the highest exposed room volume and enable **Open top**. The gold outline marks its opening at Top. This applies to that volume alone. After splitting levels, check the top selection again. Walls, bridges and roofs remain solid. Existing rooms stay closed above. An observer must see through the opening into the room. Moving the camera or hiding the roof visually does not reveal it. Very narrow gaps between obstacles can be missed. Use Zones to link any world actor to a hazard, enter a UUID directly or set a destination. These links are setup data only.
 - Use Objects for furniture, presets and lights. Choose Edit to inspect a selection. Drag the colored axes, rotation or scale handles. Shift-select a second prop to group. Use the item list for obscured objects. To adjust a rail, edit distances along its path in feet and zero-based gap indices.
@@ -96,9 +100,9 @@ In Walls → Path, click to fix each point. The wall remains visible between cli
 
 Tab is rebindable in Foundry under Kars Scene Editor. Click the board first if an input has focus. WASD pans, MMB orbits, Q/E rotate, O switches tactical view, and wheel zooms. Alt bypasses snap. Ctrl+wheel turns props or changes stair rise. Shift+wheel scales props. Right-click removes the last draft point. Enter finishes a path and Escape cancels. Use the toolbar for tool changes, undo, redo and publication.
 
-In **Walls → Material**, click one face or Shift-click to quick paint the room interior or the building exterior in one undo step. This follows the clicked side around closed walls on that floor, including separate wall objects. Opposite faces stay unchanged. Color overrides and opening finishes are preserved.
+In **Walls в†’ Material**, click one face or Shift-click to quick paint the room interior or the building exterior in one undo step. This follows the clicked side around closed walls on that floor, including separate wall objects. Opposite faces stay unchanged. Color overrides and opening finishes are preserved.
 
-In **Floors → Foundation**, set height in feet and overhang in inches. Trace the wall centerline. The foundation covers the outer half of the wall plus 3 inches by default. Zero inches places its edge flush with the outer wall face. Select the foundation and choose **Attach entry stairs**, then click an outside edge. Leave enough landing space for the token. The flight follows changes to the foundation and is removed with it.
+In **Floors в†’ Foundation**, set height in feet and overhang in inches. Trace the wall centerline. The foundation covers the outer half of the wall plus 3 inches by default. Zero inches places its edge flush with the outer wall face. Select the foundation and choose **Attach entry stairs**, then click an outside edge. Leave enough landing space for the token. The flight follows changes to the foundation and is removed with it.
 
 Committed edits autosave as a local delta against a base snapshot in this browser profile. An unfinished drag or path is transient. Reopen Build in the same world, account and browser to resume. History is kept in memory for up to 50 edits per Build session. Export draft saves a recipe for recovery, distinct from native Scene export. On revision conflict export the draft, Discard, reopen the current scene and reapply wanted edits. Browser storage quotas apply. Keep native world backups.
 
@@ -119,14 +123,14 @@ Leave Build. Disable Scene Editor and reload for Support-only play. For native 2
 
 Place a shelf, chest or other free props in Objects. Choose Edit, select one member and select the other from the second list. Group pair links them. Add part extends a group. Configure the members before grouping or ungroup to revise their individual transforms. The selected member is the pivot. Save group records a named copy in this GM's local browser profile for use on other scenes in the same world.
 
-Choose Objects → Groups, pick the saved name and click to place an independent instance. Placement yaw and scale are relative to the saved group. A copy receives new IDs and uses the new supporting floor. Select a member to move or rotate the group. Forget removes the catalog entry only. A published group has no dependency on the library or the editor.
+Choose Objects в†’ Groups, pick the saved name and click to place an independent instance. Placement yaw and scale are relative to the saved group. A copy receives new IDs and uses the new supporting floor. Select a member to move or rotate the group. Forget removes the catalog entry only. A published group has no dependency on the library or the editor.
 
 ## Additional controls
 
 - Shift-click vertices, then move them together. With two vertices on a closed wall preview either arc. Review the surviving gold wall before confirming. Clear associated openings first.
-- To reach a step behind its own slab in Play, use Shift + right-click or Shift + left-click during movement. In Build choose Terrain → Sample and Shift-click the tread. Normal selection still respects the visible floor.
-- To edit a trimmed gable or shed, choose Walls → Door or Window at the roof base. Place the aperture along the original wall line. Patches share one opening list and one swing state. Use Edit for the dimensions or arch. Moving a trimmed roof moves its related faces together. Preview a new cut and confirm only after checking the remaining faces.
-- In Terrain choose Cliff and set Inset (0–0.45), Scale in feet, Angle in degrees and shade. Paint directly, or use Section to select connected steep cells, edit the bands and choose Apply bands. Split section separates two regions. Keep slope and Reset auto change the selected cells. If a large section exceeds the mesh limit, split it or choose zero inset.
+- To reach a step behind its own slab in Play, use Shift + right-click or Shift + left-click during movement. In Build choose Terrain в†’ Sample and Shift-click the tread. Normal selection still respects the visible floor.
+- To edit a trimmed gable or shed, choose Walls в†’ Door or Window at the roof base. Place the aperture along the original wall line. Patches share one opening list and one swing state. Use Edit for the dimensions or arch. Moving a trimmed roof moves its related faces together. Preview a new cut and confirm only after checking the remaining faces.
+- In Terrain choose Cliff and set Inset (0вЂ“0.45), Scale in feet, Angle in degrees and shade. Paint directly, or use Section to select connected steep cells, edit the bands and choose Apply bands. Split section separates two regions. Keep slope and Reset auto change the selected cells. If a large section exceeds the mesh limit, split it or choose zero inset.
 - Use Rail on a rim or stair. For a partial span choose Start and end and click twice on the same guide. Closed rims follow the outline in drawing order. A floor cut or merge preserves the rail if its full run survives. Select the rail to bisect, split, cut or restore spans. Select a stair with a linked slab to add a rail around the stair opening.
 - On Portal use Polygon, adjust Base before each point, then Finish. Keep the vertices on one vertical plane. In a wall's inspector, Secret allows side selection and explicit per-user discovery.
 - Drag a terrain brush, then release to apply the stroke as one undo step. Escape or dragging off the board cancels. Samples lets you Shift-click multiple points at 5 ft or 1 ft intervals. Set height replaces the base value and Offset adds to it.

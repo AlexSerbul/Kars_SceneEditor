@@ -1,3 +1,4 @@
+import {dressWall} from './materials.mjs'
 import {check,dist,lerp,runs,wallEdges,sample,split,validPath,length,uid,bend,reverseOpening} from './paths.mjs'
 
 // Work in plan feet. This tolerance is for floating point noise, never snapping.
@@ -151,8 +152,13 @@ function extend(m,hosts,o){
   if(closed)points.pop()
   try{validPath({points,closed})}catch{continue}
   if(prepend)for(const op of w.openings)op.distance+=length(o)
-  if(w.sections){
-   const extra=pts.slice(1).map(()=>({id:uid()}))
+  if(w.sections||o.sections){
+   w.sections??=w.points.slice(1).map(()=>({id:uid()}))
+   const extra=o.sections??pts.slice(1).map(()=>({id:uid()}))
+   if(head===prepend&&o.sections){
+    extra.reverse()
+    for(const s of extra)[s.front,s.back]=[s.back,s.front]
+   }
    w.sections=prepend?extra.concat(w.sections):w.sections.concat(extra)
   }
   Object.assign(w,{points,closed})
@@ -160,7 +166,7 @@ function extend(m,hosts,o){
   return w.id
  }
 }
-export function placeWall(m,o){
+export function placeWall(m,o,finish='house'){
  sample(o);validPath(o)
  const hosts=m.objects.filter(w=>w.kind==='Wall'&&Math.abs(w.y-o.y)<=eps)
  const next=plan(o),covered=[],updates=[]
@@ -204,6 +210,7 @@ export function placeWall(m,o){
  }
  let selected
  for(const part of parts){
+  if(!part.sections)dressWall(part,finish)
   const id=extend(m,hosts,part)
   if(!id)m.objects.push(part)
   selected??=id??part.id

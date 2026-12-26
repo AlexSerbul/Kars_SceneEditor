@@ -1,7 +1,7 @@
 import {treeOf,atHeight,feet} from './trees.mjs'
 import {catalog as coreProps} from './core-index.mjs'
 import {placeWall} from './joins.mjs'
-import {finishes} from './materials.mjs'
+import {finishes,dressWall} from './materials.mjs'
 import {filtered,shortcuts} from './workspace.mjs'
 import {undergroundIssues,floorBases} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
@@ -26,7 +26,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
+  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -163,6 +163,7 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
+  check(this.hasSurfaces||!(this.m.terrain?.surface||this.m.objects.some(o=>o.roof?.surface||(['Floor','Foundation'].includes(o.kind)&&o.surface))),'Update 3D Support to publish surface materials. Your draft is safe.')
   check(this.canFinish||!this.m.objects.some(o=>o.kind==='Wall'&&o.sections?.some(s=>s.front||s.back)),'Update Kars 3D Support to publish wall materials. Your draft is safe.')
   check(!this.m.undergroundFloors?.length||typeof this.api.undergroundAt==='function','Install Kars 3D Support 0.4.18 or later to publish floor-specific Underground settings. Your local draft is safe.')
   check(!this.drag,'Finish or cancel the current drag first')
@@ -194,7 +195,7 @@ export class Workbench{
   this.widths??={Door:5,Window:4,Stairs:6}
   if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width
   if(Object.hasOwn(this.widths,tool))this.width=this.widths[tool]
-  this.clearGhost();this.cancelPreview();this.cancelDrag();this.endStroke();Object.assign(this,{category,tool,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
+  this.clearGhost();this.cancelPreview();this.cancelDrag();this.endStroke();Object.assign(this,{category,tool,replaceTerrain:false,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
   if(tool==='Cone')this.mode='Circle'
   if(['Wall','Stairs','Portal','Shelf','Road','Breakline'].includes(tool))this.mode='Path'
   if(['Gable','Flat','Shed','Zone','Hazard','Teleport','Foundation','Floor'].includes(tool))this.mode='Rect'
@@ -347,6 +348,7 @@ export class Workbench{
   this.stopHover()
   this.previewPath()
  }
+ get hasSurfaces(){return this.v.surfaceMaterials>=1}
  get canFinish(){return typeof this.v.wallFace==='function'&&typeof this.v.highlightFace==='function'}
  faceInput(e){
   if(!this.canFinish||this.catalogOpen)return
@@ -546,8 +548,9 @@ export class Workbench{
     }catch(error){this.clearGhost();throw error}
    }
    if(this.tool==='Rail')return this.rail(raw)
+   if(this.tool==='Terrain')check(!this.m.terrain||this.replaceTerrain,'Choose a surface or sculpting tool, or enable Replace terrain.')
    if(this.tool==='Terrain')check([this.terrainW,this.terrainH].every(n=>Number.isInteger(n)&&n>0&&n<=600),'Use dimensions of 1 to 600 whole feet')
-   if(this.tool==='Terrain')return this.edit(m=>m.terrain={west:p.x-this.terrainW/2,south:p.y-this.terrainH/2,w:this.terrainW,h:this.terrainH})
+   if(this.tool==='Terrain'){this.replaceTerrain=false;return this.edit(m=>m.terrain={west:p.x-this.terrainW/2,south:p.y-this.terrainH/2,w:this.terrainW,h:this.terrainH,...(this.hasSurfaces?{surface:this.terrainKey}:{})})}
    if(this.tool==='Road'){
     if(!this.pts.length||dist(p,this.pts.at(-1))>.001)this.pts.push({...p,grade:this.height})
     return this.render()
@@ -590,16 +593,17 @@ export class Workbench{
   check(points.length>=(this.mode==='Path'&&closed?3:2),'Add more points')
   const o={id:uid(),kind,points:outline(this.mode,points),closed,y:this.y,rise:this.rise}
   if(this.mode==='Path')for(const [i,p] of points.entries())if(p.tangent)smooth(o,i,p.tangent)
-  if(kind==='Wall')o.openings=[]
+  if(kind==='Wall'){o.openings=[];dressWall(o,this.wallKey)}
+  if(this.hasSurfaces&&['Floor','Foundation'].includes(kind))o.surface=this.floorKey
   if(kind==='Stairs')Object.assign(o,{authored:true,width:this.width,filled:!!this.filled,levels:points.map(p=>p.grade),rise:points.at(-1).grade})
   if(this.category==='Roofs'){
-   o.roof={direction:0,overhang:1,cone:kind==='Cone'}
+   o.roof={direction:0,overhang:1,cone:kind==='Cone',...(this.hasSurfaces?{surface:this.roofKey}:{})}
    if(kind==='Cone')o.kind='Gable'
   }
   return o
  }
  get drawing(){
-  return this.pts.length>0&&(['Floor','Wall','Stairs'].includes(this.tool)||this.category==='Roofs')
+  return this.pts.length>0&&(['Floor','Foundation','Wall','Stairs'].includes(this.tool)||this.category==='Roofs')
  }
  closesPath(p){return this.pts.length>=3&&dist(p,this.pts[0])<.1}
  get wallPath(){return this.tool==='Wall'&&this.mode==='Path'}
@@ -617,7 +621,7 @@ export class Workbench{
   const points=extend?fixed.concat(p):fixed
   if(points.length<2)return this.clearGhost()
   const closed=points.length>=3&&!!(closing||loop)
-  const key=JSON.stringify(['wall',this.y,this.rise,closed,points])
+  const key=JSON.stringify(['wall',this.wallKey,this.y,this.rise,closed,points])
   if(this.outlineKey===key)return
   try{
    this.submitOutline(this.shape(points,closed),key)
@@ -632,7 +636,7 @@ export class Workbench{
  outlineGhost(p){
   const last=this.pts.at(-1)
   if(dist(p,last)<.001)return this.clearGhost()
-  const key=[this.tool,this.mode,this.y,this.rise,this.width,this.filled,this.closed,this.pts.length,p.x,p.y].join('/')
+  const key=[this.tool,this.mode,this.wallKey,this.floorKey,this.roofKey,this.y,this.rise,this.width,this.filled,this.closed,this.pts.length,p.x,p.y].join('/')
   if(this.outlineKey===key)return
   const points=this.pts.concat(this.tool==='Stairs'?{...p,grade:last.grade+this.rise}:p)
   this.submitOutline(this.shape(points),key)
@@ -674,7 +678,7 @@ export class Workbench{
   }
   if(this.category==='Zones'){key='zones';o.shape=this.zone}
   let id=o.id
-  this.edit(m=>{if(kind==='Wall')id=placeWall(m,o);else m[key].push(o)})
+  this.edit(m=>{if(kind==='Wall')id=placeWall(m,o,this.wallKey);else m[key].push(o)})
   this.select(id)
  }
  arc(reverse=false){

@@ -185,3 +185,10 @@ body.kars-building :is(#interface,#hud,#pause,#kars-switch,#kars3d > :not(canvas
 #kars-workshop .kw-floor-menu{background:#111017;display:grid;gap:7px;padding:9px;border:1px solid #927657;border-radius:5px;margin-block:5px}
 #kars-workshop .kw-floor-menu button{justify-content:start;gap:9px}
 #kars-workshop .kw-floor-menu [aria-checked=true]{color:#ffdc94}
+#kars-workshop .kw-surface{display:block;width:100%;aspect-ratio:1.45;object-fit:cover;border-radius:3px;pointer-events:none}
+#kars-workshop .kw-collections{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(3 * var(--tile) + 16px)),1fr))}
+#kars-workshop .kw-collections section{min-width:0}
+#kars-workshop .kw-collections .kw-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+#kars-workshop .kw-finishes button{min-width:0;padding:3px;overflow-wrap:anywhere}
+#kars-workshop .kw-finishes button.on .kw-surface{outline:2px solid var(--gold);outline-offset:-1px}
+#kars-workshop .kw-finishes button.on{color:var(--gold)}

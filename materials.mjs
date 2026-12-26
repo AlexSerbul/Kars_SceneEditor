@@ -1,34 +1,67 @@
-// Only the palette lives here. All scene rendering and hit testing belong to Support.
+// Palette state is separate from the selected scene object and the single-face brush.
+import {uid} from './paths.mjs'
 export const finishes=[
+ {key:'house',name:'House Wall',tags:'timber plaster original default restore'},
  {key:'stone',name:'Stone Wall',tags:'masonry block stone brick grey sandstone lintel quoin'},
- {key:'log',name:'Log Wall',tags:'wood logs timber horizontal brown'},
- {key:'house',name:'House Wall',tags:'timber plaster original default restore'}
+ {key:'log',name:'Log Wall',tags:'wood logs timber horizontal brown'}
 ]
-export function swatch(key){
- let art=''
- if(key==='stone'){
-  const colors=['#c0a77f','#d1c09f','#a99780','#b8a792','#95887b']
-  for(let i=0;i<5;i++)for(let j=0;j<5;j++){
-   const x=j*32-(i%2?21:6),y=i*16-4
-   art+='<g transform="translate('+x+' '+y+')"><path fill="'+colors[(j*2+i)%5]+'" d="M1 3L4 1H28L31 4V12L28 15H4L1 12Z"/><path fill="#fff" opacity=".22" d="M1 3L4 1H28L30 3H5L1 10Z"/><path fill="#000" opacity=".26" d="M1 12H27L31 7V12L28 15H4Z"/></g>'
-  }
-  // Alternating long and short dressed stones at the outside corner.
-  for(let i=0;i<3;i++){
-   const w=i===1?34:23
-   art+='<g transform="translate(0 '+i*24+')"><rect width="'+(w+1)+'" height="24" fill="#635749"/><rect width="'+(w-1)+'" y="1" height="22" rx="2" fill="'+(i===1?'#d5c5a9':'#b9ab92')+'"/><path d="M0 2H'+(w-3)+'" stroke="#eedebf" stroke-width="2"/><path d="M0 22H'+(w-2)+'" stroke="#85735c" stroke-width="2"/></g>'
-  }
- }else if(key==='log'){
-  for(let i=0;i<5;i++){
-   art+='<g transform="translate(0 '+(i*16-4)+')"><rect width="120" height="15" fill="'+(i%2?'#995e37':'#b47140')+'"/><path d="M0 3 Q43 1 69 3T120 2" stroke="#fbc181" stroke-width="3" opacity=".65"/><path d="M0 11 Q40 9 67 11T120 10V15H0Z" fill="#63351e"/><path d="M0 7Q33 4 73 7T120 6" stroke="#723f22" fill="none"/><ellipse cx="'+(15+i*23%93)+'" cy="8" rx="6" ry="2" fill="#6e412a"/></g>'
-  }
- }else art='<rect width="120" height="72" fill="#d3b991"/><path d="M0 6H120M0 65H120M9 0V72M60 0V72M111 0V72" stroke="#593324" stroke-width="10"/><path d="M14 13H55M65 13H106" stroke="#977453" stroke-width="4"/>'
- return '<svg viewBox="0 0 120 72" aria-hidden="true"><rect width="120" height="72" fill="#383433"/>'+art+'</svg>'
+export const floors=[
+ {key:'plank',name:'Oak planks',tags:'floor timber tavern wood boards'},
+ {key:'flagstone',name:'Flagstone',tags:'floor dungeon stone paving rock slate'},
+ {key:'tile',name:'Clay tile',tags:'floor terracotta inlay patterned tile'}
+]
+export const roofTiles=[
+ {key:'pantile',name:'Pantile',tags:'roof terracotta clay red curved'},
+ {key:'slate',name:'Slate',tags:'roof grey blue stone shingle'},
+ {key:'cedar',name:'Cedar',tags:'roof shake wood brown timber'}
+]
+export const grounds=[
+ {key:'grass',name:'Meadow',tags:'grass green nature ground forest'},
+ {key:'earth',name:'Earth',tags:'soil dirt track brown path'},
+ {key:'gravel',name:'Cobbles',tags:'stone pebbles gravel cobblestone'}
+]
+export function dressWall(o,key){
+ if(key==='house')return o
+ o.sections=Array.from({length:(o.knots??o.points).length-(o.closed?0:1)},()=>({id:uid(),front:key,back:key}))
+ return o
 }
-export function materialTiles(w,{btn},entries=finishes){
+export function swatch(key){
+ const src=foundry.utils.getRoute('modules/kars-scene-editor/Core/surfaces/'+key+'.png')
+ return '<img class="kw-surface" alt="" src="'+src+'">'
+}
+export function materialTiles(w,{btn},entries=finishes,group='face'){
+ const slab=group==='slab'
+ const selected=group==='roofSelection'?w.sel?.roof?.surface??'pantile':
+  group==='roof'?w.roofKey:slab?w.sel?.surface??(w.sel?.tint!=null?null:'plank'):
+  group==='ground'?w.m.terrain?.surface??(w.m.terrain?'grass':w.terrainKey):
+  group==='floor'?w.floorKey:group==='wall'?w.wallKey:w.finishKey
  return '<div class="kw-tiles kw-finishes">'+entries.map(f=>btn(swatch(f.key)+'<span>'+f.name+'</span>',()=>{
-  w.finishKey=f.key
+  const key=f.key
   w.catalogOpen=false
-  if(w.tool!=='Material')w.choose('Walls','Material')
-  else w.render()
- },w.finishKey===f.key).replace('<button ','<button aria-pressed="'+(w.finishKey===f.key)+'" data-material="'+f.key+'" ')).join('')+'</div>'
+  if(group==='face'){
+   w.finishKey=key
+   if(w.tool!=='Material')return w.choose('Walls','Material')
+  }else if(group==='roofSelection'){
+   if(selected!==key)return w.edit(m=>{m.objects.find(o=>o.id===w.id).roof.surface=key})
+  }else if(slab){
+   if(selected!==key)return w.edit(m=>{m.objects.find(o=>o.id===w.id).surface=key})
+  }else if(group==='ground'){
+   w.terrainKey=key;w.replaceTerrain=false
+   if(w.tool!=='Terrain')w.choose('Terrain','Terrain')
+   if(w.m.terrain&&selected!==key)return w.edit(m=>{m.terrain.surface=key})
+  }else{
+   if(group==='roof'){
+    w.roofKey=key
+    if(w.category!=='Roofs')return w.choose('Roofs','Gable')
+   }else if(group==='floor'){
+    w.floorKey=key
+    if(!['Floor','Foundation'].includes(w.tool))return w.choose('Floors','Floor')
+   }else{
+    w.wallKey=key
+    if(w.tool!=='Wall')return w.choose('Walls','Wall')
+   }
+   if(w.drawing)w.showGhost()
+  }
+  w.render()
+ },selected===f.key).replace('<button ','<button aria-pressed="'+(selected===f.key)+'" data-material="'+f.key+'" ')).join('')+'</div>'
 }

@@ -1,5 +1,5 @@
 import {treeOf,treeInput} from './trees.mjs'
-import {finishes,materialTiles} from './materials.mjs'
+import {finishes,materialTiles,floors,grounds,roofTiles} from './materials.mjs'
 import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
 import {libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
@@ -178,14 +178,15 @@ export function props(w,kit,layout){
  [...groups].map(([tag,arr])=>{const tiles=arr.filter(e=>visible.includes(e));return tiles.length?'<div class="kw-title">'+tag+'</div><div class="kw-tiles">'+tiles.map(e=>tile(e)).join('')+'</div>':''}).join('')
  const textures=w.textures
  const query=w.finishQuery??''
- const matches=finishes.filter(f=>query.toLowerCase().split(/[#\s]+/).every(q=>(f.name+' '+f.tags).toLowerCase().includes(q)))
+ const collections=w.hasSurfaces?[['Walls',finishes,w.tool==='Wall'?'wall':'face'],['Floors',floors,'floor'],['Roofs',roofTiles,'roof'],['Terrain',grounds,'ground']]:[['Walls',finishes,w.tool==='Wall'?'wall':'face']]
+ const matches=collections.flatMap(([,list])=>list).filter(f=>query.toLowerCase().split(/[#\s]+/).every(q=>(f.name+' '+f.tags).toLowerCase().includes(q)))
  const tabs=row(btn('Props',change(()=>w.textures=false),!textures),btn('Textures',change(()=>w.textures=true),textures))
  const sizes=row(...['Small','Medium','Large'].map((size,i)=>btn(size,change(()=>w.thumbSize=i),(w.thumbSize??1)===i)))
  const dialog='<div class="kw-shade"><section role="dialog" aria-modal="true" aria-label="Asset catalog" class="kw-card kw-library" data-size="'+(w.thumbSize??1)+'">'+title('Asset catalog','book-open',change(()=>w.catalogOpen=false))+
- '<nav>'+tabs+(textures?'<small>Wall finishes · 3</small>':tree)+'</nav><div class="kw-results">'+
- (textures?'<div class="kw-title">Textures / Wall finishes<span>'+matches.length+' results</span></div>'+
- '<div class="row"><input aria-label="Search wall finishes" type="search" data-library placeholder="Search wall finishes" value="'+clean(query)+'">'+btn('Clear',change(()=>w.finishQuery=''))+'</div>'+
- '<div class="kw-results-scroll">'+(!w.canFinish?'Update Kars 3D Support to paint wall faces.':matches.length?materialTiles(w,{btn},matches):'No matching wall finishes.')+'</div>'+sizes:
+ '<nav>'+tabs+(textures?'<small>Surface finishes</small>':tree)+'</nav><div class="kw-results">'+
+ (textures?'<div class="kw-title">Textures<span>'+matches.length+' results</span></div>'+
+ '<div class="row"><input aria-label="Search finishes" type="search" data-library placeholder="Search finishes" value="'+clean(query)+'">'+btn('Clear',change(()=>w.finishQuery=''))+'</div>'+
+ '<div class="kw-results-scroll">'+(!w.canFinish?'Update Kars 3D Support to paint wall faces.':matches.length?'<div class="kw-collections">'+collections.map(([label,list,key])=>{const visible=list.filter(f=>matches.includes(f));return visible.length?'<section><div class="kw-title">'+label+'</div>'+materialTiles(w,{btn},visible,key)+'</section>':''}).join('')+'</div>':'No matching finishes.')+'</div>'+sizes:
  '<div class="kw-title">Core &nbsp; / &nbsp; '+scope+'<span>'+visible.length+' results</span></div>'+
  '<div class="row"><input aria-label="Search" type="search" placeholder="Search names or #tags" value="'+clean(w.query)+'" data-library>'+btn('Clear',change(()=>{w.query='';w.lockedTags=[];w.scope=null;w.usedOnly=false}))+
  toggle('Used in scene','usedOnly')+btn('Group · '+(w.byPack?'Pack':'Tag'),change(()=>w.byPack=!w.byPack))+btn('Sort · '+(w.alpha?'Name':'Tag'),change(()=>w.alpha=!w.alpha))+'</div>'+

@@ -1,5 +1,5 @@
 import {feet,treeOf,placeHeight} from './trees.mjs'
-import {materialTiles} from './materials.mjs'
+import {materialTiles,finishes,floors,grounds,roofTiles} from './materials.mjs'
 import {applySection,splitSection} from './cliffs.mjs'
 import {workspace,props} from './workspace.mjs'
 import {sculpt,grade,brushes,bake,changeSamples,maxGrade} from './landscape.mjs'
@@ -56,6 +56,11 @@ export function panel(w){
  if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
  if(t==='Foundation')html+=toggle('Terrain + 1 ft','autoBase')
  if(t==='Wall')html+=row(toggle('Closed loop','closed'))
+ if(t==='Wall'&&w.canFinish)html+='<div class="kw-title">New walls · both faces</div>'+materialTiles(w,kit,finishes,'wall')
+ if(w.hasSurfaces&&['Floor','Foundation'].includes(t))html+='<div class="kw-title">New '+t.toLowerCase()+'</div>'+materialTiles(w,kit,floors,'floor')
+ if(w.hasSurfaces&&w.category==='Roofs')html+='<div class="kw-title">New roof</div>'+materialTiles(w,kit,roofTiles,'roof')
+ if(w.hasSurfaces&&t==='Terrain')html+='<div class="kw-title">'+(w.m.terrain?'Ground surface':'New terrain')+'</div>'+materialTiles(w,kit,grounds,'ground')
+ if(w.hasSurfaces&&(['Wall','Floor','Foundation','Terrain'].includes(t)||w.category==='Roofs'))html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
  if(t==='Portal')html+=toggle('Polygon · change Base per point','polygon')
  if(t==='Door')html+=row(toggle('Leaf','leaf'),toggle('Double','double'),toggle('Arch','arch'))
  if(t==='Stairs')html+=row(toggle('Filled','filled'))
@@ -135,7 +140,11 @@ export function panel(w){
    html+=btn('Bake layers',()=>w.edit(n=>sculpt(n.terrain,'Release')))
   }
  }
- if(cat==='Terrain'&&t==='Terrain')html+=row(num('Wide','terrainW'),num('Deep','terrainH'))+btn('Remove terrain',()=>w.edit(n=>n.terrain=null))
+ if(cat==='Terrain'&&t==='Terrain'){
+  if(m.terrain)html+=row(toggle('Replace terrain','replaceTerrain'),btn('Remove terrain',()=>w.edit(n=>n.terrain=null)))
+  if(!m.terrain||w.replaceTerrain)html+=row(num('Wide','terrainW'),num('Deep','terrainH'))
+  if(m.terrain&&w.replaceTerrain)html+='<small>Click to replace terrain and discard sculpting. Undo restores it.</small>'
+ }
  if(cat==='Rooms'&&m.gaps?.length)html+=select([['','Show gap pair'],...m.gaps.map((g,i)=>[String(i),g.area.toFixed(1)+' ft² · '+(g.broad?'wide':'review')])],'',v=>{
   if(v==='')return
   const g=m.gaps[Number(v)];w.id=g.a;w.second=g.b;w.y=find(m,g.a).y;w.render()
@@ -178,7 +187,9 @@ export function panel(w){
   if(cat==='Select'||o.kind==='Room'||o.kind==='Portal'||m.zones.includes(o)){
    html+='<div class="kw-title">'+clean(o.asset||o.kind)+' inspector</div>'
    html+=prop('Name','name','text')
-   if(o.asset||['Wall','Foundation','Floor'].includes(o.kind))html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
+   if(w.hasSurfaces&&o.roof)html+='<div class="kw-title">Roof covering</div>'+materialTiles(w,kit,roofTiles,'roofSelection')
+   if(w.hasSurfaces&&['Floor','Foundation'].includes(o.kind))html+='<div class="kw-title">Surface</div>'+materialTiles(w,kit,floors,'slab')
+   if(o.asset||o.kind==='Wall')html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
    if(!kind&&(o.points||o.mount))html+=select([['','Second selection (Shift)'],...list.filter(([id])=>id!==o.id)],w.second,v=>w.select(v,true))
    if(o.kind==='Wall'&&o.closed&&w.vertices?.length===2)html+=row(btn('Preview arc',()=>w.arc()),btn('Other arc',()=>w.arc(true)))
    if(['Wall','Floor','Room','Foundation','FloorCut'].includes(o.kind)||o.stairs&&o.authored)html+=row(btn('Smooth',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex)))),btn('Sharp',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex,false)))))
@@ -195,7 +206,14 @@ export function panel(w){
    if(o.kind==='Floor')html+=row(prop('Depth','depth'),btn('Block walk',()=>edit(a=>a.noWalk=!a.noWalk),o.noWalk))
    if(o.kind==='Wall')html+=fold('Wall finishes',['front','back'].map(face=>field(face,'#'+(o[face]??0x897e70).toString(16).padStart(6,'0'),v=>edit(a=>a[face]=parseInt(v.slice(1),16)),'color')).join(''))
    if(o.roof&&o.kind!=='Patch')html+=row(btn('Turn roof',()=>edit(a=>a.roof.direction=(a.roof.direction+1)%4)),field('Eaves',o.roof.overhang,v=>edit(a=>a.roof.overhang=v)))
-   if(['Wall','Floor','Foundation'].includes(o.kind))html+=field('Finish','#'+(o.tint??0x98765a).toString(16).padStart(6,'0'),v=>edit(a=>a.tint=parseInt(v.slice(1),16)),'color')
+   if(['Wall','Floor','Foundation'].includes(o.kind)){
+    const plain=w.hasSurfaces&&o.kind!=='Wall'
+    html+=field(plain?'Solid color':'Finish','#'+(o.tint??(plain?0x9b6b4c:0x98765a)).toString(16).padStart(6,'0'),v=>edit(a=>{
+     if(plain)delete a.surface
+     a.tint=parseInt(v.slice(1),16)
+    }),'color')
+    if(plain&&o.surface&&o.tint!=null)html+=btn('Restore solid finish',()=>edit(a=>delete a.surface))
+   }
    if(o.rail){
     html+=row(field('Side ±1',o.rail.side,v=>edit(a=>a.rail.side=v)),prop('Scale','scale'))
     if(find(m,w.second)?.rail)html+=btn('Join rails',()=>edit((a,n)=>joinRails(n,a,find(n,w.second))))

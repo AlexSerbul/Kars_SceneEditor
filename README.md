@@ -1,10 +1,12 @@
-# Kars Scene Editor 0.1.22
+# Kars Scene Editor 0.1.23
+
+Requires 3D Support 0.4.42. Use Stairs → Rail → Trace to follow corners, openings and a chosen stair side with a live preview. Edit points and gaps, or choose Whole edge for one-click placement. Existing rails stay in place. New exact duplicates are rejected.
 
 ## Stair construction
 
 Choose **Solid stone** or **Wood beams** before drawing a flight or attaching foundation steps. In Select, choose the stair and change its construction to update an existing flight. Stone fills the space below the treads. Wood leaves it open between the supports. The same path, width, rise, landings, floor opening and rail settings are retained. Previously saved stairs keep their original appearance until you choose a model. Use matching 3D Support to see both new models.
 
-Update 3D Support to 0.4.40 first. Workshop moves ordinary props without rebuilding the map at every pointer update. Delete removes the selection and asks before removing multiple objects. Long floor lists show 60 entries per page. Publishing no longer creates Foundry levels. Existing levels are retained.
+Update 3D Support to 0.4.42 first. Workshop moves ordinary props without rebuilding the map at every pointer update. Delete removes the selection and asks before removing multiple objects. Long floor lists show 60 entries per page. Publishing no longer creates Foundry levels. Existing levels are retained.
 
 ## Grass fields
 
@@ -25,11 +27,11 @@ Choose **Roads в†’ Draw** on terrain. Dirt paths widen at junctions and fad
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
-Use Support 0.4.40 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
+Use Support 0.4.42 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
 
 ## Surface finishes
 
-Use matching Support 0.4.40 for textured surfaces. Keep the Editor module installed to serve Core/surfaces even if disabled for Play. Existing painted faces retain their assignments. Original tinted slabs keep their plain finish until edited.
+Use matching Support 0.4.42 for textured surfaces. Keep the Editor module installed to serve Core/surfaces even if disabled for Play. Existing painted faces retain their assignments. Original tinted slabs keep their plain finish until edited.
 
 - In Walls, choose House, Stone or Log before the first point. The choice stays active for new walls during this Build session. Material edits one side of one existing section.
 - Choose the floor, foundation or roof finish before drawing. Select an existing object to change its finish in the inspector.
@@ -64,7 +66,7 @@ On publishing, supported fire sources get linked native AmbientLights. Select Li
 
 ## Requirements and installation
 
-Use Foundry VTT v14 and Kars 3D Support 0.4.40 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
+Use Foundry VTT v14 and Kars 3D Support 0.4.42 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
 
 1. Back up your world and module folders. In Foundry Setup, open Add-on Modules and choose Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install. Repeat with the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json).
 2. Start Foundry, enable Support and the editor in Manage Modules, then reload.

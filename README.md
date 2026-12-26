@@ -13,7 +13,7 @@ With matching 3D Support, choose Terrain → Meadow → Generate foliage for sho
 
 ## Roads
 
-Choose **Roads в†’ Draw** on terrain. Dirt paths widen at junctions and fade at exposed ends. Set a width from 1 to 50 feet and cross-slope flattening from 0 to 100 percent. Click to place points and drag them to shape the curve. Endpoints and road centerlines attract nearby points. Hold Alt to bypass snapping. Connections are positional. Moving a road away later can require re-snapping a branch.
+Choose **Roads в†’ Draw** on terrain. Dirt paths widen at junctions and fade at exposed ends. Set a width from 1 to 50 feet and cross-slope flattening from 0 to 100 percent. Click to place points and drag them to shape the curve. New endpoints within 2 ft of a terrain boundary snap to it for a full-width exit. Existing endpoints can be dragged there. Endpoints and road centerlines attract nearby points. Hold Alt to bypass snapping. Connections are positional. Moving a road away later can require re-snapping a branch.
 
 **Preview road** shows the textured result. **Confirm** commits one undoable edit. Enter previews or confirms, Esc cancels. Use **Reshape** to click an existing road or choose it from the list. Drag a control, click between controls to insert one, or delete the road. The Terrain tool keeps earlier grade-only roads editable. Previous surface choices are preserved in saved data and displayed as dirt. Road edits recalculate from underlying terrain, blending grades at junctions. Roads do not create floor slabs.
 

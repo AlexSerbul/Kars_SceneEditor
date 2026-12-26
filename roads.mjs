@@ -1,6 +1,6 @@
 import {uid,check,dist,lerp,nearest} from './paths.mjs'
 export const routes=t=>(t?.layers??[]).filter(l=>l.tool==='Road'&&l.surface&&l.knots)
-export function curve(knots){
+export function curve(knots,terrain){
  const points=[]
  for(let i=0;i<knots.length-1;i++){
   const a=knots[i],b=knots[i+1],p=knots[i-1]??a,q=knots[i+2]??b
@@ -8,7 +8,14 @@ export function curve(knots){
   if(L<.001)continue
   const handle=(x,y,z)=>{
    const len=dist(x,z)
-   return len<.001?y:{x:y.x+(z.x-x.x)*L/len/3,y:y.y+(z.y-x.y)*L/len/3}
+   if(len<.001)return y
+   const h={x:y.x+(z.x-x.x)*L/len/3,y:y.y+(z.y-x.y)*L/len/3}
+   // Tangents can leave the map when an exit becomes a bend along its edge.
+   if(terrain){
+    h.x=Math.max(terrain.west,Math.min(terrain.west+terrain.w,h.x))
+    h.y=Math.max(terrain.south,Math.min(terrain.south+terrain.h,h.y))
+   }
+   return h
   }
   const u=handle(p,a,b),v=handle(q,b,a)
   const n=knots.length===2?1:Math.min(40,Math.max(3,Math.ceil(L/2)))
@@ -19,6 +26,16 @@ export function curve(knots){
  }
  if(knots.length)points.push({...knots.at(-1)})
  return points
+}
+// Use exact terrain limits so Support can distinguish exits from dead ends.
+export function snapEdge(t,p){
+ const axis=(v,lo,span)=>{
+  const hi=lo+span
+  if(Math.min(Math.abs(v-lo),Math.abs(v-hi))>2)return v
+  return v-lo<=hi-v?lo:hi
+ }
+ const x=axis(p.x,t.west,t.w),y=axis(p.y,t.south,t.h)
+ return x===t.west||x===t.west+t.w||y===t.south||y===t.south+t.h?{x,y}:null
 }
 export function snapRoad(t,p,exclude){
  let best=2.5,target=null
@@ -37,7 +54,7 @@ export function makeRoad(t,knots,{roadWidth,roadFlat,roadId}){
  check(roadWidth>=1&&roadWidth<=50&&roadFlat>=0&&roadFlat<=100,'Width 1–50 ft and flattening 0–100%')
  const surface=roadId?routes(t).find(l=>l.id===roadId)?.surface??'dirt':'dirt'
  check(knots.every((p,i)=>!i||dist(p,knots[i-1])>=.25),'Space road points at least 3 inches apart')
- const points=curve(knots)
+ const points=curve(knots,t)
  check(points.every(p=>p.x>=t.west&&p.x<=t.west+t.w&&p.y>=t.south&&p.y<=t.south+t.h),'Keep the road on the terrain')
  return {id:roadId||uid(),tool:'Road',surface,knots:structuredClone(knots),points,radius:roadWidth/2,flatten:roadFlat/100,graded:true,closed:false,shoulder:Math.min(3,roadWidth/3)}
 }
@@ -52,9 +69,20 @@ export function gradeRoads(t,roads){
   return (s[k]*(1-u)+s[k+1]*u)*(1-v)+(s[k+W]*(1-u)+s[k+W+1]*u)*v
  }
  for(const road of roads){
-  const {points,radius,flatten=.25,shoulder=2}=road,R=radius+shoulder,local=new Map()
+  const {radius,flatten=.25,shoulder=2}=road,R=radius+shoulder,local=new Map()
+  const points=road.points.slice()
   for(const p of points)p.grade=height(p)
   if(!flatten)continue
+  // Continue the same tangent as Support's mask. Extra samples are temporary.
+  if(!road.closed&&points.length>=2){
+   function extension(a,b){
+    const d=dist(a,b),x=a.x-t.west,z=a.y-t.south
+    if(d>1e-5&&Math.min(Math.abs(x),Math.abs(z),Math.abs(t.w-x),Math.abs(t.h-z))<=.0001)return lerp(a,b,-(4*radius+4)/d)
+   }
+   const first=extension(points[0],points[1]),last=extension(points.at(-1),points.at(-2))
+   if(first)points.unshift(first)
+   if(last)points.push(last)
+  }
   for(let n=1;n<points.length;n++){
    const a=points[n-1],b=points[n],dx=b.x-a.x,dz=b.y-a.y
    const length=dx*dx+dz*dz

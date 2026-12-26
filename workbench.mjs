@@ -1,4 +1,4 @@
-import {routes,snapRoad,makeRoad} from './roads.mjs'
+import {routes,snapRoad,snapEdge,makeRoad} from './roads.mjs'
 import {assign} from './hierarchy.mjs'
 import {setOverhang,foundationTop,makeEntry} from './foundation.mjs'
 import {divide,threshold} from './divisions.mjs'
@@ -532,9 +532,12 @@ export class Workbench{
   const hit=this.v.pick(e)
   const raw=hit?flat(hit):null
   if(!raw)return
-  const anchor=e.altKey?null:snapRoad(t,raw,this.roadId)
-  this.roadSnap=!!anchor
-  const p=this.cursor=anchor??raw
+  const index=this.roadGrab?.index
+  const terminal=index>=0?index===0||index===this.pts.length-1:this.tool==='Draw'
+  const edge=terminal&&!e.altKey?snapEdge(t,raw):null
+  const anchor=edge||e.altKey?null:snapRoad(t,raw,this.roadId)
+  this.roadSnap=edge?'Edge':anchor?'Join':''
+  const p=this.cursor=edge??anchor??raw
   if(e.type==='pointerdown'){
    const index=this.pts.findIndex(k=>{
     const [x,y]=this.v.project(xyz(k,this.api.terrainHeight(t,xyz(k,0))??0))

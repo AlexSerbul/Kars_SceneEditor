@@ -74,7 +74,7 @@ export function panel(w){
   else{
    if(roads.length)html+=select([['','Choose existing road…'],...roads.map((l,i)=>[l.id,'Road '+(i+1)+' · '+l.radius*2+' ft'])],w.roadId,v=>w.loadRoad(roads.find(l=>l.id===v))).replace('<select ','<select aria-label="Existing roads" ')
    html+=row(num('Width (ft)','roadWidth'),num('Flatten (%)','roadFlat'))
-   html+='<small>0% follows the terrain. 100% levels across the road. Ends and crossings snap to nearby roads. Hold Alt to bypass.</small>'
+   html+='<small>0% follows the terrain. 100% levels across the road. Snap to roads or within 2 ft of a terrain edge. Hold Alt to bypass.</small>'
    if(w.pts.length){
     html+='<div class="kw-title">'+w.pts.length+' points · drag to shape</div>'
     if(w.roadNode>=0&&w.pts[w.roadNode])html+=btn('Remove point '+(w.roadNode+1),()=>{w.pts.splice(w.roadNode,1);w.roadNode=-1;w.render()})

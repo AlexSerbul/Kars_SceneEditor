@@ -174,7 +174,7 @@ export function draw(w){
  if(w.category==='Roads'&&m.terrain&&!w.pending){
   const pts=w.pts.slice()
   if(w.cursor&&w.tool==='Draw'&&!w.roadGrab&&(!pts.length||dist(pts.at(-1),w.cursor)>.1))pts.push(w.cursor)
-  const line=curve(pts),width=Math.min(50,Math.max(1,w.roadWidth))/2
+  const line=curve(pts,m.terrain),width=Math.min(50,Math.max(1,w.roadWidth))/2
   const screen=p=>project(p,w.api.terrainHeight(m.terrain,xyz(p,0))??0)
   const side=sign=>line.map((p,i)=>{
    const a=line[i-1]??p,b=line[i+1]??p,k=width*sign/(dist(a,b)||1)
@@ -182,7 +182,7 @@ export function draw(w){
   })
   if(line.length>1)html+='<polygon points="'+side(1).concat(side(-1).reverse()).join(' ')+'" stroke="#ffda93" fill="#ffcc77" fill-opacity=".22" stroke-width="2"/>'
   for(const [i,p] of w.pts.entries())dot(screen(p),w.roadNode===i?'white':gold,6)
-  if(w.cursor)dot(screen(w.cursor),'#70eed9',5,w.roadSnap?'Join':'')
+  if(w.cursor)dot(screen(w.cursor),'#70eed9',5,w.roadSnap||'')
  }else if(w.cursor&&w.category!=='Roads'){
   const pts=w.pts.concat(w.cursor),last=w.pts.at(-1)
   if(last&&w.tool==='Divide')path([last,w.cursor],y,'#70eed9',false,3)

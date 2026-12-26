@@ -287,6 +287,15 @@ export function remove(m,id){
  attachments(m,ids)
  for(const key of ['objects','fixtures','rooms','portals','zones'])m[key]=m[key].filter(o=>!ids.has(o.id)&&!ids.has(o.host)&&!ids.has(o.rail?.guide))
 }
+// Transform only a temporary copy of the mounted group during pointer motion.
+export function propPreview(m,o,move){
+ const ids=attachments(m,new Set(m.fixtures.filter(f=>f.id===o.id||o.bundle&&o.bundle===f.bundle).map(f=>f.id)))
+ const fixtures=structuredClone(m.fixtures.filter(f=>ids.has(f.id)))
+ if(!fixtures.length||fixtures.some(f=>!f.mount||f.rail||fitted.has(legacyName(f)??f.asset)))return null
+ move({fixtures,objects:[],portals:[],rooms:[],zones:[]})
+ const changed=new Map(fixtures.map(f=>[f.id,f]))
+ return {fixtures,map:{...m,fixtures:m.fixtures.map(f=>changed.get(f.id)??f)}}
+}
 export function transform(m,id,dx,dy,dz,angle=0,scale=1){
  const o=find(m,id),p=pos(o),c=Math.cos(angle),s=Math.sin(angle)
  const move=q=>({x:p.x+dx+scale*((q.x-p.x)*c-(q.y-p.z)*s),y:p.z+dz+scale*((q.x-p.x)*s+(q.y-p.z)*c)})

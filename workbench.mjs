@@ -12,7 +12,7 @@ import {quickPaint,undergroundIssues,floorBases} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
 import {paintFace,uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
-import {find,all,pos,fixture,wallPreview,transform,remove,prepare,fitPillars} from './model.mjs'
+import {find,all,pos,fixture,wallPreview,propPreview,transform,remove,prepare,fitPillars} from './model.mjs'
 import {instantiate,library} from './prefabs.mjs'
 import {grade,sculpt,brushes,stroke,samplePoint} from './landscape.mjs'
 import {trim,openingGuide} from './roofs.mjs'
@@ -144,7 +144,7 @@ export class Workbench{
  }
 
  save(){try{this.store.save(this.base,this.revision,this.m);this.note('Draft saved locally · revision '+this.revision)}catch(e){this.note('Local save failed. Export your draft.');ui.notifications.error(e.message)}}
- edit(fn){
+ edit(fn,placed){
   if(this.publishing)return
   const group=this.m.buildHierarchy?.floors.find(f=>f.custom&&f.id===this.activeGroup&&f.y===this.y)
   if(group){
@@ -155,12 +155,12 @@ export class Workbench{
     if(ids.length)assign(next,ids,group.id)
    })
   }else this.h.edit(fn)
-  this.sync()
+  this.sync(placed)
  }
- sync(){
+ sync(placed){
   if(this.category==='Roads'){this.roadId=this.roadGrab=this.roadNode=this.cursor=null;this.tool='Draw'}
   this.multi=null;this.apertureKey=null;this.dragKey=null;this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
-  this.save();this.v.preview(this.m);this.render()
+  this.save();this.v.preview(this.m);if(placed)this.select(placed);else this.render()
   const map=this.m
   this.fitting=fitPillars(map,this.v).then(updates=>{
    if(!updates.length||this.m!==map||!this.el?.isConnected)return
@@ -507,6 +507,12 @@ export class Workbench{
   try{
    let draft
    const move=m=>this.moveSelection(m,this.drag,p,e)
+   if(wall?.mount&&this.v.moveDraftProps&&['X','XZ','Z','R'].includes(this.drag.axis)){
+    const preview=propPreview(this.m,wall,move)
+    if(preview&&this.v.moveDraftProps(preview.fixtures)){
+     this.live=preview.map;this.dragKey=key;draw(this);return
+    }
+   }
    if(wall?.kind==='Wall'&&!this.m.fixtures.some(f=>f.host===wall.id||f.rail?.guide===wall.id)){
     draft=wallPreview(this.m,wall,move).map
    }else{
@@ -679,8 +685,7 @@ export class Workbench{
    if(this.placing){
     const parts=this.placement(e,raw,p)
     this.clearGhost()
-    this.edit(m=>m.fixtures.push(...parts))
-    this.select(parts[0].id)
+    this.edit(m=>m.fixtures.push(...parts),parts[0].id)
     return
    }
    if(this.aperture){

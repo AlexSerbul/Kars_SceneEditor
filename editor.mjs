@@ -152,11 +152,17 @@ Hooks.once('ready',()=>{
   }
   // Support handles floor bindings in Play. In Build the work plane belongs
   // to this draft, even when a hierarchy button still has keyboard focus.
-  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Delete'){
    if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
    if(focused()&&!document.activeElement?.matches('button'))return
    if(focused()&&!active.el.contains(document.activeElement))return
    if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=slider],[role=listbox]'))return
+   if(e.key==='Delete'){
+    if(!active.selection.length||active.pending||active.paint||active.drag||active.tileDrag||active.roadGrab)return
+    e.preventDefault();e.stopImmediatePropagation()
+    if(!e.repeat)active.deleteSelection().catch(err=>active.note(err.message))
+    return
+   }
    e.preventDefault();e.stopImmediatePropagation()
    if(!e.repeat)active.floorStep(e.key==='ArrowUp')
    return

@@ -132,11 +132,12 @@ export function workspace(w,kit){
   if(looking&&!contents.length)return ''
   const active=activeId===id
   if(w.reveal&&contents.some(a=>selected.has(a.id))){
-   limits.set(id,Math.max(limits.get(id)??60,contents.findLastIndex(a=>selected.has(a.id))+1))
+   const primary=contents.findIndex(a=>a.id===w.id)
+   limits.set(id,Math.floor((primary<0?contents.findIndex(a=>selected.has(a.id)):primary)/60)*60)
   }
   const open=expanded.get(id)??false
   const picked=contents.filter(a=>selected.has(a.id)).length
-  const label=clean(f.name),limit=limits.get(id)??60
+  const label=clean(f.name),start=Math.min(limits.get(id)??0,60*Math.floor(Math.max(0,contents.length-1)/60))
   const collapse=change(()=>{expanded.set(id,!open);w.floorMenu=null})
   const physical=physicalBases.has(y)
   const underground=physical&&undergroundAt(m,y)
@@ -156,7 +157,7 @@ export function workspace(w,kit){
    (ib((open?'Collapse ':'Expand ')+label,open?'chevron-down':'chevron-right',collapse,false,'aria-expanded="'+!!open+'"'))+
    btn(icon('layer-group')+'<span>'+label+'</span>'+flag+'<small>'+(f.custom||!f.name.endsWith(' ft')?y+' ft · ':'')+contents.length+(!open&&picked?' · '+picked+' selected':'')+'</small>',()=>{w.floorMenu=null;w.openDeck(y,id)}).replace('<button ','<button data-tooltip-text="Right-click for floor settings" ')+
    ib('Settings for '+label,'ellipsis',()=>floorMenu(id),false,'aria-haspopup="menu" aria-expanded="'+(w.floorMenu===id)+'"')+'</div>'+menu+
-   (open?contents.slice(0,limit).map(entry).join('')+(contents.length>limit?btn('Show more',change(()=>limits.set(id,limit+60))):''):'')
+   (open?(start?btn('Previous 60',change(()=>limits.set(id,start-60))):'')+contents.slice(start,start+60).map((a,i)=>entry(a,i+start)).join('')+(contents.length>start+60?btn('Next 60',change(()=>limits.set(id,start+60))):''):'')
  }).join(''):''
  const target=picks.length?select([['','Assign '+picks.length+' to floor…'],['auto','Automatic by height'],...treeModel.rows.map(f=>[f.id,f.name+' · '+f.y+' ft'])],'',value=>{
   if(value)organize(n=>assign(n,picks,value),()=>{w.reveal=true})

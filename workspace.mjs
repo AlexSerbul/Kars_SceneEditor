@@ -97,8 +97,12 @@ export function workspace(w,kit){
  const picks=w.selection.filter(id=>nodeIds.has(id))
  function organize(fn,after){
   if(w.publishing)return
+  const bands=h=>JSON.stringify([h?.pins??[],(h?.floors??[]).map(f=>[f.id,f.y])])
+  const before=bands(w.m.buildHierarchy)
   w.h.edit(fn,true)
-  w.floorMenu=null;after?.();w.save();w.render()
+  w.floorMenu=null;after?.();w.save()
+  if(before!==bands(w.m.buildHierarchy))w.v.preview(w.m)
+  w.render()
  }
  function floorMenu(id){
   w.floorMenu=w.floorMenu===id?null:id

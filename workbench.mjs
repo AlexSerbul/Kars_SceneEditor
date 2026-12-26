@@ -1,5 +1,5 @@
 import {routes,snapRoad,snapEdge,makeRoad} from './roads.mjs'
-import {assign} from './hierarchy.mjs'
+import {assign,hierarchy} from './hierarchy.mjs'
 import {setOverhang,foundationTop,makeEntry} from './foundation.mjs'
 import {divide,threshold} from './divisions.mjs'
 import {hasColors} from './colors.mjs'
@@ -106,7 +106,7 @@ export class Workbench{
  }
  note(msg){this.message=msg;const el=this.el?.querySelector('.kw-state');if(el){el.textContent=msg;el.classList.toggle('kw-alert',!/^(Draft saved|Local draft|Published|Saved )/.test(msg))}}
  get decks(){
-  return [...new Set(this.m.objects.filter(o=>o.kind==='Floor'||o.kind==='Foundation').map(o=>o.y))].sort((a,b)=>a-b)
+  return [...new Set([...floorBases(this.m),...(this.m.buildHierarchy?.floors??[]).map(f=>f.y)])].sort((a,b)=>a-b)
  }
  get nextDeck(){return this.showEverything?null:this.decks.find(y=>y>this.y+.001)??null}
  get showRoof(){return this.roof??(this.nextDeck===null)}
@@ -131,7 +131,7 @@ export class Workbench{
   this.select(null)
  }
  floorStep(up){
-  const levels=[...new Set([...floorBases(this.m),...(this.m.buildHierarchy?.floors.map(f=>f.y)??[])])].sort((a,b)=>a-b)
+  const levels=this.decks
   const y=(up?levels:levels.reverse()).find(v=>up?v>this.y+.001:v<this.y-.001)??this.y+(up?10:-10)
   this.openDeck(y,this.m.buildHierarchy?.floors.find(f=>f.y===y)?.id)
  }
@@ -261,7 +261,8 @@ export class Workbench{
   if(this.el.isConnected)this.edit(n=>ids.forEach(id=>remove(n,id)))
  }
  hit(p){
-  const list=all(this.m).filter(o=>o.points||o.mount).filter(o=>Math.abs((o.y??o.mount.center.y)-this.y)<.05)
+  const tree=hierarchy(this.m)
+  const list=tree.items.filter(o=>Math.abs((tree.byId.get(tree.pins.get(o.id))?.y??o.y??o.mount.center.y)-this.y)<.05)
   return list.map(o=>({o,g:o.mount?dist(flat(o.mount.center),p)*.5:nearest(o,p).gap}))
    .sort((a,b)=>a.g-b.g).find(x=>x.g<1.2)?.o??list.reverse().find(o=>o.closed&&contains(o.points,p))
  }

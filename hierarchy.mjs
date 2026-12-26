@@ -1,7 +1,7 @@
 import {check,uid,contains} from './paths.mjs'
 import {floorBases} from './spaces.mjs'
 
-// Editing groups never define physical cutaways, fog bands or Foundry levels.
+// Manual groups affect Workshop cutaways only. Play uses physical elevations.
 const level=y=>'level:'+y
 const title=y=>y===0?'Ground floor':(y>0?'+':'')+y+' ft'
 const records=m=>[...m.objects,...m.fixtures,...m.rooms,...m.zones,...m.portals].filter(o=>o.points||o.mount)

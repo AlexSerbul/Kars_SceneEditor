@@ -1,3 +1,4 @@
+import {gradeRoads,routes} from './roads.mjs'
 import {rock,stone} from './cliffs.mjs'
 import {nearest,contains,check,uid,dist,runs} from './paths.mjs'
 export const brushes=['Raise','Lower','Level','Smooth','Cliff','Slope','Auto']
@@ -64,9 +65,11 @@ export function grade(t){
  init(t)
  t.samples=t.base.slice()
  const protectedCells=new Set()
+ const paths=routes(t)
  // Old drafts retain their original composition order and falloff.
  const priority=l=>!l.graded?0:({Breakline:1,Shelf:2,Road:3})[l.tool]
  for(const l of [...t.layers].sort((a,b)=>priority(a)-priority(b))){
+  if(paths.includes(l))continue
   const shelf=l.tool==='Shelf',road=l.tool==='Road',shoulder=road&&l.graded?l.shoulder:0
   if(l.graded&&!shelf)check(l.radius>=.25&&l.radius<=100&&shoulder<=100,'Use a radius of 0.25 to 100 ft and a shoulder up to 100 ft')
   check(shelf||l.radius>0&&Number.isFinite(l.radius)&&shoulder>=0&&Number.isFinite(shoulder),'Check radius and shoulder')
@@ -97,12 +100,13 @@ export function grade(t){
   })
   for(const i of core)protectedCells.add(i)
  }
+ gradeRoads(t,paths)
  return protectedCells
 }
 export function sculpt(t,tool,p,height,radius,{shoulder=3,low=0}={}){
  init(t)
  if(brushes.includes(tool))return stroke(t,tool,[p],height,radius)
- if(tool==='Release'){t.base=t.samples.slice();t.layers=[];return}
+ if(tool==='Release'){const paths=routes(t);t.layers=t.layers.filter(l=>!paths.includes(l));grade(t);t.base=t.samples.slice();t.layers=paths;grade(t);return}
  check(['Shelf','Road','Breakline'].includes(tool)&&p.length>=(tool==='Shelf'?3:2),'Add path points')
  const points=p.map(q=>({...q,grade:q.grade??height}))
  t.layers.push({id:uid(),tool,points,height,radius,closed:tool==='Shelf',graded:true,shoulder,low})

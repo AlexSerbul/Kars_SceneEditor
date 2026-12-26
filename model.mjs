@@ -1,3 +1,4 @@
+import {prune} from './hierarchy.mjs'
 import {upgradeFixture,legacyName,fitted} from './catalog.mjs'
 import {connect} from './foundation.mjs'
 import {treeOf,atHeight,feet} from './trees.mjs'
@@ -253,6 +254,7 @@ export function prepare(m,api){
   check(host&&(!f.rail.guide||find(m,f.rail.guide)),'Remove dependent rail first')
   if(f.authored)f.mount={center:xyz(host.points[0],host.y),heading:0,scale:1}
  }
+ prune(m)
  const errors=api.validate(m)
  check(!errors.length,errors.join(', '))
  return m
@@ -337,9 +339,9 @@ export function fixture(m,asset,p,heading=0,scale=1,count=4){
 }
 export class History{
  constructor(data,api){this.map=init(data);this.api=api;this.past=[];this.future=[]}
- edit(fn){
+ edit(fn,organization=false){
   const next=structuredClone(this.map)
-  fn(next);prepare(next,this.api)
+  fn(next);if(!organization)prepare(next,this.api)
   this.past.push(this.map);if(this.past.length>50)this.past.shift()
   this.future=[];this.map=next
  }

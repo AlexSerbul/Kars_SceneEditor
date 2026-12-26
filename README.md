@@ -1,12 +1,25 @@
-# Kars Scene Editor 0.1.17
+# Kars Scene Editor 0.1.18
+
+## Floors and the Scene Hierarchy
+
+- Click a floor to work inside with roofs and higher physical stories hidden. **Show all floors** restores the full exterior. Changing floor clears the previous selection. Ground, Foundation and Floor elevations supply automatic rows. For raised foundations use the matching Support cutaway update.
+- **New floor** creates a named editing group and work plane. Use the row menu to edit its name, base or ordering. Shift-click, Ctrl-click or Command-click several objects on the board or in the tree and use **Assign to floor**. Pair tools are available with exactly two compatible selections. A pin marks manual assignments. Revert with **Automatic by height**. The up and down row controls order objects. Removing a group leaves the objects in place. These corrections do not move geometry or change Foundry levels, collision, fog or room visibility.
+- For a physical storey, select a closed tall wall in Select. **Create upper floor** adds a walkable slab and splits the wall at the specified elevation, keeping lower openings. For a 20 ft wall at +5 the suggested height is +15. Tall rooms are never divided automatically. Review room detection, add stairs separately and check landing space. If the slab would cut an opening or overlap another floor, change the elevation or draw a custom outline with **Floors → Floor → Path**.
+
+
+## Roads
+
+Choose **Roads → Draw** on terrain. Pick dirt, gravel or stone, a width from 1 to 50 feet and cross-slope flattening from 0 to 100 percent. Click to place points and drag them to shape the curve. Endpoints and road centerlines attract nearby points. Hold Alt to bypass snapping. Connections are positional. Moving a road away later can require re-snapping a branch.
+
+**Preview road** shows the textured result. **Confirm** commits one undoable edit. Enter previews or confirms, Esc cancels. Use **Reshape** to click an existing road or choose it from the list. Drag a control, click between controls to insert one, or delete the road. The Terrain tool keeps earlier grade-only roads editable. Road edits recalculate from underlying terrain, blending grades at junctions. Roads do not create floor slabs.
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
-Use Support 0.4.31 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
+Use Support 0.4.34 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
 
 ## Surface finishes
 
-Use matching Support 0.4.31 for textured surfaces. Keep the Editor module installed to serve Core/surfaces even if disabled for Play. Existing painted faces retain their assignments. Original tinted slabs keep their plain finish until edited.
+Use matching Support 0.4.34 for textured surfaces. Keep the Editor module installed to serve Core/surfaces even if disabled for Play. Existing painted faces retain their assignments. Original tinted slabs keep their plain finish until edited.
 
 - In Walls, choose House, Stone or Log before the first point. The choice stays active for new walls during this Build session. Material edits one side of one existing section.
 - Choose the floor, foundation or roof finish before drawing. Select an existing object to change its finish in the inspector.
@@ -41,7 +54,7 @@ On publishing, supported fire sources get linked native AmbientLights. Select Li
 
 ## Requirements and installation
 
-Use Foundry VTT v14 and Kars 3D Support 0.4.31 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
+Use Foundry VTT v14 and Kars 3D Support 0.4.34 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
 
 1. Back up your world and module folders. In Foundry Setup, open Add-on Modules and choose Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install. Repeat with the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json).
 2. Start Foundry, enable Support and the editor in Manage Modules, then reload.

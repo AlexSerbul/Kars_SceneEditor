@@ -1,6 +1,10 @@
+import {curve} from './roads.mjs'
 import {openingGuide} from './roofs.mjs'
 import {flat,xyz,outline,at,lerp,dist} from './paths.mjs'
 import {pos,find} from './model.mjs'
+// Local footprints for the lightweight projected overlay on earlier Support versions.
+const footprints=new Map([["Spindle chair",[1.72,1.732]],["Wool blanket bed",[3.8,6.692]],["Scholars bookcase",[3.65,1.25]],["Paneled cupboard",[3.65,1.477]],["Dowry chest",[3.07,1.875]],["Hearth rug",[4.5,6.48]],["Terracotta jar",[1.6,1.6]],["Beeswax candles",[0.634,0.503]],["Open hearth",[5.36,2.6]],["Potted aloe",[1.672,1.65]],["Writing desk",[3.7,1.9989999999999999]],["Ledger stack",[1.0,1.26]],["Trestle table",[6.6,3.085]],["Long bench",[5.65,1.385]],["Bar stool",[1.675,1.579]],["Taproom counter",[8.3,2.897]],["Ale barrel",[2.28,2.28]],["Brewers keg rack",[4.48,2.466]],["Pewter tankard",[0.898,0.64]],["Stew bowl",[1.368,1.12]],["Bread platter",[1.78,1.78]],["Wine flight",[1.202,0.652]],["Gilded mug sign",[2.56,0.394]],["Candle chandelier",[3.224,3.22]],["Royal standard",[3.94,0.335]],["High throne",[3.41,2.78]],["Pike stand",[4.37,1.109]],["Garrison shield",[2.866,0.671]],["Straw pell",[4.4,1.598]],["Archery target",[3.46,2.168]],["Court column",[2.47,2.47]],["Beacon brazier",[2.12,2.06]],["Sword rack",[3.6,1.0]],["War council map",[5.6000000000000005,3.445]],["Cavalry barrier",[6.46,2.178]],["Crested helm",[1.22,1.481]],["Prison shackles",[2.65,0.571]],["Public stocks",[5.31,2.21]],["Cell grille",[5.64,0.92]],["Gate lever",[1.8840000000000001,1.35]],["Rope winch",[5.22,1.38]],["Spike plate",[3.5500000000000003,3.5500000000000003]],["Sealed sarcophagus",[3.29,6.950000000000001]],["Gibbet cage",[2.16,2.146]],["Drain grate",[3.5,3.5]],["Torch bracket",[0.88,1.263]],["Votive altar",[5.11,2.7]],["Scattered bones",[3.22,3.058]],["Dripstone teeth",[2.885,2.903]],["Ceiling fangs",[2.488,2.849]],["Flowstone pillar",[4.8,4.8]],["Glacier quartz",[3.34,3.346]],["Gold vein",[3.622,3.4159999999999995]],["Mooncap colony",[3.165,3.589]],["Shelf fungus",[2.646,1.535]],["Shale stack",[4.479,2.846]],["Scree fan",[4.356,2.036]],["Limestone arch",[10.06,3.651]],["Spider egg clutch",[2.789,2.83]],["Lichen roots",[2.147,2.1]],["Old oak",[16.008,14.708]],["Mountain fir",[9.103,8.469]],["Birch pair",[9.326,6.112]],["Lightning snag",[7.623,5.552]],["Cut stump",[3.6040000000000005,3.672]],["Mossy deadfall",[6.08,1.654]],["Berry thicket",[5.12,4.209]],["Sword fern",[3.8119999999999994,3.8139999999999996]],["Meadow tuft",[2.905,2.17]],["Scarlet caps",[2.346,1.984]],["Mossback boulder",[6.0920000000000005,4.655]],["Autumn litter",[3.7020000000000004,2.628]],["Scout tent",[9.216,9.682]],["Open bedroll",[2.56,6.19]],["Cold firepit",[4.095,3.969]],["Burning firepit",[4.049,3.9689999999999994]],["Tripod cauldron",[3.648,4.184]],["Log seat",[5.1,1.62]],["Trail pack",[2.44,1.3799999999999997]],["Guy line stakes",[4.713,0.203]],["Caravan trunk",[2.936,1.655]],["Storm lantern",[0.94,0.894]],["Provision sacks",[3.374,3.055]],["Kindling bundle",[2.85,1.474]],["Broadleaf oak · Small",[11.000000000000002,10.34]],["Broadleaf oak · Medium",[19.0,17.86]],["Broadleaf oak · Large",[29.999999999999996,28.2]],["Silver fir · Small",[7.3999999999999995,6.956]],["Silver fir · Medium",[13.0,12.219999999999999]],["Silver fir · Large",[18.0,16.919999999999998]],["River birch · Small",[7.2,6.768]],["River birch · Medium",[12.0,11.28]],["River birch · Large",[16.0,15.04]],["Copper maple · Small",[10.0,9.399999999999999]],["Copper maple · Medium",[18.0,16.919999999999998]],["Copper maple · Large",[25.0,23.5]],["Square column",[2.5,2.5]]])
+const size=a=>({Table:[5,3],Chair:[1.8,1.8],Bed:[4,7],Chest:[3,1.84],Shelf:[4,1.4]})[a.legacyAsset]??footprints.get(a.asset)??[3,3]
 export function draw(w){
  const {v,y,svg}=w,m=w.live??w.m,o=w.pending||w.tool==='Material'?null:w.live?find(m,w.id):w.sel
  if(!svg)return
@@ -85,17 +89,23 @@ export function draw(w){
   dot(v.project(pos(f)),color,4,(open?'Courtyard ':f.kind==='Room'?'Room ':f.kind==='Portal'?'Link ':'Zone ')+String(f.group??f.id).replace(/[^a-z0-9]/gi,'').slice(0,5))
  }
  w.handles=[]
- if(w.multi?.length){
-  const marked=new Set(w.multi)
+ if(w.selection.length>1&&!w.pending){
+  const marked=new Set(w.selection)
   for(const a of [...m.objects,...m.fixtures,...m.rooms,...m.portals,...m.zones])if(marked.has(a.id)){
-   if(a.points)path(a.points,a.y,gold,a.closed,2)
-   else dot(v.project(pos(a)),gold,5)
+   if(a.points){
+    path(a.points,a.y,gold,a.closed,2.5)
+    if(a.kind==='Wall'||a.roof)path(a.points,a.y+(a.rise??0),gold,a.closed,1.6)
+   }else if(a.mount){
+    const c=pos(a),s=a.mount.scale??1,r=a.mount.heading??0
+    const [x,z]=size(a)
+    path([[-x,-z],[x,-z],[x,z],[-x,z]].map(([u,v])=>({x:c.x+s*(u*Math.cos(r)-v*Math.sin(r))/2,y:c.z+s*(v*Math.cos(r)+u*Math.sin(r))/2})),c.y,gold,true,2.5)
+   }
   }
  }else if(o?.points||o?.mount){
   const c=pos(o),base=v.project(c)
   const quick=w.el?.querySelector('.kw-actions')
   if(quick&&o.mount){
-   const [a,b]=({Table:[5,3],Chair:[1.8,1.8],Bed:[4,7],Chest:[3,1.84],Shelf:[4,1.4]})[o.asset]??[3,3]
+   const [a,b]=size(o)
    const h=o.mount.heading??0,s=(o.mount.scale??1)/2,u=Math.cos(h)*s,r=Math.sin(h)*s
    path([[-a,-b],[a,-b],[a,b],[-a,b]].map(([i,j])=>({x:c.x+u*i-r*j,y:c.z+r*i+u*j})),c.y,gold,true,1.6)
   }
@@ -161,7 +171,19 @@ export function draw(w){
   }
  }
  if(w.railStart)dot(project(w.railStart.point),gold,6,'Rail start')
- if(w.cursor){
+ if(w.category==='Roads'&&m.terrain&&!w.pending){
+  const pts=w.pts.slice()
+  if(w.cursor&&w.tool==='Draw'&&!w.roadGrab&&(!pts.length||dist(pts.at(-1),w.cursor)>.1))pts.push(w.cursor)
+  const line=curve(pts),width=Math.min(50,Math.max(1,w.roadWidth))/2
+  const screen=p=>project(p,w.api.terrainHeight(m.terrain,xyz(p,0))??0)
+  const side=sign=>line.map((p,i)=>{
+   const a=line[i-1]??p,b=line[i+1]??p,k=width*sign/(dist(a,b)||1)
+   return screen({x:p.x+(b.y-a.y)*k,y:p.y-(b.x-a.x)*k}).join(',')
+  })
+  if(line.length>1)html+='<polygon points="'+side(1).concat(side(-1).reverse()).join(' ')+'" stroke="#ffda93" fill="#ffcc77" fill-opacity=".22" stroke-width="2"/>'
+  for(const [i,p] of w.pts.entries())dot(screen(p),w.roadNode===i?'white':gold,6)
+  if(w.cursor)dot(screen(w.cursor),'#70eed9',5,w.roadSnap?'Join':'')
+ }else if(w.cursor&&w.category!=='Roads'){
   const pts=w.pts.concat(w.cursor),last=w.pts.at(-1)
   if(last&&w.tool==='Divide')path([last,w.cursor],y,'#70eed9',false,3)
   else if(last&&w.tool==='Portal'&&w.polygon)html+='<polyline points="'+pts.map(p=>project(p,p.elevation??y).join(',')).join(' ')+'" stroke="#70eed9" fill="none" stroke-width="2"/>'

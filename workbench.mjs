@@ -1,3 +1,5 @@
+import {routes,snapRoad,makeRoad} from './roads.mjs'
+import {assign} from './hierarchy.mjs'
 import {setOverhang,foundationTop,makeEntry} from './foundation.mjs'
 import {divide,threshold} from './divisions.mjs'
 import {hasColors} from './colors.mjs'
@@ -12,13 +14,14 @@ import {stone,section} from './cliffs.mjs'
 import {paintFace,uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
 import {find,all,pos,fixture,wallPreview,transform,remove,prepare,fitPillars} from './model.mjs'
 import {instantiate,library} from './prefabs.mjs'
-import {sculpt,brushes,stroke,samplePoint} from './landscape.mjs'
+import {grade,sculpt,brushes,stroke,samplePoint} from './landscape.mjs'
 import {trim,openingGuide} from './roofs.mjs'
 import {draw} from './overlay.mjs'
 import {panel} from './panel.mjs'
 export const tools={
  Select:['arrow-pointer','Select','Move','Insert','Curve'],
  Terrain:['mountain','Terrain','Sample'],
+ Roads:['road','Draw','Reshape'],
  Walls:['archway','Wall','Door','Window','Material'],
  Floors:['layer-group','Floor','Foundation','Cut'],
  Stairs:['stairs','Stairs','Rail'],
@@ -29,7 +32,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
+  Object.assign(this,{roadSurface:'dirt',roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -75,13 +78,13 @@ export class Workbench{
      tile.armed=true;tile.arm()
     }
     if(tile.armed&&e.target.matches?.('#kars3d canvas'))this.input(e)
-   }else if(this.drag&&e.target.matches?.('#kars3d canvas'))this.input(e)
+   }else if((this.drag||this.roadGrab?.index>=0)&&e.target.matches?.('#kars3d canvas'))this.input(e)
   },opts)
-  for(const type of ['pointercancel','blur'])window.addEventListener(type,()=>{this.tileDrag=null;this.cancelDrag();this.leaveHover()},{signal:this.gesture.signal})
+  for(const type of ['pointercancel','blur'])window.addEventListener(type,()=>{this.tileDrag=this.roadGrab=null;this.cancelDrag();this.leaveHover()},{signal:this.gesture.signal})
   window.addEventListener('pointerup',e=>{
    const tile=this.tileDrag
    this.tileDrag=null
-   if(!e.target.matches?.('#kars3d canvas')){if(this.drag)this.cancelDrag();return}
+   if(!e.target.matches?.('#kars3d canvas')){this.roadGrab=null;if(this.drag)this.cancelDrag();return}
    // Support forwards the actual release. A tile drag began over the panel,
    // so supply its missing board anchor at the drop point.
    if(tile?.armed&&tile.id===e.pointerId&&e.button===0){
@@ -105,7 +108,7 @@ export class Workbench{
  get decks(){
   return [...new Set(this.m.objects.filter(o=>o.kind==='Floor'||o.kind==='Foundation').map(o=>o.y))].sort((a,b)=>a-b)
  }
- get nextDeck(){return this.decks.find(y=>y>this.y+.001)??null}
+ get nextDeck(){return this.showEverything?null:this.decks.find(y=>y>this.y+.001)??null}
  get showRoof(){return this.roof??(this.nextDeck===null)}
  get bounds(){
   const {width,height}=this.m.buildBounds??this.scene
@@ -120,13 +123,21 @@ export class Workbench{
   check(bounds.width%2===this.scene.width%2&&bounds.height%2===this.scene.height%2,'Use a whole-foot extension to keep tokens aligned')
   this.edit(n=>{n.buildBounds=bounds})
  }
+ openDeck(y,id=null){
+  if(this.pts.length||this.pending||this.drag||this.paint||this.railStart)return this.note('Finish or cancel the current edit before changing floors')
+  this.showEverything=false;this.roof=false;this.activeGroup=id;this.y=y
+  this.clearGhost();this.cursor=null
+  if(['Entry','Divide'].includes(this.tool))this.choose('Select')
+  this.select(null)
+ }
  floorStep(up){
-  const levels=this.decks
-  this.y=(up?levels:levels.reverse()).find(v=>up?v>this.y+.001:v<this.y-.001)??this.y+(up?10:-10)
-  this.render()
+  const levels=[...new Set([...floorBases(this.m),...(this.m.buildHierarchy?.floors.map(f=>f.y)??[])])].sort((a,b)=>a-b)
+  const y=(up?levels:levels.reverse()).find(v=>up?v>this.y+.001:v<this.y-.001)??this.y+(up?10:-10)
+  this.openDeck(y,this.m.buildHierarchy?.floors.find(f=>f.y===y)?.id)
  }
  render(){
   panel(this)
+  this.v.highlightSelection?.(this.category==='Select'&&!this.pending?this.selection:[])
   this.v.level(this.y,this.showRoof,{next:this.nextDeck})
   this.showGhost()
   draw(this)
@@ -135,9 +146,19 @@ export class Workbench{
  save(){try{this.store.save(this.base,this.revision,this.m);this.note('Draft saved locally · revision '+this.revision)}catch(e){this.note('Local save failed. Export your draft.');ui.notifications.error(e.message)}}
  edit(fn){
   if(this.publishing)return
-  this.h.edit(fn);this.sync()
+  const group=this.m.buildHierarchy?.floors.find(f=>f.custom&&f.id===this.activeGroup&&f.y===this.y)
+  if(group){
+   const previous=new Set(all(this.m).map(o=>o.id))
+   this.h.edit(next=>{
+    fn(next)
+    const ids=all(next).filter(o=>!previous.has(o.id)&&(o.y??o.mount?.center?.y)===this.y).map(o=>o.id)
+    if(ids.length)assign(next,ids,group.id)
+   })
+  }else this.h.edit(fn)
+  this.sync()
  }
  sync(){
+  if(this.category==='Roads'){this.roadId=this.roadGrab=this.roadNode=this.cursor=null;this.tool='Draw'}
   this.multi=null;this.apertureKey=null;this.dragKey=null;this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
   this.save();this.v.preview(this.m);this.render()
   const map=this.m
@@ -197,6 +218,8 @@ export class Workbench{
  choose(category,tool=tools[category][1]){
   // Face painting picks the visible surface. Discard the previous floor-plane marker.
   if(tool==='Material')this.cursor=null
+  this.roadId=this.roadGrab=this.roadNode=null
+  if(category==='Roads'){this.id=this.second=null;this.cursor=null;this.mode='Path'}
   this.collapsed=this.menu=false;this.multi=null;if(tool!=='Prop'){this.catalogOpen=false;this.textures=false}
   this.widths??={Door:5,Window:4,Stairs:6}
   if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width
@@ -207,10 +230,22 @@ export class Workbench{
   if(['Gable','Flat','Shed','Zone','Hazard','Teleport','Foundation','Floor'].includes(tool))this.mode='Rect'
   this.render()
  }
+ get selection(){return this.multi??[this.sel?.id,this.second].filter(Boolean)}
+ setSelection(ids){
+  this.cancelPreview()
+  this.id=ids[0]??null;this.second=ids.length===2?ids[1]:null;this.multi=ids.length>2?ids:null
+  this.vertex=0;this.vertices=[];this.collapsed=false;this.seamIndex=0;this.reveal=true
+  this.render()
+ }
+ toggleSelection(id){
+  if(!id)return
+  const ids=this.selection
+  this.setSelection(ids.includes(id)?ids.filter(k=>k!==id):[...ids,id])
+ }
  select(id,second=false){
   this.cancelPreview()
   this.seamIndex=0
-  if(second)this.second=id
+  if(second){this.multi=null;this.second=id&&id!==this.id?id:null}
   else{
    this.id=id;this.multi=null;this.second=null;this.vertex=0;this.vertices=[];this.collapsed=false
    if(this.sel){
@@ -221,7 +256,7 @@ export class Workbench{
   this.render()
  }
  async deleteSelection(){
-  const ids=this.multi??[this.id]
+  const ids=this.selection
   if(ids.length>1&&!await foundry.applications.api.DialogV2.confirm({window:{title:'Delete selection?'},content:'Remove '+ids.length+' selected items and their attachments?'}))return
   if(this.el.isConnected)this.edit(n=>ids.forEach(id=>remove(n,id)))
  }
@@ -489,10 +524,73 @@ export class Workbench{
   this.drag=this.start=this.dragKey=null
   if(this.live){this.live=null;this.v.preview(this.m);this.v.level(this.y,this.showRoof,{next:this.nextDeck});draw(this)}
  }
+ roadInput(e){
+  const t=this.m.terrain
+  if(!t)return
+  if(e.type==='pointerdown'&&e.button===2){this.pts.pop();this.render();return}
+  if(e.type==='pointerdown'&&e.button!==0)return
+  const hit=this.v.pick(e)
+  const raw=hit?flat(hit):null
+  if(!raw)return
+  const anchor=e.altKey?null:snapRoad(t,raw,this.roadId)
+  this.roadSnap=!!anchor
+  const p=this.cursor=anchor??raw
+  if(e.type==='pointerdown'){
+   const index=this.pts.findIndex(k=>{
+    const [x,y]=this.v.project(xyz(k,this.api.terrainHeight(t,xyz(k,0))??0))
+    return Math.hypot(x-e.clientX,y-e.clientY)<10
+   })
+   this.roadGrab={index,origin:raw};this.roadNode=index
+  }
+  if(e.type==='pointermove'&&!(e.buttons&1))this.roadGrab=null
+  if(this.roadGrab?.index>=0&&e.type==='pointermove')this.pts[this.roadGrab.index]=p
+  if(e.type==='pointerup'&&e.button===0){
+   const g=this.roadGrab;this.roadGrab=null
+   if(!g)return
+   if(g.index>=0){this.render();return}
+   if(dist(g.origin,raw)>1)return
+   if(this.tool==='Reshape'&&!this.roadId){
+    const hit=routes(t).map(l=>({l,gap:nearest(l,raw).gap})).filter(a=>a.gap<=a.l.radius+1).sort((a,b)=>a.gap-b.gap)[0]
+    if(hit)this.loadRoad(hit.l)
+    else this.note('Click an existing road or choose one from the list')
+    return
+   }
+   if(this.tool==='Reshape'&&this.pts.length>1){
+    const span=nearest({points:this.pts},p)
+    if(span.gap<=this.roadWidth/2+1)this.pts.splice(span.i+1,0,p)
+    else this.pts.push(p)
+   }else this.pts.push(p)
+   this.render();return
+  }
+  draw(this)
+ }
+ loadRoad(l){
+  this.choose('Roads','Reshape')
+  if(l){
+   this.roadId=l.id;this.pts=structuredClone(l.knots)
+   this.roadWidth=l.radius*2;this.roadSurface=l.surface;this.roadFlat=l.flatten*100
+  }
+  this.render()
+ }
+ previewRoad(){
+  const next=structuredClone(this.m),t=next.terrain
+  const layer=makeRoad(t,this.pts,this)
+  t.layers??=[]
+  if(this.roadId){
+   const i=t.layers.findIndex(l=>l.id===this.roadId)
+   check(i>=0,'Reload the road first')
+   t.layers[i]={...t.layers[i],...layer}
+  }else t.layers.push(layer)
+  grade(t);prepare(next,this.api)
+  this.result=next;this.pending=[]
+  this.v.preview(next);this.render()
+ }
+
  input(e){
   try{
    if(this.publishing||!this.svg)return
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
+   if(this.category==='Roads')return this.roadInput(e)
    if(this.tool==='Material')return this.faceInput(e)
    if((this.placing||this.aperture||this.drawing||this.tool==='Entry')&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
    const q=this.v.plane(e,this.y)
@@ -510,7 +608,7 @@ export class Workbench{
     if(brushes.includes(this.tool))return this.beginStroke(e,p)
     this.anchor=p;this.start={x:e.clientX,y:e.clientY}
     const handle=this.handles?.find(h=>dist(this.start,h)<10)
-    if(this.category==='Select'&&handle&&['Select','Move'].includes(this.tool)){
+    if(this.category==='Select'&&handle&&!(e.ctrlKey||e.metaKey||e.shiftKey&&handle.index==null)&&['Select','Move'].includes(this.tool)){
      this.drag={...handle,p,screen:this.start}
      if(handle.index!=null){
       this.vertex=handle.index
@@ -555,7 +653,11 @@ export class Workbench{
     return this.render()
    }
    if(this.tool==='Sample'){const hit=this.v.pick(e,{preferStairs:e.shiftKey});if(hit)this.y=hit.y;return this.render()}
-   if(this.tool==='Select')return this.select(this.v.surface(e)?.host??this.hit(raw)?.id,e.shiftKey)
+   if(this.tool==='Select'){
+    const picked=this.v.pickObject?.(e)
+    const id=picked&&find(this.m,picked)?picked:this.v.surface(e)?.host??this.hit(raw)?.id
+    return e.shiftKey||e.ctrlKey||e.metaKey?this.toggleSelection(id):this.select(id)
+   }
    if(this.tool==='Insert'||this.tool==='Curve')return this.edit(m=>{
     const o=find(m,this.id);check(o?.points&&o.kind!=='Patch'&&(!o.stairs||o.authored),'Select an editable path first')
     const knots=o.knots??o.points,hit=nearest({...o,points:knots},raw)
@@ -690,6 +792,7 @@ export class Workbench{
   this.lastGhostDraw=this.api.frames?.();this.ghostTime=performance.now()
  }
  finish(loop=this.closed){
+  if(this.category==='Roads')return this.previewRoad()
   if(['Shelf','Road','Breakline'].includes(this.tool))return this.edit(m=>sculpt(m.terrain,this.tool,this.pts,this.height,this.brush,this))
   const kind=this.tool,o=this.shape(this.pts,loop)
   if(kind==='Cut'){check(this.sel?.kind==='Floor','Choose a base floor before drawing a cut');return this.preview({...o,kind:'Floor',depth:this.sel.depth,noWalk:this.sel.noWalk},true)}
@@ -759,6 +862,7 @@ export class Workbench{
    if(this.pending){if(k==='escape'){this.cancelPreview();this.render()}else if(k==='enter')this.edit(n=>Object.assign(n,this.result));return true}
    if(this.paint){if(k==='escape'){this.endStroke();draw(this)}return true}
    if(k==='escape'&&this.catalogOpen){this.catalogOpen=false;this.render()}
+   else if(k==='escape'&&this.category==='Roads')this.choose('Roads')
    else if(k==='escape'&&this.tool==='Entry')this.choose('Select')
    else if(k==='escape'&&this.tool==='Divide')this.choose('Floors','Floor')
    else if(k==='escape'){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.drag=null;this.pending=null;this.render()}

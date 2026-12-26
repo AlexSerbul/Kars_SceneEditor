@@ -1,10 +1,11 @@
+import {suggestion,hierarchy,assign,reorder,saveFloor,ungroup} from './hierarchy.mjs'
 import {treeOf,treeInput} from './trees.mjs'
 import {finishes,materialTiles,floors,grounds,roofTiles} from './materials.mjs'
 import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
 import {libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
 import {thumbnail} from './previews.mjs'
-const icons={Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
+const icons={Draw:'pen-nib',Reshape:'bezier-curve',Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
 const kind=o=>o.asset||o.kind
 export const items=w=>all(w.m).filter(o=>o.points||o.mount)
 export const filtered=(w,o)=>(!w.typeFilter||kind(o)===w.typeFilter)&&(!w.search||[o.name,kind(o),o.id].join(' ').toLowerCase().includes(w.search.toLowerCase()))
@@ -40,25 +41,30 @@ export function workspace(w,kit){
  const tip=(html,title,extra='')=>html.replace('<button ','<button aria-label="'+clean(title)+'" data-tooltip-text="'+clean(title)+'" '+extra+' ')
  const ib=(title,glyph,fn,on=false,extra='')=>tip(btn(icon(glyph),fn,on),title,extra)
  const title=(text,glyph,fn)=>'<header>'+icon(glyph)+'<strong>'+text+'</strong>'+ib('Close '+text,'xmark',fn)+'</header>'
- const nodes=items(w),types=[...new Set(nodes.map(kind))].sort()
+ const treeModel=hierarchy(m),nodes=treeModel.items,types=[...new Set(nodes.map(kind))].sort()
  if(!types.includes(w.typeFilter))w.typeFilter=''
  const list=nodes.filter(a=>filtered(w,a))
  const objects=w.objectsOpen??innerWidth>=1050
  const browse=change(()=>{w.floorMenu=null;w.objectsOpen=!objects})
- const decks=floorBases(m).reverse()
- const floorAt=y=>decks.find(d=>d<=y)??decks.at(-1)
- const levelOf=a=>floorAt(a.mount?.center.y??a.y)
- const choose=(id,second=false)=>{
-  if(!second){w.y=levelOf(nodes.find(n=>n.id===id));w.choose('Select')}
-  w.select(id,second)
+ const choose=(id,second=false,extra=false)=>{
+  if(extra||second){
+   if(w.category!=='Select')w.choose('Select')
+   return w.toggleSelection(id)
+  }
+  const a=nodes.find(n=>n.id===id)
+  w.y=a.y??a.mount?.center.y??w.y
+  w.activeGroup=treeModel.of(a).id
+  if(a.roof)w.roof=true
+  w.choose('Select')
+  w.select(id)
  }
  const filter=select([['','All types'],...types],w.typeFilter,changeType).replace('<select ','<select aria-label="Filter by type" ')
- function changeType(value){w.typeFilter=value;w.multi=null;w.render()}
- const multi=w.multi?.length
+ function changeType(value){w.typeFilter=value;w.multi=w.second=null;w.render()}
+ const multi=w.selection.length>1?w.selection.length:0
  const allBtn=btn(multi?'Clear '+multi:'Select all',()=>{
   if(multi){w.select(null);return}
   if(!list.length)return w.note('No matching objects')
-  w.select(list[0].id);w.multi=list.map(n=>n.id);w.render()
+  w.setSelection(list.map(n=>n.id))
  })
  const cluster=cat==='Select'?filter+allBtn+(multi?btn('Delete '+multi,()=>w.deleteSelection()):'')
   :t==='Material'?'<span>'+finishes.find(f=>f.key===w.finishKey).name+'</span>'
@@ -73,53 +79,93 @@ export function workspace(w,kit){
  const mode=k=>btn(icon(icons[k])+k,()=>w.choose(cat,k),t===k)
  const modes=row(...tools[cat].slice(1).map(mode))
  const head=title(cat==='Objects'?'Props':cat,tools[cat][0],change(()=>w.collapsed=true))
- const selected=new Set(w.multi)
+ const selected=new Set(w.selection)
  function entry(a,i){
   const label=clean(a.name||kind(a)),id=a.id
   return '<div class="kw-item '+(id===w.id||selected.has(id)?'chosen':id===w.second?'second':'')+'" data-item="'+clean(id)+'">'+
-  tip(btn(icon(icons[kind(a)]||'cube')+'<span>'+label+'</span><small>'+(a.stairs?'→ '+(a.y+a.rise)+' ft':i+1)+'</small>',e=>choose(id,e.shiftKey)),a.name||kind(a))+
+  tip(btn(icon(icons[kind(a)]||'cube')+'<span>'+label+'</span>'+(treeModel.pins.has(id)?icon('thumbtack'):'')+'<small>'+(a.stairs?'→ '+(a.y+a.rise)+' ft':i+1)+'</small>',e=>choose(id,e.shiftKey,e.ctrlKey||e.metaKey)),a.name||kind(a))+
   ib('Center '+(a.name||kind(a)),'crosshairs',()=>w.v.focus(pos(a)))+ib('Delete '+(a.name||kind(a)),'trash-can',()=>w.edit(n=>remove(n,id)))+'</div>'
  }
- const floors=new Map(decks.map(y=>[y,[]]))
- for(const a of list)floors.get(levelOf(a)).push(a)
+ const groups=new Map(treeModel.rows.map(f=>[f.id,[]]))
+ for(const a of list)groups.get(treeModel.of(a).id).push(a)
  const expanded=w.expanded??=new Map(),limits=w.limits??=new Map()
  const looking=w.search||w.typeFilter
- function floorMenu(y){
-  w.floorMenu=w.floorMenu===y?null:y
-  w.render()
-  w.el.querySelector('.kw-underground')?.focus({preventScroll:true})
+ const current=treeModel.byId.get(w.activeGroup)
+ const activeId=current?.y===w.y?current.id:'level:'+treeModel.physical(w.y)
+ const nodeIds=new Set(nodes.map(a=>a.id))
+ const picks=w.selection.filter(id=>nodeIds.has(id))
+ function organize(fn,after){
+  if(w.publishing)return
+  w.h.edit(fn,true)
+  w.floorMenu=null;after?.();w.save();w.render()
  }
- const tree=objects?[...floors].map(([y,contents])=>{
-  if(looking&&!contents.length)return ''
-  const active=floorAt(w.y)===y
-  if(w.reveal&&contents.includes(o)){
-   expanded.set(y,true)
-   limits.set(y,Math.max(limits.get(y)??60,contents.indexOf(o)+1))
+ function floorMenu(id){
+  w.floorMenu=w.floorMenu===id?null:id
+  w.render()
+  w.el.querySelector('[data-floor-name]')?.focus({preventScroll:true})
+ }
+ function form(f){
+  const elevation=f?.y??Math.max(...treeModel.rows.map(a=>a.y))+10
+  const apply=()=>{
+   const name=w.el.querySelector('[data-floor-name]').value
+   const y=w.el.querySelector('[data-floor-height]')?.valueAsNumber??elevation
+   let key
+   organize(n=>{key=saveFloor(n,f?.id,name,y)},()=>{
+    if(!f||f.id===activeId){w.activeGroup=key;w.y=y;w.id=w.multi=w.second=null}
+    expanded.set(key,true);w.search='';w.typeFilter=''
+   })
+   w.el.querySelector('[data-floor="'+key+'"]')?.scrollIntoView({block:'nearest'})
   }
-  const open=!!looking||expanded.get(y)===true||(!expanded.has(y)&&active)
-  const label=y===0?'Ground floor':(y>0?'+':'')+y+' ft'
-  const limit=limits.get(y)??60
-  const collapse=change(()=>{expanded.set(y,!open);w.floorMenu=null})
-  const underground=undergroundAt(m,y)
+  return '<label>Name<input data-floor-name maxlength="64" placeholder="Floor name" value="'+clean(f?.name??'')+'"></label>'+
+   (!f||f.custom?'<label>Base (ft)<input type="number" step="any" data-floor-height value="'+elevation+'"></label>':'')+
+   row(btn(f?'Save name':'Create floor',apply),btn('Cancel',()=>floorMenu(null)))
+ }
+ const newer=w.floorMenu==='new'?'<div class="kw-floor-menu">'+form(null)+'<small>Organizes objects and sets a work plane. Draw a Floor for a walkable surface.</small></div>':''
+ const physicalBases=new Set(floorBases(m))
+ const tree=objects?treeModel.rows.map((f,rank)=>{
+  const {id,y}=f,contents=groups.get(id)
+  if(looking&&!contents.length)return ''
+  const active=activeId===id
+  if(w.reveal&&contents.some(a=>selected.has(a.id))){
+   expanded.set(id,true)
+   limits.set(id,Math.max(limits.get(id)??60,contents.findLastIndex(a=>selected.has(a.id))+1))
+  }
+  const open=!!looking||expanded.get(id)===true||(!expanded.has(id)&&active)
+  const label=clean(f.name),limit=limits.get(id)??60
+  const collapse=change(()=>{expanded.set(id,!open);w.floorMenu=null})
+  const physical=physicalBases.has(y)
+  const underground=physical&&undergroundAt(m,y)
   const flag=underground?'<i class="fa-solid fa-dungeon" aria-label="Underground" data-tooltip-text="Underground"></i>':''
-  const checked=underground?'true':'false'
-  const option=btn(icon(underground?'square-check':'square')+'Underground',()=>{
-   w.floorMenu=null;w.edit(n=>updateFloors(n,y))
-   w.el.querySelector('[data-floor="'+y+'"] [aria-haspopup]')?.focus({preventScroll:true})
-  }).replace('class=""','role="menuitemcheckbox" aria-checked="'+checked+'" class="kw-underground"')
-  const shared=m.objects.filter(a=>(a.kind==='Floor'||a.kind==='Foundation')&&a.y===y).length
-  const scope=shared>1?'All '+shared+' slabs at '+y+' ft share this setting.':'Applies across the '+y+' ft band.'
-  const menu=w.floorMenu===y?'<div class="kw-floor-menu" role="menu">'+option+'<small>'+scope+' Native level links stay unchanged.</small><small>Enclose the playable area and use Rooms → Detect room volumes. Without rooms, players may see darkness.</small></div>':''
-  return '<div data-floor="'+y+'" class="kw-floor '+(active?'active':'')+'">'+
+  let menu=''
+  if(w.floorMenu===id){
+   const option=physical?btn(icon(underground?'square-check':'square')+'Underground',()=>{
+    w.floorMenu=null;w.edit(n=>updateFloors(n,y))
+   }).replace('class=""','role="menuitemcheckbox" aria-checked="'+!!underground+'" class="kw-underground"')+
+   '<small>Applies to all slabs at '+y+' ft. Use Rooms → Detect room volumes before enabling.</small>':'<small>Draw a physical floor at this height to enable Underground.</small>'
+   menu='<div class="kw-floor-menu" role="menu">'+form(f)+row(
+    rank?btn('↑ Earlier',()=>organize(n=>reorder(n,id,-1))):'',
+    rank<treeModel.rows.length-1?btn('↓ Later',()=>organize(n=>reorder(n,id,1))):'')+option+
+    (f.custom?btn('Remove group',()=>organize(n=>ungroup(n,id)))+'<small>Objects return to automatic grouping. No geometry is deleted.</small>':'')+'</div>'
+  }
+  return '<div data-floor="'+id+'" class="kw-floor '+(active?'active':'')+'">'+
    (looking?icon('magnifying-glass'):ib((open?'Collapse ':'Expand ')+label,open?'chevron-down':'chevron-right',collapse,false,'aria-expanded="'+!!open+'"'))+
-   btn(icon('layer-group')+label+flag+'<small>'+contents.length+'</small>',change(()=>{w.y=y;expanded.set(y,true)})).replace('<button ','<button data-tooltip-text="Right-click for floor settings" ')+
-   ib('Settings for '+label,'ellipsis',()=>floorMenu(y),false,'aria-haspopup="menu" aria-expanded="'+(w.floorMenu===y)+'"')+'</div>'+menu+
-   (open?contents.slice(0,limit).map(entry).join('')+(contents.length>limit?btn('Show more',change(()=>limits.set(y,limit+60))):''):'')
+   btn(icon('layer-group')+'<span>'+label+'</span>'+flag+'<small>'+(f.custom||!f.name.endsWith(' ft')?y+' ft · ':'')+contents.length+'</small>',()=>{expanded.set(id,true);w.openDeck(y,id)}).replace('<button ','<button data-tooltip-text="Right-click for floor settings" ')+
+   ib('Settings for '+label,'ellipsis',()=>floorMenu(id),false,'aria-haspopup="menu" aria-expanded="'+(w.floorMenu===id)+'"')+'</div>'+menu+
+   (open?contents.slice(0,limit).map(entry).join('')+(contents.length>limit?btn('Show more',change(()=>limits.set(id,limit+60))):''):'')
  }).join(''):''
+ const target=picks.length?select([['','Assign '+picks.length+' to floor…'],['auto','Automatic by height'],...treeModel.rows.map(f=>[f.id,f.name+' · '+f.y+' ft'])],'',value=>{
+  if(value)organize(n=>assign(n,picks,value),()=>{w.reveal=true;expanded.set(value,true)})
+ }).replace('<select ','<select aria-label="Assign to floor" '):''
+ const siblings=o?groups.get(treeModel.of(o).id):[],at=siblings.indexOf(o)
+ const sorting=!multi&&o&&!looking?row(at>0?ib('Move row up','arrow-up',()=>organize(m=>reorder(m,o.id,-1,true),()=>w.reveal=true)):'',
+  at>=0&&at<siblings.length-1?ib('Move row down','arrow-down',()=>organize(m=>reorder(m,o.id,1,true),()=>w.reveal=true)):''):''
+
+ const tall=objects&&!looking&&!w.pts.length&&!w.pending&&suggestion(m,w.y)
+ const suggest=tall&&o!==tall?btn(icon('layer-group')+'Tall wall · Add floor…',()=>{w.choose('Select');w.select(tall.id)}):''
  const docks='<div class="kw-docks">'+(!objects?'':'<section class="kw-card kw-objects">'+title('Scene Hierarchy','sitemap',browse)+
- '<div class="kw-section"><input data-search type="search" aria-label="Search objects" placeholder="Search objects…" value="'+clean(w.search)+'">'+filter+'<div class="kw-title">Floors<span>'+list.length+' of '+nodes.length+' objects</span></div></div><div class="kw-list">'+(tree||'<small>No matching objects</small>')+'</div><div class="kw-section">'+
+ '<div class="kw-section"><input data-search type="search" aria-label="Search objects" placeholder="Search objects…" value="'+clean(w.search)+'">'+filter+row(btn(icon('plus')+'New floor',()=>floorMenu('new')), '<small>'+list.length+' / '+nodes.length+'</small>') +suggest+target+sorting+'<small>Shift or Ctrl-click to toggle objects</small></div><div class="kw-list">'+newer+(tree||'<small>No matching objects</small>')+'</div><div class="kw-section">'+
  row(btn('↓ Floor',()=>w.floorStep(false)),btn('↑ Floor',()=>w.floorStep(true)))+
- row(btn('Roofs',change(()=>w.roof=!w.showRoof),w.showRoof),btn('Auto roofs',change(()=>w.roof=null),w.roof==null))+'</div></section>')+'</div>'
+ row(btn('Roofs',change(()=>w.roof=!w.showRoof),w.showRoof),btn('Auto roofs',change(()=>{w.showEverything=false;w.roof=null}),w.roof==null))+btn('Show all floors',change(()=>{w.showEverything=true;w.roof=true}),w.showEverything&&w.showRoof)+'</div></section>')+'</div>'
  const actions=o&&cat==='Select'&&!multi?'<div class="kw-actions">'+ib('Center','crosshairs',()=>w.v.focus(pos(o)))+ib('Move selection','up-down-left-right',()=>w.choose('Select','Move'),t==='Move')+ib('Rotate 15°','rotate-right',()=>w.edit(n=>transform(n,o.id,0,0,0,Math.PI/12)))+ib('Delete selection','trash-can',()=>w.deleteSelection())+'</div>':''
  const bottom='<footer><span class="kw-state" role="status">'+clean(w.message||'Local draft · revision '+w.revision)+'</span>'+toggle('Grid','grid')+num('Snap · ft','snap')+num('Base','y')+
  '<span class="kw-keys">Alt · Free &nbsp; Esc · Cancel</span>'+ib('Toggle hints','circle-question',change(()=>w.hideHints=!w.hideHints),!w.hideHints)+ib('Zoom out','minus',()=>zoom(w,100))+ib('Fit objects','expand',()=>fit(w))+ib('Zoom in','plus',()=>zoom(w,-100))+'</footer>'

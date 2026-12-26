@@ -1,3 +1,5 @@
+import {routes} from './roads.mjs'
+import {upperStory} from './hierarchy.mjs'
 import {legacyName} from './catalog.mjs'
 import {setOverhang} from './foundation.mjs'
 import {seams} from './divisions.mjs'
@@ -44,7 +46,8 @@ export function panel(w){
   Divide:'Click twice to split across the floor. Confirm or cancel the preview.',
   Material:'Click one face · Shift-click to quick paint a room or exterior.',
   Prop:'Choose from Library or search. Click a surface to place.',Cut:'Select a base floor, then draw the area to remove.',
-  Select:'Click an item. Shift-click to select a second.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
+  Draw:'Click points · Drag to adjust · Enter to preview · Alt skips snapping',Reshape:'Select a road and drag a control point.',
+  Select:'Click an item. Shift or Ctrl-click to add or remove.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
   Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.railStart?'Click the same rim to finish the span.':w.railRange?'Click the start of the rail. Follow the rim in drawing order.':'Click a slab edge, cut rim or stair.',
   Stairs:'Click the foot and top. Ctrl + wheel adjusts rise.',Prop:'Click to place.',Light:'Click to place a light above the work plane.',
   Section:'Click a cliff to inspect and edit the connected section.',Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set Base. Shift-click a stair through its upper slab.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
@@ -65,6 +68,25 @@ export function panel(w){
  if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(icon(({Path:'draw-polygon',Rect:'vector-square',Circle:'circle'})[k])+k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
  if(['Wall','Room','Stairs','Portal','Gable','Shed','Cone','Zone','Teleport','Hazard'].includes(t))html+=num('Rise (ft)','rise')
  if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
+ if(cat==='Roads'){
+  const roads=routes(m.terrain)
+  if(!m.terrain)html+='<small>Roads need terrain. Existing floor slabs are unaffected.</small>'+btn('Create terrain',()=>w.choose('Terrain'))
+  else{
+   if(roads.length)html+=select([['','Choose existing road…'],...roads.map((l,i)=>[l.id,'Road '+(i+1)+' · '+l.surface+' · '+l.radius*2+' ft'])],w.roadId,v=>w.loadRoad(roads.find(l=>l.id===v))).replace('<select ','<select aria-label="Existing roads" ')
+   html+='<div class="kw-title">Road surface</div>'+row(...['dirt','gravel','stone'].map(k=>btn(k[0].toUpperCase()+k.slice(1),()=>{w.roadSurface=k;w.render()},w.roadSurface===k)))
+   html+=row(num('Width (ft)','roadWidth'),num('Flatten (%)','roadFlat'))
+   html+='<small>0% follows the terrain. 100% levels across the road. Ends and crossings snap to nearby roads. Hold Alt to bypass.</small>'
+   if(w.pts.length){
+    html+='<div class="kw-title">'+w.pts.length+' points · drag to shape</div>'
+    if(w.roadNode>=0&&w.pts[w.roadNode])html+=btn('Remove point '+(w.roadNode+1),()=>{w.pts.splice(w.roadNode,1);w.roadNode=-1;w.render()})
+    html+=row(btn('Back',()=>{w.pts.pop();w.render()}),btn('Cancel',()=>w.choose('Roads')))
+    if(w.pts.length>=2)html+=btn('Preview road',()=>w.previewRoad(),true)
+   }
+   if(w.roadId)html+=btn('Delete road',()=>w.edit(n=>{const t=n.terrain;t.layers=t.layers.filter(l=>l.id!==w.roadId);grade(t)}))
+   if(t==='Reshape')html+='<small>Pick a road, then drag points or click between them to insert a control.</small>'
+  }
+ }
+
  if(t==='Divide')html+='<div class="kw-title">Split floor</div><small>Click two points to define a line across the selected floor. Confirm the preview, then edit either part independently.</small>'+btn('Cancel split',()=>w.choose('Floors','Floor'))
  if(t==='Foundation'){
   html+=row(num('Height (ft)','foundationHeight'),overhang(w.overhang,v=>{w.overhang=v;w.render()}))
@@ -105,7 +127,7 @@ export function panel(w){
  }
  if(cat==='Zones')html+=select(['Box','Cylinder','Sphere'],w.zone,v=>{w.zone=v;w.render()})
  if(cat==='Terrain'&&m.terrain){
-  html+=select(['Terrain','Sample','Samples','Raise','Lower','Level','Smooth','Shelf','Road','Breakline','Cliff','Slope','Auto','Section'],t,k=>w.choose('Terrain',k))
+  html+=select(['Terrain','Sample','Samples','Raise','Lower','Level','Smooth','Shelf',['Road','Road grade only'],'Breakline','Cliff','Slope','Auto','Section'],t,k=>w.choose('Terrain',k))
   if(!['Cliff','Slope','Auto','Section','Terrain','Sample','Samples'].includes(t))html+=row(num(t==='Breakline'?'Left':'Height','height'),t==='Shelf'?'':num('Radius','brush'))
   if(t==='Samples'){
    html+=row(toggle('1 ft','fine'),num('Height','height'))
@@ -138,7 +160,7 @@ export function panel(w){
    html+=btn('Auto cliffs',()=>w.edit(n=>n.terrain.autoCliff=m.terrain.autoCliff===false),m.terrain.autoCliff!==false)
    html+=field('Rock','#'+(m.terrain.rock??0x858581).toString(16).padStart(6,'0'),v=>w.edit(n=>n.terrain.rock=parseInt(v.slice(1),16)),'color')
   }
-  const layers=m.terrain.layers??[]
+  const layers=(m.terrain.layers??[]).filter(l=>!l.surface)
   if(layers.length&&!w.pts.length){
    html+='<div class="kw-title">Terrain layers</div>'
    html+=select([['','Inspect layer'],...layers.map((l,i)=>[l.id,(i+1)+' · '+l.tool])],w.layer,v=>{w.layer=v;w.render()})
@@ -177,13 +199,14 @@ export function panel(w){
   check(pts.every(p=>p.length===2&&p.every(Number.isFinite)),'Enter pairs such as 0,0 20,15')
   w.pts=pts.map(([x,y],i)=>({x,y,...t==='Stairs'?{grade:i*w.rise}:{}}));w.finish()
  },'text')+'</details>'
- if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window','Material','Divide'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
+ if(!w.pending&&!['Select','Terrain','Objects','Roads'].includes(cat)&&!['Door','Rail','Window','Material','Divide'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
  const selectable=all(m).filter(a=>a.points||a.mount),byId=new Map(selectable.map(a=>[a.id,a]))
  const list=selectable.map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
  const config=html
  html=''
  const kind=t==='Floor'||t==='Cut'?'Floor':t==='Wall'?'Wall':cat==='Select'&&['Floor','Wall'].includes(o?.kind)?o.kind:null
- if(kind&&!w.pending){
+ if(w.multi?.length)html+='<div class="kw-title">'+w.multi.length+' selected</div><small>Keep exactly two objects selected for pair tools. Shift-click to add or remove.</small>'+btn('Clear selection',()=>w.select(null))
+ if(kind&&!w.pending&&!w.multi?.length){
   const wall=kind==='Wall',base=o?.kind===kind?o:null,b=find(m,w.second)
   const why=!base?'Choose a base '+kind.toLowerCase()+' above.':wall&&!base.closed?'Open path. Draw a closed loop or rectangle to merge or cut.':
    !b?'Choose a second '+kind.toLowerCase()+' or Shift-click it in Select.':b.kind!==kind?'Match the shape types.':wall&&!b.closed?'The second wall must be closed.':
@@ -218,6 +241,17 @@ export function panel(w){
   if(cat!=='Select')html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
   if(cat==='Select'||o.kind==='Room'||o.kind==='Portal'||m.zones.includes(o)){
    html+='<div class="kw-title">'+clean(o.asset||o.kind)+' inspector</div>'
+   if(o.kind==='Wall'&&o.closed&&o.rise>=10){
+    const top=o.y+o.rise
+    const upper=w.storyWall===o.id?w.storyY:o.y+(o.rise>10?Math.min(10,o.rise-1):o.rise/2)
+    html+='<div class="kw-title">Upper floor</div>'+field('Elevation (ft)',upper,v=>{w.storyWall=o.id;w.storyY=v})+
+     btn(icon('layer-group')+'Create upper floor',()=>{
+      const y=w.storyWall===o.id?w.storyY:upper
+      let id
+      w.edit(m=>{id=upperStory(m,o.id,y,w.floorKey)})
+      w.activeGroup=null;w.y=y;w.roof=false;w.showEverything=false;w.select(id)
+     })+'<small>Split this wall ('+o.y+' to '+top+' ft) and add a walkable slab. Use Rooms → Detect to review room volumes.</small>'
+   }
    html+=prop('Name','name','text')+colorButton(w,btn,o)
    if(w.hasSurfaces&&o.roof)html+='<div class="kw-title">Roof covering</div>'+materialTiles(w,kit,roofTiles,'roofSelection')
    if(w.hasSurfaces&&['Floor','Foundation'].includes(o.kind))html+='<div class="kw-title">Surface</div>'+materialTiles(w,kit,floors,'slab')
@@ -381,7 +415,7 @@ export function panel(w){
  const same=el.dataset.view===view
  el.dataset.view=view
  if(w.pending){
-  html='<div class="kw-card kw-panel"><div class="kw-section"><div class="kw-title">Preview</div><small>Review the gold boundary. Esc cancels.</small>'+row(btn('Confirm',()=>w.edit(n=>Object.assign(n,w.result)),true),btn('Cancel',()=>{w.cancelPreview();w.render()}))+'</div></div>'
+  html='<div class="kw-card kw-panel"><div class="kw-section"><div class="kw-title">Preview</div><small>Review changes. Esc returns to editing.</small>'+row(btn('Confirm',()=>w.edit(n=>Object.assign(n,w.result)),true),btn('Cancel',()=>{w.cancelPreview();w.render()}))+'</div></div>'
  }
  el.innerHTML=html
  const mapPanel=el.querySelector('.kw-map')
@@ -419,7 +453,7 @@ export function panel(w){
    e.target.closest('.kw-range').querySelector('input[type=number]').value=e.target.value;return
   }
   if(e.target.hasAttribute('data-search')){
-   w.search=e.target.value;w.multi=null;w.render();el.querySelector('[data-search]').focus({preventScroll:true});return
+   w.search=e.target.value;w.multi=w.second=null;w.render();el.querySelector('[data-search]').focus({preventScroll:true});return
   }
   if(!e.target.hasAttribute('data-library'))return
   const i=e.target.selectionStart

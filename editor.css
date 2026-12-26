@@ -213,3 +213,10 @@ body.kars-building :is(#interface,#hud,#pause,#kars-switch,#kars3d > :not(canvas
 #kars-workshop .kw-colors output{text-align:right}
 #kars-workshop .kw-paints button{flex:1;min-width:0;min-height:0;padding:0;aspect-ratio:1;height:auto;border:1px solid #ffffff30;border-radius:50%}
 #kars-workshop .kw-paints button:hover{outline:1px solid white}
+
+#kars-workshop .kw-objects{width:min(277px,32vw)}
+#kars-workshop .kw-floor span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kars-workshop .kw-floor small{white-space:nowrap;flex:none}
+#kars-workshop .kw-floor-menu label{display:grid;gap:3px}
+#kars-workshop .kw-item .fa-thumbtack{font-size:10px;color:#d7a85e}
+#kars-workshop .kw-objects .row:empty{display:none}

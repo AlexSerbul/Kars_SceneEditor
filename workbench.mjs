@@ -32,7 +32,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
+  Object.assign(this,{roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -178,8 +178,6 @@ export class Workbench{
    if(!geo.walk(high,high,2.5,5))issues.push('Allow 5 ft clearance at upper landing')
   }
   issues.push(...undergroundIssues(m,this.api,this.scene))
-  if(this.scene.levels?.size>1&&this.base&&floorBases(this.base).join()!==floorBases(m).join())
-   issues.push('Floor elevations changed. Native levels and links stay in place. Check token elevations, stairs and level visibility before publishing.')
   if(m.rooms.some(r=>r.orphan))issues.push('Review unmatched rooms')
   if(m.rooms.length&&this.api.portalGraph(m).some(p=>p.ambiguous))issues.push('Review portal sides')
   if(m.zones.some(z=>z.kind!=='Zone'&&!z.target))issues.push('Set trigger targets')
@@ -202,7 +200,7 @@ export class Workbench{
   const data=prepare(structuredClone(this.m),this.api)
   const bounds=data.buildBounds
   delete data.buildBounds
-  if(this.scene.getFlag('kars-scene-editor','newScene')&&data.objects.some(o=>o.kind==='Floor'&&o.y>5))data.nativeLevels=true
+  delete data.nativeLevels
   this.publishing=true
   try{
    for(const [f,height] of await fitPillars(data,this.v))f.height=height

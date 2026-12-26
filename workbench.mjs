@@ -1,3 +1,4 @@
+import {divide,threshold} from './divisions.mjs'
 import {hasColors} from './colors.mjs'
 import {treeOf,atHeight,feet} from './trees.mjs'
 import {catalog as coreProps} from './core-index.mjs'
@@ -27,7 +28,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
+  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -164,6 +165,8 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
+  check(this.v.chimney||!this.m.fixtures.some(f=>f.asset==='Open hearth'&&f.chimney),'Update Support to publish chimneys.')
+  check(this.v.roofSurfaces>=5||!this.m.objects.some(o=>['thatch','copper'].includes(o.roof?.surface)),'Update Support to publish thatch or copper roofs.')
   check(this.v.materialColors||!hasColors(this.m),'Update 3D Support to publish material colors. Your draft is safe.')
   check(this.hasSurfaces||!(this.m.terrain?.surface||this.m.objects.some(o=>o.roof?.surface||(['Floor','Foundation'].includes(o.kind)&&o.surface))),'Update 3D Support to publish surface materials. Your draft is safe.')
   check(this.canFinish||!this.m.objects.some(o=>o.kind==='Wall'&&o.sections?.some(s=>s.front||s.back)),'Update Kars 3D Support to publish wall materials. Your draft is safe.')
@@ -205,6 +208,7 @@ export class Workbench{
  }
  select(id,second=false){
   this.cancelPreview()
+  this.seamIndex=0
   if(second)this.second=id
   else{
    this.id=id;this.multi=null;this.second=null;this.vertex=0;this.vertices=[];this.collapsed=false
@@ -508,6 +512,10 @@ export class Workbench{
     draw(this);return
    }
    if(moved&&this.mode!=='Rect')return
+   if(this.tool==='Divide'){
+    if(!this.pts.length){this.pts=[p];return this.render()}
+    return this.previewDivision(this.pts[0],p)
+   }
    if(this.tool==='Section'){
     const hit=this.v.pick(e)
     const {cells,style}=section(this.m.terrain,hit?flat(hit):raw,this.api)
@@ -702,6 +710,17 @@ export class Workbench{
   if(!this.pending)return
   this.pending=this.result=null;this.v.preview(this.m)
  }
+ previewDivision(p,q){
+  const next=structuredClone(this.m),a=find(next,this.id)
+  const pending=p?divide(next,a,p,q):threshold(next,a,find(next,this.second),this.seamIndex,this.separatorWidth,this.separatorKey)
+  prepare(next,this.api)
+  for(const stair of this.m.objects.filter(o=>o.stairs?.slab)){
+   check(find(next,stair.id)?.stairs?.slab,'Keep the stair opening on one floor')
+  }
+  this.pts=[];this.v.preview(next);this.pending=pending;this.result=next
+  if(p){this.tool='Floor';this.mode='Rect'}
+  this.render()
+ }
  preview(other,cut){
   const next=structuredClone(this.m)
   check(this.sel,'Select a floor or wall first')
@@ -721,8 +740,9 @@ export class Workbench{
    else if(e.ctrlKey&&['z','y'].includes(k)){this.h.undo(k==='y');this.sync()}
    else if(e.ctrlKey||e.altKey)return false
    else if(k==='escape'&&this.catalogOpen){this.catalogOpen=false;this.render()}
+   else if(k==='escape'&&this.tool==='Divide')this.choose('Floors','Floor')
    else if(k==='escape'){this.clearGhost();this.cancelPreview();this.cancelDrag();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.drag=null;this.pending=null;this.render()}
-   else if(k==='enter'&&this.pts.length)this.finish()
+   else if(k==='enter'&&this.pts.length&&this.tool!=='Divide')this.finish()
    else if(k==='delete'&&this.sel)this.deleteSelection().catch(e=>this.note(e.message))
    else if(k==='g'){this.grid=!this.grid;this.render()}
    else if(k==='c'||k==='f'&&this.tool==='Prop'){this.textures=false;this.catalogOpen=true;this.choose('Objects')}

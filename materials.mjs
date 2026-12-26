@@ -13,7 +13,9 @@ export const floors=[
 export const roofTiles=[
  {key:'pantile',name:'Pantile',tags:'roof terracotta clay red curved'},
  {key:'slate',name:'Slate',tags:'roof grey blue stone shingle'},
- {key:'cedar',name:'Cedar',tags:'roof shake wood brown timber'}
+ {key:'cedar',name:'Cedar',tags:'roof shake wood brown timber'},
+ {key:'thatch',name:'Thatch',tags:'straw thatched reed farmhouse yellow'},
+ {key:'copper',name:'Copper',tags:'roof metal verdigris green seam patina'}
 ]
 export const grounds=[
  {key:'grass',name:'Meadow',tags:'grass green nature ground forest'},
@@ -30,6 +32,7 @@ export function swatch(key){
  return '<img class="kw-surface" alt="" src="'+src+'">'
 }
 export function materialTiles(w,{btn},entries=finishes,group='face'){
+ if(group.startsWith('roof')&&!(w.v.roofSurfaces>=5))entries=entries.filter(f=>!['thatch','copper'].includes(f.key))
  const slab=group==='slab'
  const selected=group==='roofSelection'?w.sel?.roof?.surface??'pantile':
   group==='roof'?w.roofKey:slab?w.sel?.surface??(w.sel?.tint!=null?null:'plank'):

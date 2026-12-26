@@ -141,16 +141,19 @@ export function booleanFloor(m,a,b,cut){
  }
  for(const node of tree.Childs().sort((u,v)=>Math.abs(C.Clipper.Area(v.Contour()))-Math.abs(C.Clipper.Area(u.Contour()))))visit(node)
  check(shapes.length&&(cut||shapes.filter(o=>o.kind==='Floor').length===1),'Keep solid floor or merge touching floors')
- const ids=[a.id,...b.kind==='Floor'?[b.id]:[]]
+ return replaceFloors(m,[a.id,...b.kind==='Floor'?[b.id]:[]],shapes)
+}
+export function replaceFloors(m,ids,shapes){
+ check(!m.objects.some(o=>o.stairs&&ids.includes(o.stairs.slab)&&!o.authored&&shapes.filter(f=>f.kind==='Floor').length>1),'Move the legacy stair before dividing this floor.')
  for(const f of m.fixtures.filter(f=>f.rail&&ids.includes(f.host))){
   const guide=m.objects.find(o=>o.id===(f.rail.guide||f.host))
   if(guide?.stairs)continue
   check(guide&&remapRail(f,guide,shapes),'A rail crosses a removed edge. Shorten it or split it before changing this floor.')
  }
  m.objects=m.objects.filter(o=>!ids.includes(o.id)&&!ids.includes(o.floorOwner)).concat(shapes)
- for(const o of m.objects)if(o.stairs&&ids.includes(o.stairs.slab))o.stairs.slab=a.id
+ for(const o of m.objects)if(o.stairs&&ids.includes(o.stairs.slab))o.stairs.slab=ids[0]
  for(const f of m.fixtures)if(ids.includes(f.host)){
-  if(f.rail){if(m.objects.find(o=>o.id===f.rail.guide)?.stairs)f.host=a.id;continue}
+  if(f.rail){if(m.objects.find(o=>o.id===f.rail.guide)?.stairs)f.host=ids[0];continue}
   const p=flat(f.mount.center)
   const owner=shapes.find(o=>o.kind==='Floor'&&(contains(o.points,p)||nearest(o,p).gap<.0001)&&
    !shapes.some(c=>c.floorOwner===o.id&&(contains(c.points,p)||nearest(c,p).gap<.0001)))

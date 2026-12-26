@@ -1,3 +1,4 @@
+import {seams} from './divisions.mjs'
 import {zones} from './zones.mjs'
 import {colorButton} from './colors.mjs'
 import {feet,treeOf,placeHeight} from './trees.mjs'
@@ -33,6 +34,7 @@ export function panel(w){
  const edit=fn=>w.edit(next=>fn(find(next,w.id),next))
  const prop=(name,key,type='number')=>field(name,o[key],v=>edit(a=>{a[key]=v;if(a.stairs)a.authored=true}),type)
  const hints={
+  Divide:'Click twice to split across the floor. Confirm or cancel the preview.',
   Material:'Click a wall face to paint one side. House Wall restores the original.',
   Prop:'Choose from Library or search. Click a surface to place. R rotates.',Cut:'Select a base floor, then draw the area to remove.',
   Select:'Click an item. Shift-click to select a second.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
@@ -56,6 +58,7 @@ export function panel(w){
  if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(icon(({Path:'draw-polygon',Rect:'vector-square',Circle:'circle'})[k])+k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
  if(['Wall','Room','Stairs','Portal','Gable','Shed','Cone','Zone','Teleport','Hazard'].includes(t))html+=num('Rise (ft)','rise')
  if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
+ if(t==='Divide')html+='<div class="kw-title">Split floor</div><small>Click two points to define a line across the selected floor. Confirm the preview, then edit either part independently.</small>'+btn('Cancel split',()=>w.choose('Floors','Floor'))
  if(t==='Foundation')html+=toggle('Terrain + 1 ft','autoBase')
  if(t==='Wall')html+=row(toggle('Closed loop','closed'))
  if(t==='Wall'&&w.canFinish)html+='<div class="kw-title">New walls · both faces</div>'+materialTiles(w,kit,finishes,'wall')
@@ -162,7 +165,7 @@ export function panel(w){
   check(pts.every(p=>p.length===2&&p.every(Number.isFinite)),'Enter pairs such as 0,0 20,15')
   w.pts=pts.map(([x,y],i)=>({x,y,...t==='Stairs'?{grade:i*w.rise}:{}}));w.finish()
  },'text')+'</details>'
- if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window','Material'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
+ if(!w.pending&&!['Select','Terrain','Objects'].includes(cat)&&!['Door','Rail','Window','Material','Divide'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
  const selectable=all(m).filter(a=>a.points||a.mount),byId=new Map(selectable.map(a=>[a.id,a]))
  const list=selectable.map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
  const config=html
@@ -181,6 +184,20 @@ export function panel(w){
   if(cat!=='Select'&&!wall)html+=row(btn('Add',()=>w.choose('Floors'),t!=='Cut'),btn('Subtract',drawCut,t==='Cut').replace('<button ',base?'<button ':'<button disabled '))
   html+='<small>Preview before applying</small>'
   html+=row(op(wall?'Merge walls':'Merge floors',false,why),op(wall?'Cut walls':'Cut floor',true,why&&(wall||!base||b)))
+  if(!wall&&base){
+   html+=btn(icon('scissors')+'Split floor',()=>{w.y=base.y;w.choose('Floors','Divide');w.mode='Path';w.render()})
+   if(!why){
+    html+='<small>Merge uses the first floor’s finish.</small>'
+    const spans=seams(base,b)
+    if(spans.length){
+     html+='<div class="kw-title">Separator</div>'
+     if(spans.length>1)html+=select(spans.map((s,i)=>[String(i),'Edge '+(i+1)+' · '+s.length.toFixed(2)+' ft']),String(w.seamIndex),v=>{w.seamIndex=+v;w.render()})
+     html+=num('Width (ft)','separatorWidth')
+     if(w.hasSurfaces)html+=select([['oak','Dark oak'],['basalt','Black basalt'],['ivory','Pale stone'],...floors.map(f=>[f.key,f.name])],w.separatorKey,v=>{w.separatorKey=v;w.render()})
+     html+=btn('Add separator',()=>w.previewDivision())
+    }else html+='<small>Separators need a shared straight edge.</small>'
+   }else if(!b)html+='<small>Pick a neighboring floor for a separator.</small>'
+  }
   if(why)html+='<small>'+why+(!wall&&base&&!b?' Or use Cut floor to draw an opening.':'')+'</small>'
   else html+='<small>Merge joins both shapes. Cut subtracts the second from the first.</small>'
   html+='</div>'
@@ -239,6 +256,16 @@ export function panel(w){
     })))
    }
    if(o.rail)html+=field('Stations',o.rail.nodes.join(','),v=>edit(a=>a.rail.nodes=v.split(',').map(Number)),'text')+field('Gaps',o.rail.gaps.join(','),v=>edit(a=>a.rail.gaps=v?v.split(',').map(Number):[]),'text')
+   if(w.v.chimney&&o.asset==='Open hearth'){
+    html+='<div class="kw-title">Chimney</div>'+btn(o.chimney?'Remove chimney':'Connect chimney',()=>edit(a=>{
+     if(a.chimney)delete a.chimney
+     else a.chimney={height:12}
+    }),!!o.chimney)
+    if(o.chimney)html+=field('Height (ft)',o.chimney.height,v=>edit(a=>{
+     check(Number.isFinite(v)&&v>=1&&v<=100,'Use 1–100 ft above the mantel')
+     a.chimney.height=v
+    }))+'<small>Above mantel, before scaling. Smoke follows the fireplace light.</small>'
+   }
    if(o.mount&&!o.rail){
     html+=row(field('Yaw',Math.round(o.mount.heading*180/Math.PI),v=>edit((a,n)=>transform(n,a.id,0,0,0,v*Math.PI/180-a.mount.heading))),treeOf(o.asset)?field('Height (ft)',feet(o),v=>edit((a,n)=>transform(n,a.id,0,0,0,0,v/feet(a)))):field('Size',o.mount.scale,v=>edit((a,n)=>transform(n,a.id,0,0,0,0,v/a.mount.scale))))
     html+=row(btn('Duplicate',()=>edit((a,n)=>{

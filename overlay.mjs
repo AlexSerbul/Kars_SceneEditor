@@ -163,7 +163,8 @@ export function draw(w){
  if(w.railStart)dot(project(w.railStart.point),gold,6,'Rail start')
  if(w.cursor){
   const pts=w.pts.concat(w.cursor),last=w.pts.at(-1)
-  if(last&&w.tool==='Portal'&&w.polygon)html+='<polyline points="'+pts.map(p=>project(p,p.elevation??y).join(',')).join(' ')+'" stroke="#70eed9" fill="none" stroke-width="2"/>'
+  if(last&&w.tool==='Divide')path([last,w.cursor],y,'#70eed9',false,3)
+  else if(last&&w.tool==='Portal'&&w.polygon)html+='<polyline points="'+pts.map(p=>project(p,p.elevation??y).join(',')).join(' ')+'" stroke="#70eed9" fill="none" stroke-width="2"/>'
   else if(last)path(outline(w.mode,pts),y,'#70eed9',w.mode!=='Path',2.5)
   for(const p of w.pts)dot(project(p),'#70eed9',5,w.tool==='Road'?p.grade+' ft':'')
   if(w.ghostPoint)tag(...v.project(w.ghostPoint),'Y '+Number(w.ghostPoint.y.toFixed(2))+' ft',gold)

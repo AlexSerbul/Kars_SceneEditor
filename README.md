@@ -11,7 +11,15 @@ Use matching Support 0.4.31 for textured surfaces. Keep the Editor module instal
 - In Walls, choose House, Stone or Log before the first point. The choice stays active for new walls during this Build session. Material edits one side of one existing section.
 - Choose the floor, foundation or roof finish before drawing. Select an existing object to change its finish in the inspector.
 - Use Terrain to apply one finish to the ground without discarding heights. Replace terrain explicitly starts a new height field.
-- The texture catalog groups all twelve choices. Door boards, frames and dressed stone follow the opening and its surrounding wall automatically.
+- The texture catalog groups all fourteen choices. Door boards, frames and dressed stone follow the opening and its surrounding wall automatically.
+
+### Split floors and threshold strips
+
+Choose a base floor under Floor boundaries. Split floor uses two clicks to define a straight line through the footprint. Check the preview and confirm. Each part is a separate editable floor. For a material change choose a second adjacent floor at the same height with matching depth and walk settings. Add separator cuts a flush 0.1–3 ft strip along the shared straight edge. Select the resulting floor strip to recolor it. To remove it without leaving a gap, select the neighboring floor first and merge the strip into it. Merge floors always uses the first floor’s finish. Undo restores the previous boundaries.
+
+### Chimneys
+
+Select an Open hearth and choose Connect chimney. Set its height from 1 to 100 feet above the mantel before scaling. Make it tall enough to emerge above your roof. Smoke uses the same native light state as the fire. Remove chimney leaves the hearth intact.
 
 ### Material colors
 

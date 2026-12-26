@@ -37,7 +37,7 @@ export function panel(w){
  const hints={
   Entry:'Click a foundation edge to attach entry stairs. Esc returns to Select.',
   Divide:'Click twice to split across the floor. Confirm or cancel the preview.',
-  Material:'Click for one face. Shift-click for both sides of the entire wall.',
+  Material:'Click one face · Shift-click to quick paint a room or exterior.',
   Prop:'Choose from Library or search. Click a surface to place.',Cut:'Select a base floor, then draw the area to remove.',
   Select:'Click an item. Shift-click to select a second.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
   Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.railStart?'Click the same rim to finish the span.':w.railRange?'Click the start of the rail. Follow the rim in drawing order.':'Click a slab edge, cut rim or stair.',
@@ -91,7 +91,7 @@ export function panel(w){
  if(t==='Material'){
   html+=w.canFinish?'<div class="kw-title">Wall finish</div>'+materialTiles(w,kit)+
    btn(icon('swatchbook')+'Browse textures',()=>{w.clearGhost();w.textures=true;w.catalogOpen=true;w.render()})+
-   '<small data-face aria-live="polite">Hover over a wall face</small><small>Shift-click paints the whole wall, both sides. Doors, frames and glass keep their finish.</small>':'<small>Update Kars 3D Support to paint wall faces.</small>'
+   '<small data-face aria-live="polite">Hover over a wall face</small><small>Quick paint · Shift-click an inside face for the room or an outside face for the exterior. The other side stays unchanged.</small>':'<small>Update Kars 3D Support to paint wall faces.</small>'
  }
  if(t==='Prop'||w.catalogOpen){
   const catalog=props(w,kit,layout)

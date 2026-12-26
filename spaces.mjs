@@ -1,5 +1,5 @@
 import {openingHosts} from './roofs.mjs'
-import {runs,nearest,contains,uid,at,lerp} from './paths.mjs'
+import {wallEdges,check,runs,nearest,contains,uid,at,lerp} from './paths.mjs'
 // A construction floor is an elevation, shared by every slab at that height.
 // An unedited legacy scene has no overrides and must stay that way.
 export function floorBases(m){
@@ -59,16 +59,19 @@ export function undergroundIssues(m,api,scene){
 }
 
 // Split T and X junctions before walking the left face of each directed edge.
-export function faces(walls){
+const nodeKey=p=>Math.round(p.x*10000)+','+Math.round(p.y*10000)
+export function faces(walls,visit=null){
  const edges=walls.flatMap(runs),nodes=new Map(),seen=new Set(),result=[]
  const node=p=>{
-  const key=Math.round(p.x*10000)+','+Math.round(p.y*10000)
+  const key=nodeKey(p)
   if(!nodes.has(key))nodes.set(key,{...p,key,adj:new Set()})
   return nodes.get(key)
  }
  for(const e of edges){
   const {a,b}=e,x=b.x-a.x,y=b.y-a.y,ts=new Set([0,1])
   for(const {a:c,b:d} of edges){
+   if(Math.min(a.x,b.x)>Math.max(c.x,d.x)+.0001||Math.min(c.x,d.x)>Math.max(a.x,b.x)+.0001||
+      Math.min(a.y,b.y)>Math.max(c.y,d.y)+.0001||Math.min(c.y,d.y)>Math.max(a.y,b.y)+.0001)continue
    const u=d.x-c.x,v=d.y-c.y,det=x*v-y*u
    if(Math.abs(det)<1e-8){
     for(const p of [c,d]){
@@ -101,8 +104,43 @@ export function faces(walls){
    if(i<0)break
    ring=ring.slice(i).concat(ring.slice(0,i)).slice(2)
   }
+  if(visit&&ring.length>2)visit(ring)
   if(ring.reduce((s,p,i)=>s+p.y*ring.at(i-1).x-p.x*ring.at(i-1).y,0)>.05)result.push(ring.map(({x,y})=>({x,y})))
  }
+ return result
+}
+// Rooms need not have been detected. Walk the bounded and exterior faces of
+// the same planar graph. A forward path keeps the room on its left, while
+// a Three +Z front face points right in plan coordinates.
+export function quickPaint(objects,wall,index,side){
+ const walls=objects.filter(o=>o.kind==='Wall'&&Math.abs(o.y-wall.y)<.0001)
+ const directed=new Map(),ambiguous='Split the wall at the junction before quick painting.'
+ for(const o of walls){
+  const pieces=runs(o)
+  for(const edge of wallEdges(o))for(const face of ['front','back']){
+   const owner={id:o.id,index:edge.index,side:face,n:edge.count}
+   for(const {a,b} of pieces.slice(edge.first,edge.first+edge.count)){
+    const key=face==='back'?nodeKey(a)+'/'+nodeKey(b):nodeKey(b)+'/'+nodeKey(a)
+    directed.set(key,directed.has(key)?null:owner)
+   }
+  }
+ }
+ let result
+ faces(walls,ring=>{
+  const keys=ring.map((p,i)=>ring.at(i-1).key+'/'+p.key)
+  const seen=new Set(keys),counts=new Map()
+  for(let i=0;i<ring.length;i++){
+   // A spur or bridge walked in both directions does not bound this area.
+   if(seen.has(ring[i].key+'/'+ring.at(i-1).key))continue
+   const part=directed.get(keys[i])
+   counts.set(part,(counts.get(part)??0)+1)
+  }
+  const list=[...counts.keys()]
+  if(!list.some(a=>a?.id===wall.id&&a.index===index&&a.side===side))return
+  check(!result&&list.every(a=>a&&a.n===counts.get(a)),ambiguous)
+  result=list
+ })
+ check(result,'Quick paint needs a closed perimeter. Close gaps or split the wall at the junction.')
  return result
 }
 export function detect(m){

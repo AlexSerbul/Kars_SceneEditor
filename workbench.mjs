@@ -6,7 +6,7 @@ import {catalog as coreProps} from './core-index.mjs'
 import {placeWall} from './joins.mjs'
 import {finishes,dressWall} from './materials.mjs'
 import {filtered} from './workspace.mjs'
-import {undergroundIssues,floorBases} from './spaces.mjs'
+import {quickPaint,undergroundIssues,floorBases} from './spaces.mjs'
 import {fitSpan} from './placement.mjs'
 import {stone,section} from './cliffs.mjs'
 import {paintFace,uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
@@ -383,14 +383,15 @@ export class Workbench{
    const wall=find(this.m,wallId)
    if(!wall)return
    if(e.shiftKey){
-    const count=(wall.knots??wall.points).length-(wall.closed?0:1)
-    const changed=[]
-    for(let i=0;i<count;i++)for(const face of ['front','back']){
-     if((wall.sections?.[i]?.[face]??'house')!==key)changed.push([i,face])
-    }
+    const targets=new Map(this.m.objects.map(o=>[o.id,o]))
+    let changed
+    try{
+     changed=quickPaint(this.m.objects,wall,index,side).filter(a=>
+      (targets.get(a.id).sections?.[a.index]?.[a.side]??'house')!==key)
+    }catch(err){this.note(err.message);return}
     if(changed.length)this.edit(m=>{
-     const target=find(m,wallId)
-     for(const [i,face] of changed)paintFace(target,i,face,key)
+     const draft=new Map(m.objects.map(o=>[o.id,o]))
+     for(const a of changed)paintFace(draft.get(a.id),a.index,a.side,key)
     })
     return
    }

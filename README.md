@@ -83,7 +83,7 @@ In Walls → Path, click to fix each point. The wall remains visible between cli
 
 Tab is rebindable in Foundry under Kars Scene Editor. Click the board first if an input has focus. WASD pans, MMB orbits, Q/E rotate, O switches tactical view, and wheel zooms. Alt bypasses snap. Ctrl+wheel turns props or changes stair rise. Shift+wheel scales props. Right-click removes the last draft point. Enter finishes a path and Escape cancels. Use the toolbar for tool changes, undo, redo and publication.
 
-In **Walls → Material**, click one face or Shift-click to paint both sides of every section of that wall in one undo step. Connected walls with other IDs retain their materials. Color overrides and opening finishes are preserved.
+In **Walls → Material**, click one face or Shift-click to quick paint the room interior or the building exterior in one undo step. This follows the clicked side around closed walls on that floor, including separate wall objects. Opposite faces stay unchanged. Color overrides and opening finishes are preserved.
 
 In **Floors → Foundation**, set height and overhang in feet. Select the foundation and choose **Attach entry stairs**, then click an outside edge. Leave enough landing space for the token. The flight follows changes to the foundation and is removed with it.
 

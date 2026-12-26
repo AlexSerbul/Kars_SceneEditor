@@ -1,7 +1,7 @@
 {
   "id": "kars-scene-editor",
   "title": "Kars Scene Editor",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "GM construction, drafts and publication for Kars 3D Support.",
   "compatibility": {
     "minimum": "14",
@@ -28,5 +28,5 @@
   ],
   "url": "https://github.com/AlexSerbul/Kars_SceneEditor",
   "manifest": "https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json",
-  "download": "https://github.com/AlexSerbul/Kars_SceneEditor/releases/download/v0.1.15/kars-scene-editor.zip"
+  "download": "https://github.com/AlexSerbul/Kars_SceneEditor/releases/download/v0.1.16/kars-scene-editor.zip"
 }

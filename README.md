@@ -1,6 +1,8 @@
-# Kars Scene Editor 0.1.15
+# Kars Scene Editor 0.1.16
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
+
+Use Support 0.4.27 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
 
 ## Core props and trees
 

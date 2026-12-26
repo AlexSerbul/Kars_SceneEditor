@@ -104,10 +104,14 @@ async function toggle(){
   w.session=crypto.randomUUID()
   const lock=()=>scene.setFlag(id,'build',{user:game.user.id,time:Date.now(),session:w.session})
   active=w
-  await api.authoring.open(scene,h.map)
+  // Older Support resolves with no value. A canceled load explicitly returns false.
+  const opened=await api.authoring.open(scene,h.map)
   if(active!==w)return
+  const canceled=()=>canvas.scene!==scene||!canvas.ready||api.visible===false
+  if(opened===false||canceled())return await leave(true)
   await lock()
   if(active!==w){if(scene.getFlag(id,'build')?.session===w.session)await scene.unsetFlag(id,'build');return}
+  if(canceled())return await leave(true)
   w.timer=setInterval(()=>{if(active===w&&gm())lock().catch(report)},30000)
   w.mount()
   if(draft)w.note(w.revision===(live?.revision??0)?'Local draft resumed.':'Conflict. Export your draft before discarding.')
@@ -126,7 +130,7 @@ Hooks.once('ready',()=>{
  api=runtime.api
  game.modules.get(id).api={get active(){return !!active},toggle,create}
  Hooks.on('renderSceneDirectory',directory)
- Hooks.on('kars3dInput',e=>active?.input(e))
+ Hooks.on('kars3dInput',e=>active?.el&&active.input(e))
  Hooks.on('canvasReady',status)
  Hooks.on('updateScene',s=>{if(s===canvas.scene)status()})
  Hooks.on('canvasTearDown',()=>{leave(true).catch(report);document.querySelector('#kars-wip')?.remove();document.querySelector('#kars-switch')?.remove()})

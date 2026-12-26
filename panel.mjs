@@ -16,6 +16,35 @@ import {all,find,pos,remove,transform,joinRails} from './model.mjs'
 import {detect,usableRoom} from './spaces.mjs'
 import {check,uid,smooth,reshape} from './paths.mjs'
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+// Keep the hierarchy mounted across edits. Its buttons use delegated
+// handlers, so exact markup equality also checks the action indices.
+function updatePanel(el,html,rows){
+ const old=el.querySelector('.kw-list')
+ if(!old){
+  el.innerHTML=html
+  const list=el.querySelector('.kw-list')
+  if(list){list.innerHTML=rows;list.rowMarkup=rows}
+  return
+ }
+ const template=document.createElement('template')
+ template.innerHTML=html
+ const list=template.content.querySelector('.kw-list')
+ if(!list){el.replaceChildren(template.content);return}
+ // Only replace siblings around the persistent scroll region. Rebuild
+ // editable floor forms even if the user only changed an input value.
+ if(old.rowMarkup!==rows||old.querySelector('input')){
+  old.innerHTML=rows;old.rowMarkup=rows
+ }
+ let current=old,next=list
+ while(current!==el){
+  while(current.previousSibling)current.previousSibling.remove()
+  while(current.nextSibling)current.nextSibling.remove()
+  const parent=next.parentNode
+  while(next.previousSibling)current.parentNode.prepend(next.previousSibling)
+  while(next.nextSibling)current.parentNode.append(next.nextSibling)
+  current=current.parentNode;next=parent
+ }
+}
 export function panel(w){
  const priorCatalog=w.el.querySelector('.kw-results-scroll')
  if(priorCatalog)w.libraryScroll=priorCatalog.scrollTop
@@ -426,15 +455,15 @@ export function panel(w){
  if(w.pending){
   html='<div class="kw-card kw-panel"><div class="kw-section"><div class="kw-title">Preview</div><small>Review changes. Esc returns to editing.</small>'+row(btn('Confirm',()=>w.edit(n=>Object.assign(n,w.result)),true),btn('Cancel',()=>{w.cancelPreview();w.render()}))+'</div></div>'
  }
- el.innerHTML=html
+ updatePanel(el,html,layout.rows)
  const mapPanel=el.querySelector('.kw-map')
  if(mapPanel)mapPanel.ontoggle=()=>{if(mapPanel.isConnected)w.mapOpen=mapPanel.open}
  if(w.message&&!w.pending)w.note(w.message)
  const scroller=el.querySelector('.kw-scroll')
- if(scroller)scroller.scrollTop=same?scroll:0
+ if(scroller&&same&&scroll)scroller.scrollTop=scroll
  const items=el.querySelector('.kw-list')
  if(items){
-  items.scrollTop=oldList
+  if(oldList)items.scrollTop=oldList
   items.querySelector('.kw-floor-menu')?.scrollIntoView({block:'nearest'})
   if(w.reveal)items.querySelector('.chosen')?.scrollIntoView({block:'nearest'})
  }

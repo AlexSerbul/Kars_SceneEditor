@@ -171,11 +171,13 @@ export class Workbench{
   if(issues.length)this.note('Draft · '+issues.join(' · '))
  }
  inspect(){
-  const m=this.m,geo=this.api.geometry(m),issues=[]
+  const m=this.m,issues=[]
+  let geo
   for(const o of m.objects.filter(o=>o.stairs&&o.authored)){
-   const [low,high]=geo.landings(o.stairs.stops)
-   if(!geo.walk(low,low,2.5,5))issues.push('Allow 5 ft clearance at stair foot')
-   if(!geo.walk(high,high,2.5,5))issues.push('Allow 5 ft clearance at upper landing')
+   geo??=this.api.geometry(m)
+   const [low,high]=geo.landings(o.stairs.stops,1.5,5)
+   if(!geo.walk(low,low,1.5,5))issues.push('Allow 3 ft clearance at stair foot')
+   if(!geo.walk(high,high,1.5,5))issues.push('Allow 3 ft clearance at upper landing')
   }
   issues.push(...undergroundIssues(m,this.api,this.scene))
   if(m.rooms.some(r=>r.orphan))issues.push('Review unmatched rooms')
@@ -223,6 +225,7 @@ export class Workbench{
   if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width
   if(Object.hasOwn(this.widths,tool))this.width=this.widths[tool]
   this.clearGhost();this.cancelPreview();this.cancelDrag();this.endStroke();Object.assign(this,{category,tool,replaceTerrain:false,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
+  if(tool==='Rail')this.v.warmRails?.()
   if(tool==='Cone')this.mode='Circle'
   if(['Wall','Stairs','Portal','Shelf','Road','Breakline'].includes(tool))this.mode='Path'
   if(['Gable','Flat','Shed','Zone','Hazard','Teleport','Foundation','Floor'].includes(tool))this.mode='Rect'

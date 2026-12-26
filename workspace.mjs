@@ -169,13 +169,14 @@ export function workspace(w,kit){
  const tall=objects&&!looking&&!w.pts.length&&!w.pending&&suggestion(m,w.y)
  const suggest=tall&&o!==tall?btn(icon('layer-group')+'Tall wall · Add floor…',()=>{w.choose('Select');w.select(tall.id)}):''
  const docks='<div class="kw-docks">'+(!objects?'':'<section class="kw-card kw-objects">'+title('Scene Hierarchy','sitemap',browse)+
- '<div class="kw-section"><input data-search type="search" aria-label="Search objects" placeholder="Search objects…" value="'+clean(w.search)+'">'+filter+row(btn(icon('plus')+'New floor',()=>floorMenu('new')), '<small>'+list.length+' / '+nodes.length+'</small>') +suggest+target+sorting+'<small>Shift or Ctrl-click to toggle objects</small></div><div class="kw-list">'+newer+(tree||'<small>No matching objects</small>')+'</div><div class="kw-section">'+
+ '<div class="kw-section"><input data-search type="search" aria-label="Search objects" placeholder="Search objects…" value="'+clean(w.search)+'">'+filter+row(btn(icon('plus')+'New floor',()=>floorMenu('new')), '<small>'+list.length+' / '+nodes.length+'</small>') +suggest+target+sorting+'<small>Shift or Ctrl-click to toggle objects</small></div><div class="kw-list"></div><div class="kw-section">'+
  row(btn('↓ Floor',()=>w.floorStep(false)),btn('↑ Floor',()=>w.floorStep(true)))+
  row(btn('Roofs',change(()=>w.roof=!w.showRoof),w.showRoof),btn('Auto roofs',change(()=>{w.showEverything=false;w.roof=null}),w.roof==null))+btn('Show all floors',change(()=>{w.showEverything=true;w.roof=true}),w.showEverything&&w.showRoof)+'</div></section>')+'</div>'
  const actions=o&&cat==='Select'&&!multi?'<div class="kw-actions">'+ib('Center','crosshairs',()=>w.v.focus(pos(o)))+ib('Move selection','up-down-left-right',()=>w.choose('Select','Move'),t==='Move')+ib('Rotate 15°','rotate-right',()=>w.edit(n=>transform(n,o.id,0,0,0,Math.PI/12)))+ib('Delete selection','trash-can',()=>w.deleteSelection())+'</div>':''
  const bottom='<footer><span class="kw-state" role="status">'+clean(w.message||'Local draft · revision '+w.revision)+'</span>'+toggle('Grid','grid')+num('Snap · ft','snap')+num('Base','y')+
  '<span class="kw-keys">Alt · Free &nbsp; Esc · Cancel</span>'+ib('Toggle hints','circle-question',change(()=>w.hideHints=!w.hideHints),!w.hideHints)+ib('Zoom out','minus',()=>zoom(w,100))+ib('Fit objects','expand',()=>fit(w))+ib('Zoom in','plus',()=>zoom(w,-100))+'</footer>'
- return {top,rail,head,modes,docks,actions,bottom,ib,title,change}
+ const rows=newer+(tree||'<small>No matching objects</small>')
+ return {top,rail,head,modes,docks,actions,bottom,ib,title,change,rows}
 }
 
 export function props(w,kit,layout){

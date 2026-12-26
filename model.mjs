@@ -324,10 +324,10 @@ export function fixture(m,asset,p,heading=0,scale=1,count=4){
   const f={id:uid(),asset,bundle,scale,mount:{center:{x:p.x+scale*(x*Math.cos(heading)-z*Math.sin(heading)),y:p.y,z:p.z+scale*(z*Math.cos(heading)+x*Math.sin(heading))},heading:heading+r,scale}}
   m.fixtures.push(f);return f
  }
- const f=add(bundle?'Table':asset,0,0,0)
+ const f=add(bundle?'Trestle table':asset,0,0,0)
  if(bundle)for(let i=0;i<count;i++){
   const side=i%2?1:-1
-  add('Chair',(Math.floor(i/2)-(Math.ceil(count/2)-1)/2)*2.3,side*2.65,side>0?Math.PI:0)
+  add('Spindle chair',(Math.floor(i/2)-(Math.ceil(count/2)-1)/2)*2.3,side*2.65,side>0?0:Math.PI)
  }
  return f
 }

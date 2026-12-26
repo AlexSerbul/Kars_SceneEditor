@@ -2,7 +2,7 @@ import {treeOf,treeInput} from './trees.mjs'
 import {finishes,materialTiles} from './materials.mjs'
 import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
-import {libraryView,pickAsset} from './catalog.mjs'
+import {libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
 import {thumbnail} from './previews.mjs'
 export const shortcuts={v:'Select',t:'Terrain',w:'Walls',b:'Floors',s:'Stairs',h:'Roofs',u:'Rooms',p:'Objects',z:'Zones'}
 const icons={Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
@@ -131,16 +131,19 @@ export function props(w,kit,layout){
  const {btn,icon,clean,row,select,num,toggle}=kit,{ib,title,change}=layout
  const locked=w.lockedTags??=[]
  const {groups,suggestion,results:found}=libraryView(w.query,locked,!w.byPack,w.alpha)
- const assets=new Set(w.m.fixtures.map(f=>f.asset))
+ const assets=new Set(w.m.fixtures.map(f=>paletteName(f.asset)))
  const openings=w.m.objects.flatMap(a=>a.openings??[])
  const results=w.usedOnly?found.filter(e=>assets.has(e.name)||openings.some(op=>!!op.arch===e.arched&&(op.window?'Window':op.leaf?'Single door':op.width>=10?'Big doorway':'Doorway')===e.name)):found
  const pool=libraryView().results
- const read=key=>{try{const arr=JSON.parse(localStorage.getItem(key));if(Array.isArray(arr))return arr.filter(a=>pool.some(p=>p.name===a?.asset))}catch{}return []}
- const favorites=read('kars.favorites'),recent=read('kars.recent')
+ const read=key=>{try{const arr=JSON.parse(localStorage.getItem(key));if(Array.isArray(arr))return arr}catch{}return []}
+ const known=a=>pool.some(p=>p.name===paletteName(a?.asset))
+ const choices=key=>read(key).filter(known).map(a=>({...a,asset:paletteName(a.asset)}))
+ const store=(key,list)=>localStorage.setItem(key,JSON.stringify([...list,...read(key).filter(a=>!known(a))]))
+ const favorites=choices('kars.favorites'),recent=choices('kars.recent')
  const pick=(entry,preset)=>{
   const {name,arched}=entry
   const record={asset:name,arched}
-  try{localStorage.setItem('kars.recent',JSON.stringify([record,...recent.filter(a=>a.asset!==name||a.arched!==arched)].slice(0,12)))}catch{}
+  try{store('kars.recent',[record,...recent.filter(a=>a.asset!==name||a.arched!==arched)].slice(0,12))}catch{}
   if(!preset&&(treeOf(name)||treeOf(w.asset)))w.scale=1
   if(preset)Object.assign(w,{rotation:preset.rotation,scale:preset.scale,count:preset.count})
   if(w.tool!=='Prop')w.choose('Objects')
@@ -151,7 +154,7 @@ export function props(w,kit,layout){
  const library=()=>{w.textures=false;w.catalogOpen=true;w.render();w.el.querySelector('[data-library]')?.focus()}
  const save=()=>{
   const {asset,rotation,scale,count}=w
-  localStorage.setItem('kars.favorites',JSON.stringify([{asset,rotation,scale,count},...favorites.filter(f=>f.asset!==asset||f.rotation!==rotation||f.scale!==scale)].slice(0,20)));w.render()
+  store('kars.favorites',[{asset,rotation,scale,count},...favorites.filter(f=>f.asset!==asset||f.rotation!==rotation||f.scale!==scale)].slice(0,20));w.render()
  }
  const slider=(name,key,min,max,step)=>'<div class="kw-range">'+num(name,key)+'<input aria-label="'+name+' slider" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+w[key]+'" data-slider="'+key+'"></div>'
  const presetTiles=(arr,isFavorite)=>arr.map(f=>{
@@ -161,7 +164,7 @@ export function props(w,kit,layout){
  const config='<div class="kw-thumb">'+thumbnail(w.asset)+'<strong>'+clean(w.asset)+'</strong></div>'+
  row(btn(icon('book-open')+'Library <kbd>F</kbd>',library).replace('<button ','<button aria-label="Library" '),ib('Save favorite preset','star',save))+
  (treeOf(w.asset)?treeInput(w,kit.field,true):slider('Scale','scale',.1,5,.1))+slider('Yaw °','rotation',0,360,5)+toggle('Surface','onSurface')+(w.asset==='Dining set'?num('Chairs','count'):'')+
- '<div class="kw-title">'+(recent.length?'Recent':'Quick picks')+'</div><div class="kw-tiles">'+(recent.length?presetTiles(recent.slice(0,6)):pool.filter(p=>['Table','Chair','Bed','Chest','Shelf','Torch'].includes(p.name)).map(e=>tile(e)).join(''))+'</div>'+
+ '<div class="kw-title">'+(recent.length?'Recent':'Quick picks')+'</div><div class="kw-tiles">'+(recent.length?presetTiles(recent.slice(0,6)):[...replacements.values()].map(name=>pool.find(p=>p.name===name)).map(e=>tile(e)).join(''))+'</div>'+
  (favorites.length?'<div class="kw-title">Favorites</div><div class="kw-tiles">'+presetTiles(favorites,true)+'</div>':'')
  if(!w.catalogOpen)return {config,dialog:''}
  const lock=()=>{if(suggestion){locked.push(suggestion);w.query='';library()}}

@@ -1,4 +1,7 @@
 import {catalog as props} from './core-index.mjs'
+// Resolve palette choices only. Never translate persisted scene or prefab IDs.
+export const replacements=new Map([['Table','Trestle table'],['Chair','Spindle chair'],['Bed','Wool blanket bed'],['Chest','Dowry chest'],['Shelf','Scholars bookcase'],['Torch','Torch bracket']])
+export const paletteName=name=>replacements.get(name)??name
 const catalog={
  Table:'Furniture tables dining desk',Chair:'Furniture chairs seats seating',Bed:'Furniture beds sleeping',
  Chest:'Furniture chests boxes storage',Shelf:'Furniture shelves bookshelf bookcase storage',
@@ -9,6 +12,11 @@ const catalog={
  Railing:'Fittings railings rails banisters stairs balcony',Light:'Fittings lights lamps lighting'
 }
 for(const o of props.values())catalog[o.label]=[o.category[0].toUpperCase()+o.category.slice(1),o.mount,...o.tags].join(' ')
+for(const [old,name] of replacements){
+ if(!Object.hasOwn(catalog,name))throw Error('Missing Core prop '+name)
+ catalog[name]+=' '+old+' '+catalog[old]
+ delete catalog[old]
+}
 export function matches(query=''){
  const terms=query.trim().toLowerCase().split(/[\s#]+/).filter(Boolean)
  return Object.keys(catalog).filter(name=>{
@@ -16,7 +24,7 @@ export function matches(query=''){
   return terms.every(term=>tags.some(tag=>tag.startsWith(term)))
  })
 }
-const glyphs=['table','chair','bed','box','book','fire','utensils','circle','square','door-open','window-maximize','door-closed','archway','grip-lines-vertical','lightbulb']
+const glyphs=['utensils','circle','square','door-open','window-maximize','door-closed','archway','grip-lines-vertical','lightbulb']
 const entries=Object.entries(catalog).flatMap(([name,words],i)=>{
  const type=words.split(' ')[0],arch=type==='Openings'
  return (arch?[false,true]:[false]).map(arched=>{
@@ -38,6 +46,7 @@ export function libraryView(query='',locked=[],byTag=true,alpha=false){
  return {groups,suggestion,results}
 }
 export function pickAsset(w,name,arched=/arch/i.test(w.query??'')){
+ name=paletteName(name)
  w.catalogOpen=false
  if(name==='Railing')return w.choose('Stairs','Rail')
  if(name==='Light')return w.choose('Objects','Light')

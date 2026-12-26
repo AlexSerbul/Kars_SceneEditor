@@ -26,7 +26,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Table',finishKey:'stone',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
+  Object.assign(this,{scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:canvas.level?.elevation.bottom??0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}

@@ -1,10 +1,14 @@
-# Kars Scene Editor 0.1.14
+# Kars Scene Editor 0.1.15
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
 ## Core props and trees
 
 The Props catalog includes 96 textured models across seven categories. Keep Scene Editor installed to serve its Core files, even when disabled in a world. Back up the world before an upgrade. Older versions cannot render the new models.
+
+For new placements, Table, Chair, Bed, Chest, Shelf and Torch searches lead to the Trestle table, Spindle chair, Wool blanket bed, Dowry chest, Scholars bookcase and Torch bracket. Quick picks, favorites and recent choices follow the same rules. The Dining set uses a trestle with one to six chairs. These new models are decorative. Keep older pieces where you need their original collision or roll controls. Opening a scene or placing a saved group preserves its existing model IDs and transforms.
+
+Install 3D Support 0.4.26 for particle flames with balanced gold and orange colors and anchored Play light controls. Support 0.4.24 uses the earlier particle colors. Support 0.4.23 retains the previous fire rendering. Lighting remains controlled by the linked native light.
 
 Search for tree, pick a species and adjust Height in feet. Small is up to 20, Medium above 20 through 40 and Large above 40 through 60. The model changes when you cross a threshold. In Play a Large tree hides its crown below half the tree height relative to its base. The observed pawn controls the reveal. Zooming alone keeps the same crown state. Props are decorative and do not add collision or line of sight blockers.
 

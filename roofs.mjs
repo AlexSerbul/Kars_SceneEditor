@@ -35,7 +35,7 @@ export async function trim(v,m,a,b){
   const openingGroup=source.roof.openingGroup??source.id
   const openings=source.openings??[]
   return (await v.roofFaces(source)).map(f=>({...source,...f,kind:'Patch',closed:true,openings,
-   roof:{...f.roof,...(source.roof.surface?{surface:source.roof.surface}:{}),openingGroup,openingPath,holes:source.roof.holes??[]}}))
+   roof:{...Object.fromEntries(Object.entries(source.roof).filter(([k])=>k.endsWith("Color"))),...f.roof,...(source.roof.surface?{surface:source.roof.surface}:{}),openingGroup,openingPath,holes:source.roof.holes??[]}}))
  }
  check(!b.roof||!a.roof.openingGroup||a.roof.openingGroup!==b.roof.openingGroup,'Choose patches from different roofs')
  const left=await get(a),right=b.roof?await get(b):[]

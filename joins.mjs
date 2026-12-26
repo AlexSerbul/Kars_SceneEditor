@@ -1,5 +1,5 @@
 import {dressWall} from './materials.mjs'
-import {check,dist,lerp,runs,wallEdges,sample,split,validPath,length,uid,bend,reverseOpening} from './paths.mjs'
+import {reverseFace,check,dist,lerp,runs,wallEdges,sample,split,validPath,length,uid,bend,reverseOpening} from './paths.mjs'
 
 // Work in plan feet. This tolerance is for floating point noise, never snapping.
 const eps=1e-7
@@ -120,7 +120,7 @@ function bridge(m,hosts,w,prepend){
   const a=list(w),b=list(other),used=new Set(a.map(s=>s.id))
   if(reverse)b.reverse()
   for(const s of b){
-   if(reverse)[s.front,s.back]=[s.back,s.front]
+   if(reverse)reverseFace(s)
    if(used.has(s.id))s.id=uid()
   }
   w.sections=prepend?b.concat(a):a.concat(b)
@@ -157,7 +157,7 @@ function extend(m,hosts,o){
    const extra=o.sections??pts.slice(1).map(()=>({id:uid()}))
    if(head===prepend&&o.sections){
     extra.reverse()
-    for(const s of extra)[s.front,s.back]=[s.back,s.front]
+    for(const s of extra)reverseFace(s)
    }
    w.sections=prepend?extra.concat(w.sections):w.sections.concat(extra)
   }

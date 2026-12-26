@@ -1,3 +1,4 @@
+import {hasColors} from './colors.mjs'
 import {treeOf,atHeight,feet} from './trees.mjs'
 import {catalog as coreProps} from './core-index.mjs'
 import {placeWall} from './joins.mjs'
@@ -163,6 +164,7 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
+  check(this.v.materialColors||!hasColors(this.m),'Update 3D Support to publish material colors. Your draft is safe.')
   check(this.hasSurfaces||!(this.m.terrain?.surface||this.m.objects.some(o=>o.roof?.surface||(['Floor','Foundation'].includes(o.kind)&&o.surface))),'Update 3D Support to publish surface materials. Your draft is safe.')
   check(this.canFinish||!this.m.objects.some(o=>o.kind==='Wall'&&o.sections?.some(s=>s.front||s.back)),'Update Kars 3D Support to publish wall materials. Your draft is safe.')
   check(!this.m.undergroundFloors?.length||typeof this.api.undergroundAt==='function','Install Kars 3D Support 0.4.18 or later to publish floor-specific Underground settings. Your local draft is safe.')

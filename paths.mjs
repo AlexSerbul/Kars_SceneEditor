@@ -199,6 +199,18 @@ export function smooth(o,i,tangent){
  const t=tangent??{x:(q.x-p.x)/6,y:(q.y-p.y)/6}
  o.out[i]=t;o.in[i]={x:-t.x,y:-t.y}
 }
+export function reverseFace(s){
+ for(const suffix of ['', 'Color','TrimColor']){
+  const a='front'+suffix,b='back'+suffix
+  if(s[a]==null&&s[b]==null)continue
+  const v=s[a]
+  if(s[b]==null)delete s[a]
+  else s[a]=s[b]
+  if(v==null)delete s[b]
+  else s[b]=v
+ }
+ return s
+}
 export function paintFace(wall,index,side,key){
  check(wall?.kind==='Wall'&&['front','back'].includes(side)&&['house','stone','log'].includes(key),'Choose a wall face and material')
  const count=(wall.knots??wall.points).length-(wall.closed?0:1)
@@ -220,12 +232,10 @@ function remapSections(shapes,sources){
    const edge=edges[i].find(e=>hit.i>=e.first&&hit.i<e.first+e.count)
    const from=host.sections?.[edge.index]
    if(!from)continue
-   const next={id:used.has(from.id)?uid():from.id}
+   const next={...from,id:used.has(from.id)?uid():from.id}
    used.add(next.id)
    const same=(hit.b.x-hit.a.x)*(b.x-a.x)+(hit.b.y-hit.a.y)*(b.y-a.y)>0
-   if(from.front)next[same?'front':'back']=from.front
-   if(from.back)next[same?'back':'front']=from.back
-   return next
+   return same?next:reverseFace(next)
   }
   return {id:uid()}
  })

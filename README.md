@@ -13,6 +13,12 @@ Use matching Support 0.4.31 for textured surfaces. Keep the Editor module instal
 - Use Terrain to apply one finish to the ground without discarding heights. Replace terrain explicitly starts a new height field.
 - The texture catalog groups all twelve choices. Door boards, frames and dressed stone follow the opening and its surrounding wall automatically.
 
+### Material colors
+
+Select one object, then open Material colors. Select a part, drag on the wheel or edit the H/S/V controls or hex value. Apply commits all changed parts in one undo step. Reset channel restores one original finish, Reset all clears this object's overrides and Cancel leaves the scene untouched. Changes to the wheel preview in the dialog until applied.
+
+Wall channels follow section order and facing along the path. Each side has separate face and trim controls. Doors and windows appear below the sections. For ground color open Terrain. Core props use the model's named channels, including painted details. Copies carry their own overrides.
+
 ## Core props and trees
 
 The Props catalog includes 96 textured models across seven categories. Keep Scene Editor installed to serve its Core files, even when disabled in a world. Back up the world before an upgrade. Older versions cannot render the new models.

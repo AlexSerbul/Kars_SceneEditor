@@ -1,3 +1,5 @@
+import {zones} from './zones.mjs'
+import {colorButton} from './colors.mjs'
 import {feet,treeOf,placeHeight} from './trees.mjs'
 import {materialTiles,finishes,floors,grounds,roofTiles} from './materials.mjs'
 import {applySection,splitSection} from './cliffs.mjs'
@@ -61,6 +63,7 @@ export function panel(w){
  if(w.hasSurfaces&&w.category==='Roofs')html+='<div class="kw-title">New roof</div>'+materialTiles(w,kit,roofTiles,'roof')
  if(w.hasSurfaces&&t==='Terrain')html+='<div class="kw-title">'+(w.m.terrain?'Ground surface':'New terrain')+'</div>'+materialTiles(w,kit,grounds,'ground')
  if(w.hasSurfaces&&(['Wall','Floor','Foundation','Terrain'].includes(t)||w.category==='Roofs'))html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
+ if(t==='Terrain'&&m.terrain)html+=colorButton(w,btn,m.terrain,true)
  if(t==='Portal')html+=toggle('Polygon · change Base per point','polygon')
  if(t==='Door')html+=row(toggle('Leaf','leaf'),toggle('Double','double'),toggle('Arch','arch'))
  if(t==='Stairs')html+=row(toggle('Filled','filled'))
@@ -186,7 +189,7 @@ export function panel(w){
   if(cat!=='Select')html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
   if(cat==='Select'||o.kind==='Room'||o.kind==='Portal'||m.zones.includes(o)){
    html+='<div class="kw-title">'+clean(o.asset||o.kind)+' inspector</div>'
-   html+=prop('Name','name','text')
+   html+=prop('Name','name','text')+colorButton(w,btn,o)
    if(w.hasSurfaces&&o.roof)html+='<div class="kw-title">Roof covering</div>'+materialTiles(w,kit,roofTiles,'roofSelection')
    if(w.hasSurfaces&&['Floor','Foundation'].includes(o.kind))html+='<div class="kw-title">Surface</div>'+materialTiles(w,kit,floors,'slab')
    if(o.asset||o.kind==='Wall')html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
@@ -261,7 +264,7 @@ export function panel(w){
      })))
      html+='<small>Group of '+m.fixtures.filter(f=>f.bundle===o.bundle).length+' · selected part is the placement pivot</small>'
     }
-    html+=field('Wood','#'+(o.tint??0x875034).toString(16).padStart(6,'0'),v=>edit(a=>a.tint=parseInt(v.slice(1),16)),'color')
+    if(!w.v.materialColors||!zones.has(o.asset))html+=field('Wood','#'+(o.tint??0x875034).toString(16).padStart(6,'0'),v=>edit(a=>a.tint=parseInt(v.slice(1),16)),'color')
    }
    if(o.asset==='Light')html+=row(prop('Power','power'),prop('Range','range'))+field('Color','#'+(o.color??0xffbb77).toString(16).padStart(6,'0'),v=>edit(a=>a.color=parseInt(v.slice(1),16)),'color')
    for(const op of o.openings??[]){

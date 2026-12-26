@@ -14,7 +14,7 @@
         "id": "kars-3d-support",
         "type": "module",
         "compatibility": {
-          "minimum": "0.4.23"
+          "minimum": "0.4.31"
         },
         "manifest": "https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json"
       }

@@ -2,7 +2,7 @@
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
-Use Support 0.4.27 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
+Use Support 0.4.31 for protected loading during Build and Play transitions. Canceling a pending Build opening leaves the draft intact and releases any pending editing lock.
 
 ## Surface finishes
 
@@ -29,11 +29,11 @@ Wall channels follow section order and facing along the path. Each side has sepa
 
 ## Core props and trees
 
-The Props catalog includes 96 textured models across seven categories. Keep Scene Editor installed to serve its Core files, even when disabled in a world. Back up the world before an upgrade. Older versions cannot render the new models.
+The Props catalog includes 97 textured models across seven categories. Keep Scene Editor installed to serve its Core files, even when disabled in a world. Back up the world before an upgrade. Older versions cannot render the new models.
 
-For new placements, Table, Chair, Bed, Chest, Shelf and Torch searches lead to the Trestle table, Spindle chair, Wool blanket bed, Dowry chest, Scholars bookcase and Torch bracket. Quick picks, favorites and recent choices follow the same rules. The Dining set uses a trestle with one to six chairs. These new models are decorative. Keep older pieces where you need their original collision or roll controls. Opening a scene or placing a saved group preserves its existing model IDs and transforms.
+Older tables, chairs, beds, chests, shelves, torches and both pillar types now use the corresponding Core models. Their IDs, mounts, rolls and interaction dimensions stay intact. Auto-fit columns follow the floor above. Choose Court column or Square column without Auto-fit for a freestanding model. Opening a saved scene or group leaves its stored data alone. Publishing writes the Core names with compatibility metadata. Keep a backup before upgrading and update Support first.
 
-Install 3D Support 0.4.26 for particle flames with balanced gold and orange colors and anchored Play light controls. Support 0.4.24 uses the earlier particle colors. Support 0.4.23 retains the previous fire rendering. Lighting remains controlled by the linked native light.
+The linked native light controls toggle flames. Keep Scene Editor installed for its model files even when it is inactive in Play.
 
 Search for tree, pick a species and adjust Height in feet. Small is up to 20, Medium above 20 through 40 and Large above 40 through 60. The model changes when you cross a threshold. In Play a Large tree hides its crown below half the tree height relative to its base. The observed pawn controls the reveal. Zooming alone keeps the same crown state. Props are decorative and do not add collision or line of sight blockers.
 
@@ -41,7 +41,7 @@ On publishing, supported fire sources get linked native AmbientLights. Select Li
 
 ## Requirements and installation
 
-Use Foundry VTT v14 and Kars 3D Support 0.4.23 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
+Use Foundry VTT v14 and Kars 3D Support 0.4.31 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
 
 1. Back up your world and module folders. In Foundry Setup, open Add-on Modules and choose Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install. Repeat with the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json).
 2. Start Foundry, enable Support and the editor in Manage Modules, then reload.

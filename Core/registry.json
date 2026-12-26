@@ -94,5 +94,6 @@
   "object-river-birch-large": "objects/forest/river-birch-large.glb",
   "object-copper-maple-small": "objects/forest/copper-maple-small.glb",
   "object-copper-maple-medium": "objects/forest/copper-maple-medium.glb",
-  "object-copper-maple-large": "objects/forest/copper-maple-large.glb"
+  "object-copper-maple-large": "objects/forest/copper-maple-large.glb",
+  "object-square-column": "objects/castle/square-column.glb"
 }

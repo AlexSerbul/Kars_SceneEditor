@@ -1,7 +1,8 @@
+import {fitted} from './catalog.mjs'
 import {catalog} from './core-index.mjs'
 // Original small isometric catalog illustrations. Placement uses the live Support ghost.
 export function thumbnail(name,arch=false){
- const item=catalog.get(name)
+ const item=catalog.get(fitted.get(name)??name)
  if(item){
   const path=foundry.utils.getRoute('modules/kars-scene-editor/Core/thumbs/'+item.file.split('/').pop().replace('.glb','.png'))
   return '<img style="width:100%;max-height:110px;object-fit:contain" alt="" src="'+path+'">'
@@ -20,10 +21,6 @@ export function thumbnail(name,arch=false){
   for(const x of [-12,9])block(x,-25,0,10,10,28)
   legs(20,12,20);for(let i=-2;i<=2;i++)block(-23,i*6-3,20,46,6,4)
   for(const x of [-12,9]){block(x,16,0,10,10,13);block(x,24,13,10,2,13)}
- }else if(name==='Square pillar'){
-  block(-13,-13,0,26,26,5,stone);block(-9,-9,5,18,18,33,stone);block(-13,-13,38,26,26,5,stone)
- }else if(name==='Round pillar'){
-  art+='<path d="M33 57v-5h5V20h-5v-6h34v6h-5v32h5v5Q50 70 33 57" fill="#a59689" stroke="#463833"/><path d="M42 22v30m7-29v30" stroke="#d6caba" stroke-width="4"/><ellipse cx="50" cy="13" rx="17" ry="6" fill="#e1d5c5"/>'
  }else if(name==='Light'){
   art+='<circle cx="50" cy="28" r="25" fill="#fc931f" opacity=".14"/><path d="M50 39Q33 34 49 8 Q50 19 56 15 Q70 33 50 39" fill="#ff9831"/><path d="M50 37Q40 32 53 20Q61 35 50 37" fill="#ffef9a"/>'
  }else if(name==='Railing'){

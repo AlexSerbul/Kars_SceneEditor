@@ -1,3 +1,4 @@
+import {legacyName} from './catalog.mjs'
 import {setOverhang} from './foundation.mjs'
 import {seams} from './divisions.mjs'
 import {zones} from './zones.mjs'
@@ -306,7 +307,7 @@ export function panel(w){
      if(a.bundle){const old=a.bundle;for(const f of n.fixtures)if(f.bundle===old)f.bundle=null}
      else{const b=find(n,w.second);check(b?.mount&&!b.rail,'Shift-click a second prop');a.bundle=b.bundle??uid();b.bundle=a.bundle}
     })))
-    if(['Table','Bed','Shelf','Chest','Chair'].includes(o.asset))html+=row(prop('Roll °','roll'),btn('Tip 90°',()=>edit(a=>a.roll=((a.roll??0)+90)%360)))
+    if(['Table','Bed','Shelf','Chest','Chair'].includes(legacyName(o)))html+=row(prop('Roll °','roll'),btn('Tip 90°',()=>edit(a=>a.roll=((a.roll??0)+90)%360)))
     if(o.bundle){
      html+=row(btn('Save group',async()=>{
       const name=await foundry.applications.api.DialogV2.prompt({window:{title:'Save group prefab'},content:'<label>Prefab name <input name="groupName" maxlength="64" required></label>',ok:{label:'Save group',callback:(_,b)=>b.form.elements.groupName.value},rejectClose:false})

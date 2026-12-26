@@ -31,6 +31,7 @@ export const zones=new Map([
 ["Straw pell", [["stand", "Stand", 11231799], ["post", "Post", 7487533], ["padding", "Padding", 15060894], ["head", "Head", 10726723], ["bindings", "Bindings", 12858680]]],
 ["Archery target", [["frame", "Frame", 11231799], ["white-rings", "White Rings", 15060894], ["red-ring", "Red Ring", 12858680], ["blue-ring", "Blue Ring", 3173818], ["bullseye", "Bullseye", 15510074]]],
 ["Court column", [["shaft", "Shaft", 8619674], ["bands", "Bands", 15510074], ["capital", "Capital", 8619674]]],
+["Square column", [["shaft", "Shaft", 8619674], ["bands", "Bands", 15510074], ["capital", "Capital", 8619674]]],
 ["Beacon brazier", [["vessel", "Vessel", 3818067], ["rim", "Rim", 15510074], ["embers", "Embers", 13654835], ["flame", "Flame", 16759858]]],
 ["Sword rack", [["posts", "Posts", 11231799], ["rails", "Rails", 11231799], ["blades", "Blades", 8491425], ["guards", "Guards", 15510074], ["grips", "Grips", 7487533], ["pommels", "Pommels", 15510074]]],
 ["War council map", [["legs", "Legs", 7487533], ["tabletop", "Tabletop", 11231799], ["parchment", "Parchment", 15060894], ["blue-pieces", "Blue Pieces", 3173818], ["red-pieces", "Red Pieces", 12858680]]],

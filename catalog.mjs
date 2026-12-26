@@ -1,7 +1,19 @@
 import {catalog as props} from './core-index.mjs'
-// Resolve palette choices only. Never translate persisted scene or prefab IDs.
+// Palette aliases offer full-size new pieces. Fitted columns remain placement modes.
 export const replacements=new Map([['Table','Trestle table'],['Chair','Spindle chair'],['Bed','Wool blanket bed'],['Chest','Dowry chest'],['Shelf','Scholars bookcase'],['Torch','Torch bracket']])
 export const paletteName=name=>replacements.get(name)??name
+export const fitted=new Map([['Round pillar','Court column'],['Square pillar','Square column']])
+const aliases=new Map([...replacements,...fitted])
+export const legacyName=f=>aliases.get(f.legacyAsset)===f.asset&&aliases.has(f.legacyAsset)?f.legacyAsset:null
+// Only normalize a private copy of a fixture. No writes to scene or prefab storage on read.
+export function upgradeFixture(f){
+ const name=aliases.get(f.asset)
+ if(name&&f.mount&&!f.rail){
+  f.legacyAsset=f.asset
+  f.asset=name
+ }
+ return f
+}
 const catalog={
  Table:'Furniture tables dining desk',Chair:'Furniture chairs seats seating',Bed:'Furniture beds sleeping',
  Chest:'Furniture chests boxes storage',Shelf:'Furniture shelves bookshelf bookcase storage',
@@ -29,7 +41,7 @@ const entries=Object.entries(catalog).flatMap(([name,words],i)=>{
  const type=words.split(' ')[0],arch=type==='Openings'
  return (arch?[false,true]:[false]).map(arched=>{
   const tags=['Core',name,...words.split(' ').filter(t=>!arch||!['arched','square'].includes(t)),...(arch?[arched?'Arched':'Square']:[])]
-  return {name,type,arched,label:(arched?'Arched ':'')+name,icon:glyphs[i]??'cube',tags:tags.join(' ').toLowerCase().split(' ')}
+  return {name,type,arched,label:fitted.has(name)?fitted.get(name)+' · Auto-fit':(arched?'Arched ':'')+name,icon:glyphs[i]??'cube',tags:tags.join(' ').toLowerCase().split(' ')}
  })
 })
 export function libraryView(query='',locked=[],byTag=true,alpha=false){

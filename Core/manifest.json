@@ -6253,6 +6253,60 @@
       "file": "objects/forest/copper-maple-large.glb",
       "sha256": "7c1e3e26c78972f966dbfe196a46ccf5215765b154a852b33e8aed9928d378d8",
       "bytes": 1017208
+    },
+    {
+      "id": "kars-scene-editor:object-square-column",
+      "label": "Square column",
+      "category": "castle",
+      "tags": [
+        "pillar",
+        "stone",
+        "square"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.5,
+        10,
+        2.5
+      ],
+      "sizeFeetXYZ": [
+        2.5,
+        10,
+        2.5
+      ],
+      "triangles": 492,
+      "channels": [
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 198
+        },
+        {
+          "id": "bands",
+          "label": "Bands",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 192
+        },
+        {
+          "id": "capital",
+          "label": "Capital",
+          "slot": 2,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 102
+        }
+      ],
+      "file": "objects/castle/square-column.glb",
+      "sha256": "a38c0edbbd86c2682671b5f485c78d2688aae86d56b2ae8045776a9ebec9380d",
+      "bytes": 135816
     }
   ]
 }

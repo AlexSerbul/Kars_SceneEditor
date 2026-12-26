@@ -1,3 +1,4 @@
+import {upgradeFixture} from './catalog.mjs'
 import {uid,check} from './paths.mjs'
 import {find} from './model.mjs'
 
@@ -7,6 +8,7 @@ const key=()=>['kars.prefabs.v1',game.world.id,game.user.id].join('/')
 export function library(){
  const items=JSON.parse(localStorage.getItem(key())??'[]')
  check(Array.isArray(items),'Invalid prefab catalog')
+ for(const p of items)if(Array.isArray(p?.parts))for(const part of p.parts)if(part)upgradeFixture(part)
  return items
 }
 export function forget(id){
@@ -24,7 +26,7 @@ export function capture(m,id,name){
   const {id,bundle,host,local,...config}=structuredClone(f)
   const c=config.mount.center
   config.mount.center={x:c.x-origin.x,y:c.y-origin.y,z:c.z-origin.z}
-  return config
+  return upgradeFixture(config)
  })
  return {id:uid(),version:1,name:name.trim(),parts}
 }
@@ -38,7 +40,7 @@ export function instantiate(m,preset,origin,angle=0,scale=1,host){
  check(Number.isFinite(angle)&&scale>0&&scale<=25,'Check group rotation and scale')
  const bundle=uid(),c=Math.cos(angle),s=Math.sin(angle)
  const parts=preset.parts.map(source=>{
-  const f=structuredClone(source),p=f.mount.center
+  const f=upgradeFixture(structuredClone(source)),p=f.mount.center
   f.id=uid();f.bundle=bundle
   if(host)f.host=host
   f.mount.center={x:origin.x+scale*(p.x*c-p.z*s),y:origin.y+scale*p.y,z:origin.z+scale*(p.x*s+p.z*c)}

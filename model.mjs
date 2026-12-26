@@ -1,3 +1,4 @@
+import {upgradeFixture,legacyName,fitted} from './catalog.mjs'
 import {connect} from './foundation.mjs'
 import {treeOf,atHeight,feet} from './trees.mjs'
 import {roofGroups,openingHosts,legacyGuides} from './roofs.mjs'
@@ -9,7 +10,7 @@ export const pos=o=>o.mount?.center??xyz(center(o.points),o.y)
 export function init(data){
  const m=structuredClone(data??{version:1,revision:1,origin:{x:0,z:0},camera:{x:0,y:0,z:0},objects:[],fixtures:[],doors:[]})
  for(const key of ['rooms','portals','zones'])m[key]??=[]
- for(const f of m.fixtures)f.id??=uid()
+ for(const f of m.fixtures){f.id??=uid();upgradeFixture(f)}
  for(const o of m.objects)if(o.kind!=='Wall'&&o.kind!=='Stairs')o.closed=true
  // Older Support exports left doors separate. Bind by the actual span
  // and retain every leaf ID and its independent open state.
@@ -182,7 +183,7 @@ function pillarHeight(m,f,faces=[]){
 }
 // Obtain slopes through the public authoring API only. No mesh data enters the draft.
 export async function fitPillars(m,v){
- const pillars=m.fixtures.filter(f=>f.mount&&['Round pillar','Square pillar'].includes(f.asset))
+ const pillars=m.fixtures.filter(f=>f.mount&&fitted.has(legacyName(f)??f.asset))
  if(!pillars.length)return []
  const roofs=m.objects.filter(o=>o.roof)
  if(!roofs.length)return []
@@ -226,8 +227,9 @@ export function prepare(m,api){
   validPath(o);if(o.kind==='Room')check(o.top>o.y,'Room needs positive height')}
  validCuts(m);doors(m);portals(m)
  for(const f of m.fixtures.filter(f=>f.mount)){
+  upgradeFixture(f)
   check(f.mount.scale>0&&f.mount.scale<=25,'Prop scale must be positive and at most 25')
-  if(['Round pillar','Square pillar'].includes(f.asset))f.height=pillarHeight(m,f)
+  if(fitted.has(legacyName(f)??f.asset))f.height=pillarHeight(m,f)
  }
  for(const f of m.fixtures)if(f.rail){
   check(f.rail.nodes.length>=2&&f.rail.nodes.every((x,i)=>Number.isFinite(x)&&x>=0&&(!i||x>f.rail.nodes[i-1])),'Use increasing rail stations')
@@ -324,7 +326,7 @@ export function fixture(m,asset,p,heading=0,scale=1,count=4){
  const bundle=asset==='Dining set'?uid():null
  function add(asset,x,z,r){
   const f={id:uid(),asset,bundle,scale,mount:{center:{x:p.x+scale*(x*Math.cos(heading)-z*Math.sin(heading)),y:p.y,z:p.z+scale*(z*Math.cos(heading)+x*Math.sin(heading))},heading:heading+r,scale}}
-  m.fixtures.push(f);return f
+  m.fixtures.push(upgradeFixture(f));return f
  }
  const f=add(bundle?'Trestle table':asset,0,0,0)
  if(bundle)for(let i=0;i<count;i++){

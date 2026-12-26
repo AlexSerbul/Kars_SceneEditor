@@ -248,6 +248,10 @@ export function prepare(m,api){
      r.fullLength=total
     }
     check(r.nodes.at(-1)<=total+.001,'Shorten rail stations to fit the stair')
+   }else if(host){
+    if(guide)check(guide.floorOwner===host.id,'Choose an opening on this floor')
+    const total=length(guide||host)
+    check(r.nodes[0]<=total+.001&&r.nodes.at(-1)-r.nodes[0]<=total+.001,'Keep rail points within one loop')
    }
   }
   if(!host&&!f.mount)continue // Original Copper Stair includes a detached rail record. Preserve it inert.

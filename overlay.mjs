@@ -1,3 +1,4 @@
+import {railGuide,railPoint} from './rail-placement.mjs'
 import {curve} from './roads.mjs'
 import {openingGuide} from './roofs.mjs'
 import {flat,xyz,outline,at,lerp,dist} from './paths.mjs'
@@ -101,7 +102,15 @@ export function draw(w){
     path([[-x,-z],[x,-z],[x,z],[-x,z]].map(([u,v])=>({x:c.x+s*(u*Math.cos(r)-v*Math.sin(r))/2,y:c.z+s*(v*Math.cos(r)+u*Math.sin(r))/2})),c.y,gold,true,2.5)
    }
   }
- }else if(o?.points||o?.mount){
+ }else if(o?.rail&&w.category==='Select'){
+  const guide=railGuide(w,o)
+  if(guide){
+   const index=Math.min(w.railIndex??0,o.rail.nodes.length-1)
+   o.rail.nodes.forEach((d,i)=>dot(v.project(railPoint(guide,d,o.rail.side)),i===index?'#fff':gold,i===index?7:4,i===index?'Point '+(i+1):''))
+  }
+  const quick=w.el?.querySelector('.kw-actions')
+  if(quick)quick.hidden=true
+ }else if((o?.points||o?.mount)&&w.tool!=='Rail'){
   const c=pos(o),base=v.project(c)
   const quick=w.el?.querySelector('.kw-actions')
   if(quick&&o.mount){
@@ -170,7 +179,12 @@ export function draw(w){
    path(Array.from({length:48},(_,i)=>({x:w.cursor.x+w.brush*Math.cos(i*Math.PI/24),y:w.cursor.y+w.brush*Math.sin(i*Math.PI/24)})),y,'#70eed9',true,2)
   }
  }
- if(w.railStart)dot(project(w.railStart.point),gold,6,'Rail start')
+ if(w.railStart)dot(v.project(w.railStart.point),gold,6,'Rail start')
+ if(w.railHover){
+  const h=w.railHover
+  const name=h.g.flight?(h.side===1?'Left stair rail':'Right stair rail'):h.g.host===h.g.source?'Floor edge':'Opening'
+  dot(v.project(h.point),'#70eed9',6,name+(w.railStart?' · '+Math.abs(w.railStart.distance-h.distance).toFixed(2)+' ft':''))
+ }
  if(w.category==='Roads'&&m.terrain&&!w.pending){
   const pts=w.pts.slice()
   if(w.cursor&&w.tool==='Draw'&&!w.roadGrab&&(!pts.length||dist(pts.at(-1),w.cursor)>.1))pts.push(w.cursor)
@@ -183,7 +197,7 @@ export function draw(w){
   if(line.length>1)html+='<polygon points="'+side(1).concat(side(-1).reverse()).join(' ')+'" stroke="#ffda93" fill="#ffcc77" fill-opacity=".22" stroke-width="2"/>'
   for(const [i,p] of w.pts.entries())dot(screen(p),w.roadNode===i?'white':gold,6)
   if(w.cursor)dot(screen(w.cursor),'#70eed9',5,w.roadSnap||'')
- }else if(w.cursor&&w.category!=='Roads'){
+ }else if(w.cursor&&w.category!=='Roads'&&w.tool!=='Rail'){
   const pts=w.pts.concat(w.cursor),last=w.pts.at(-1)
   if(last&&w.tool==='Divide')path([last,w.cursor],y,'#70eed9',false,3)
   else if(last&&w.tool==='Portal'&&w.polygon)html+='<polyline points="'+pts.map(p=>project(p,p.elevation??y).join(',')).join(' ')+'" stroke="#70eed9" fill="none" stroke-width="2"/>'

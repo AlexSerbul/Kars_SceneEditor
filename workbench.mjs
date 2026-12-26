@@ -1,3 +1,4 @@
+import {railInput} from './rail-placement.mjs'
 import {routes,snapRoad,snapEdge,makeRoad} from './roads.mjs'
 import {assign,hierarchy} from './hierarchy.mjs'
 import {setOverhang,foundationTop,makeEntry} from './foundation.mjs'
@@ -235,7 +236,7 @@ export class Workbench{
  setSelection(ids){
   this.cancelPreview()
   this.id=ids[0]??null;this.second=ids.length===2?ids[1]:null;this.multi=ids.length>2?ids:null
-  this.vertex=0;this.vertices=[];this.collapsed=false;this.seamIndex=0;this.reveal=true
+  this.vertex=0;this.vertices=[];this.collapsed=false;this.railIndex=0;this.seamIndex=0;this.reveal=true
   this.render()
  }
  toggleSelection(id){
@@ -245,7 +246,7 @@ export class Workbench{
  }
  select(id,second=false){
   this.cancelPreview()
-  this.seamIndex=0
+  this.railIndex=0;this.seamIndex=0
   if(second){this.multi=null;this.second=id&&id!==this.id?id:null}
   else{
    this.id=id;this.multi=null;this.second=null;this.vertex=0;this.vertices=[];this.collapsed=false
@@ -448,7 +449,7 @@ export class Workbench{
   label.textContent=(wall?.name||'Wall')+' · '+(hit.index+1)+' · '+hit.side+' · '+finishes.find(f=>f.key===key)?.name
  }
  clearGhost(){
-  this.faceStart=null;this.faceView=null
+  this.railHover=null;this.faceStart=null;this.faceView=null
   if(this.faceHit)this.showFace(null)
   this.stopHover();this.poseKey=null
   this.restoreOpening()
@@ -457,6 +458,11 @@ export class Workbench{
   this.ghostActive=false;this.ghostPoint=null
  }
  showGhost(){
+  if(this.tool==='Rail'&&this.pointer&&!this.pending){
+   try{railInput(this,this.pointer)}
+   catch(err){this.clearGhost();this.note(err.message)}
+   draw(this);return
+  }
   if(this.wallPath&&!this.pointer&&!this.pending)return this.previewPath()
   if(!this.pointer||!(this.placing||this.aperture||this.drawing||this.tool==='Entry')||!this.v.ghost||this.pending)return
   const e=this.pointer,q=this.v.plane(e,this.y)
@@ -603,7 +609,7 @@ export class Workbench{
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
    if(this.category==='Roads')return this.roadInput(e)
    if(this.tool==='Material')return this.faceInput(e)
-   if((this.placing||this.aperture||this.drawing||this.tool==='Entry')&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
+   if((this.tool==='Rail'||this.placing||this.aperture||this.drawing||this.tool==='Entry')&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
    const q=this.v.plane(e,this.y)
    if(!q){this.leaveHover();if(e.type==='pointerup')this.cancelDrag();return}
    const raw=flat(q),step=e.altKey||brushes.includes(this.tool)?0:this.snap
@@ -696,7 +702,7 @@ export class Workbench{
      return this.edit(m=>(find(m,target.id).openings??=[]).push(op))
     }catch(error){this.clearGhost();throw error}
    }
-   if(this.tool==='Rail')return this.rail(raw)
+   if(this.tool==='Rail'){railInput(this,e);draw(this);return}
    if(this.tool==='Terrain')check(!this.m.terrain||this.replaceTerrain,'Choose a surface or sculpting tool, or enable Replace terrain.')
    if(this.tool==='Terrain')check([this.terrainW,this.terrainH].every(n=>Number.isInteger(n)&&n>0&&n<=600),'Use dimensions of 1 to 600 whole feet')
    if(this.tool==='Terrain'){this.replaceTerrain=false;return this.edit(m=>m.terrain={west:p.x-this.terrainW/2,south:p.y-this.terrainH/2,w:this.terrainW,h:this.terrainH,...(this.hasSurfaces?{surface:this.terrainKey}:{})})}
@@ -717,24 +723,8 @@ export class Workbench{
   const stair=this.sel,host=find(this.m,stair.stairs.slab)
   check(host,'Link a stair to the upper floor first')
   const points=this.v.stairRim(stair,host.y).map(flat)
+  check(points.slice(1,-1).some(p=>contains(host.points,p)),'This stair ends at the edge. Trace the landing with Rail.')
   const f={id:uid(),asset:'Railing',host:host.id,authored:true,scale:1,rail:{fullLength:length({points}),nodes:[0,length({points})],gaps:[],side:1,guide:stair.id}}
-  this.id=f.id;this.edit(m=>m.fixtures.push(f))
- }
- rail(raw){
-  const host=this.railStart?find(this.m,this.railStart.id):this.m.objects.filter(o=>['Floor','Foundation','FloorCut','Stairs'].includes(o.kind)&&o.y===this.y).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
-  check(host,'Choose a floor rim or stair')
-  const hit=nearest(host,raw),cut=host.kind==='FloorCut'
-  if(this.railRange){
-   check(hit.gap<2,'Click the same rim or stair to end the rail')
-   if(!this.railStart){this.railStart={id:host.id,...hit};this.render();return}
-  }
-  const f={asset:'Railing',authored:true,id:uid(),host:cut?host.floorOwner:host.id,scale:this.scale,rail:{...(host.stairs?{fullLength:length(host)}:{}),nodes:host.stairs?[0,length(host)]:[hit.offset,hit.offset+hit.l],gaps:[],side:this.side,guide:cut?host.id:''}}
-  if(this.railRange){
-   const a=this.railStart.distance,b=hit.distance
-   check(Math.abs(a-b)>.01,'Choose a different end point')
-   f.rail.nodes=host.stairs?[Math.min(a,b),Math.max(a,b)]:[a,b<a?b+length(host):b]
-   delete f.rail.fullLength
-  }
   this.id=f.id;this.edit(m=>m.fixtures.push(f))
  }
  shape(points,loop=this.closed){

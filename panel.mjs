@@ -80,7 +80,7 @@ export function panel(w){
   Prop:'Choose from Library or search. Click a surface to place.',Cut:'Select a base floor, then draw the area to remove.',
   Draw:'Click points · Drag to adjust · Enter to preview · Alt skips snapping',Reshape:'Select a road and drag a control point.',
   Select:'Click an item. Shift or Ctrl-click to add or remove.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
-  Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.railStart?'Click the same rim to finish the span.':w.railRange?'Click the start of the rail. Follow the rim in drawing order.':'Click a slab edge, cut rim or stair.',
+  Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.singleEdge?'Click a slab edge, cut rim or stair.':'Trace a floor edge, stair side or opening. Esc cancels.',
   Stairs:'Click the foot and top. Ctrl + wheel adjusts rise.',Prop:'Click to place.',Light:'Click to place a light above the work plane.',
   Section:'Click a cliff to inspect and edit the connected section.',Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set Base. Shift-click a stair through its upper slab.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
  }
@@ -148,7 +148,10 @@ export function panel(w){
   const key=t==='Entry'?'entryStyle':'stairStyle'
   html+=stylePicker(w[key],style=>{w[key]=style;w.clearGhost();w.render()})
  }
- if(t==='Rail')html+=row(num('Side ±1','side'),num('Scale','scale'))+btn('Start and end',()=>{w.railRange=!w.railRange;w.railStart=null;w.render()},w.railRange)
+ if(t==='Rail'){
+  html+=num('Scale','scale')+row(...[false,true].map(single=>btn(single?'Whole edge':'Trace',()=>{w.clearGhost();w.railStart=null;w.singleEdge=single;w.render()},!!w.singleEdge===single)))
+  html+='<small data-rail-tip>'+(w.singleEdge?'Click an edge or a stair side.':w.railStart?'Follow the edge around corners. Click to finish. Esc cancels.':'Click a floor edge, stair side or opening. Follow the rim and click again. Alt for free placement.')+'</small>'
+ }
  if(t==='Groups'){
   const presets=library(),current=presets.find(p=>p.id===w.prefab)
   html+=select([['','Saved group prefabs'],...presets.map(p=>[p.id,p.name])],w.prefab,v=>{w.prefab=v;w.rotation=0;w.scale=1;w.render()})
@@ -348,17 +351,26 @@ export function panel(w){
    if(o.rail){
     html+=row(field('Side ±1',o.rail.side,v=>edit(a=>a.rail.side=v)),prop('Scale','scale'))
     if(find(m,w.second)?.rail)html+=btn('Join rails',()=>edit((a,n)=>joinRails(n,a,find(n,w.second))))
-    const index=Math.min(w.railIndex??0,o.rail.nodes.length-2)
-    html+=select(o.rail.nodes.slice(1).map((end,i)=>[String(i),'Span '+i+' · '+o.rail.nodes[i].toFixed(1)+' – '+end.toFixed(1)+' ft']),String(index),v=>{w.railIndex=+v;w.render()})
-    html+=row(btn('Bisect',()=>edit(a=>{
+    const index=Math.min(w.railIndex??0,o.rail.nodes.length-1)
+    const point=i=>{w.railIndex=i;w.render()}
+    html+=select(o.rail.nodes.map((d,i)=>[String(i),'Point '+(i+1)+' · '+d.toFixed(2)+' ft']),String(index),v=>point(+v))
+    html+=row(btn('Previous',()=>point(Math.max(0,index-1))),btn('Next',()=>point(Math.min(o.rail.nodes.length-1,index+1))))
+    html+=field('Along (ft)',o.rail.nodes[index],v=>edit(a=>{
      const r=a.rail
+     check(v>=0&&(!index||r.nodes[index-1]+.1<=v)&&(index===r.nodes.length-1||v+.1<=r.nodes[index+1]),'Keep the rail points in order')
+     r.nodes[index]=v;delete r.fullLength
+    }))
+    if(index<o.rail.nodes.length-1)html+=row(btn('Insert point',()=>edit(a=>{
+     const r=a.rail
+     check(r.nodes[index+1]-r.nodes[index]>=.21,'Span too short')
+     w.railIndex=index+1
      r.nodes.splice(index+1,0,(r.nodes[index]+r.nodes[index+1])/2)
      r.gaps=r.gaps.flatMap(g=>g===index?[g,g+1]:[g>index?g+1:g])
     })),btn(o.rail.gaps.includes(index)?'Restore':'Cut span',()=>edit(a=>{
      const r=a.rail
      r.gaps=r.gaps.includes(index)?r.gaps.filter(i=>i!==index):[...r.gaps,index]
-    })),btn('Split',()=>edit((a,n)=>{
-     check(index>0,'Select a span after the first')
+    })),btn('Split here',()=>edit((a,n)=>{
+     check(index>0,'Choose an interior point')
      const b=structuredClone(a);b.id=uid()
      delete b.rail.fullLength;delete a.rail.fullLength
      b.rail.nodes=b.rail.nodes.slice(index);b.rail.gaps=b.rail.gaps.filter(i=>i>=index).map(i=>i-index)

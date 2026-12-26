@@ -68,7 +68,7 @@ export function panel(w){
  if(t==='Foundation'){
   html+=row(num('Height (ft)','foundationHeight'),overhang(w.overhang,v=>{w.overhang=v;w.render()}))
   if(m.terrain)html+=toggle('Above terrain','autoBase')
-  html+='<small>Draw the wall outline. Height rises from '+(m.terrain&&w.autoBase?'the highest ground sample':'Base')+'. Overhang extends beyond the outline.</small>'
+  html+='<small>Trace the wall centerline. Height rises from '+(m.terrain&&w.autoBase?'the highest ground sample':'Base')+'. Overhang extends beyond the outside wall face.</small>'
  }
  if(t==='Entry')html+='<div class="kw-title">Entry stairs</div>'+row(num('Width','entryWidth'),num('Run','entryRun'))+num('Bottom (ft)','entryBase')+'<small>Click a straight foundation edge. Allow clearance for the landing.</small>'+btn('Cancel attachment',()=>w.choose('Select'))
  if(t==='Wall')html+=row(toggle('Closed loop','closed'))

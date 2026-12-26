@@ -634,7 +634,7 @@ export class Workbench{
   if(this.hasSurfaces&&['Floor','Foundation'].includes(kind))o.surface=this.floorKey
   if(kind==='Stairs')Object.assign(o,{authored:true,width:this.width,filled:!!this.filled,levels:points.map(p=>p.grade),rise:points.at(-1).grade})
   if(kind==='Foundation'){
-   setOverhang(o,this.overhang)
+   setOverhang(o,this.overhang,true)
    foundationTop(o,this.autoBase?this.m.terrain:null,this.api,this.foundationHeight)
   }
   if(this.category==='Roofs'){

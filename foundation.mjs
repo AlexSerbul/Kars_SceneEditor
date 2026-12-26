@@ -3,9 +3,11 @@ import {check,uid,dist,lerp,nearest,contains,runs,validPath} from './paths.mjs'
 const area=points=>points.reduce((a,p,i)=>{const q=points[(i+1)%points.length];return a+p.x*q.y-p.y*q.x},0)
 
 // Bake a true plan offset. Keep winding and point order for linked stair anchors.
-export function setOverhang(f,value){
+export function setOverhang(f,value,fromWallCenter=false){
  check(f?.kind==='Foundation'&&Number.isFinite(value)&&value>=0&&value<=30,'Use an overhang of 0–360 inches')
- const delta=value-(f.overhang??0)
+ // A new outline follows the center of a 1 ft wall. Existing decks already
+ // include the wall thickness, so inspector edits apply just the difference.
+ const delta=fromWallCenter ? .5+value : value-(f.overhang??0)
  if(!delta)return
  check(!f.knots,'Use a straight foundation outline before offsetting')
  const C=globalThis.ClipperLib,offset=new C.ClipperOffset(5),out=[]

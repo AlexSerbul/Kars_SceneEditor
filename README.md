@@ -1,10 +1,18 @@
-# Kars Scene Editor 0.1.12
+# Kars Scene Editor 0.1.14
 
 A GM scene builder for Foundry Virtual Tabletop. Create gridless 3D scenes with terrain, floors, walls, editable paths, doors, roofs, curved stairs, furniture, lighting and room volumes. Published scenes run with [Kars 3D Support](https://github.com/AlexSerbul/Kars_3D_Support) alone.
 
+## Core props and trees
+
+The Props catalog includes 96 textured models across seven categories. Keep Scene Editor installed to serve its Core files, even when disabled in a world. Back up the world before an upgrade. Older versions cannot render the new models.
+
+Search for tree, pick a species and adjust Height in feet. Small is up to 20, Medium above 20 through 40 and Large above 40 through 60. The model changes when you cross a threshold. In Play a Large tree hides its crown below half the tree height relative to its base. The observed pawn controls the reveal. Zooming alone keeps the same crown state. Props are decorative and do not add collision or line of sight blockers.
+
+On publishing, supported fire sources get linked native AmbientLights. Select Lighting in Play as GM to operate their buttons. Turning one off disables its flame and illumination. A cold firepit stays cold. Existing scenes opt into linking on publication. Independent material names are reserved for recoloring. This release has no color picker.
+
 ## Requirements and installation
 
-Use Foundry VTT v14 and Kars 3D Support 0.4.15 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
+Use Foundry VTT v14 and Kars 3D Support 0.4.23 or later with authoring API v1 for incremental wall rendering. No particular game system or rules adapter is required. The 3D board uses gridless scenes with a 5 ft grid distance. Stair checks use a 5 ft diameter and height.
 
 1. Back up your world and module folders. In Foundry Setup, open Add-on Modules and choose Install Module. Paste the [Support manifest](https://github.com/AlexSerbul/Kars_3D_Support/releases/latest/download/module.json) into Manifest URL and install. Repeat with the [Scene Editor manifest](https://github.com/AlexSerbul/Kars_SceneEditor/releases/latest/download/module.json).
 2. Start Foundry, enable Support and the editor in Manage Modules, then reload.

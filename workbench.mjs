@@ -1,3 +1,5 @@
+import {treeOf,atHeight,feet} from './trees.mjs'
+import {catalog as coreProps} from './core-index.mjs'
 import {placeWall} from './joins.mjs'
 import {finishes} from './materials.mjs'
 import {filtered,shortcuts} from './workspace.mjs'
@@ -47,6 +49,7 @@ export class Workbench{
    const step=-Math.sign(e.deltaY)
    if(e.ctrlKey&&this.tool==='Stairs'){if(this.pts.length)this.rise=Math.max(1,this.rise+step);else this.y+=step}
    else if(e.ctrlKey&&this.tool==='Prop')this.rotation+=5*step
+   else if(e.shiftKey&&this.tool==='Prop'&&treeOf(this.asset))Object.assign(this,atHeight(this.asset,Math.min(60,Math.max(.5,feet(this)+step))))
    else if(e.shiftKey&&this.tool==='Prop')this.scale=Math.max(.1,this.scale+.1*step)
    else return
    e.stopImmediatePropagation();e.preventDefault();this.render()
@@ -175,6 +178,8 @@ export class Workbench{
   this.publishing=true
   try{
    for(const [f,height] of await fitPillars(data,this.v))f.height=height
+   if(data.fixtures.some(f=>coreProps.has(f.asset)||['Light','Torch'].includes(f.asset))&&!this.api.propLights)throw Error('Use matching Support with prop light support before publishing.')
+   if(data.linkedLights||data.fixtures.some(f=>['Light','Torch'].includes(f.asset)||coreProps.has(f.asset)))data.linkedLights=true
    const rev=await this.api.publish(this.scene,data,this.revision,bounds)
    if(bounds){for(const version of [...this.h.past,...this.h.future])delete version.buildBounds}
    this.revision=rev;this.h.map={...data,revision:rev};this.base=structuredClone(this.m);this.store.clear()
@@ -293,17 +298,20 @@ export class Workbench{
   const hit=this.onSurface?this.v.surface?.(e):null
   const stack=!!hit?.host
   const p=stack?flat(hit):hit?this.snapped(hit,e.altKey):snap
+  const prop=coreProps.get(asset)
+  const wall=asset==='Torch'||prop?.mount==='wall'
   const base=hit?.y??this.y
   const m={objects:this.m.objects,fixtures:[]}
-  const f=this.tool==='Groups'?instantiate(m,library().find(g=>g.id===this.prefab),xyz(p,base),this.rotation*Math.PI/180,this.scale):fixture(m,asset,xyz(p,base+(asset==='Light'?6:asset==='Torch'?4:0)),this.rotation*Math.PI/180,this.scale,this.count)
+  const f=this.tool==='Groups'?instantiate(m,library().find(g=>g.id===this.prefab),xyz(p,base),this.rotation*Math.PI/180,this.scale):fixture(m,asset,xyz(p,base+(asset==='Light'?6:wall?4:prop?.mount==='ceiling'?10:0)),this.rotation*Math.PI/180,this.scale,this.count)
   const host=m.objects.find(o=>['Floor','Foundation'].includes(o.kind)&&Math.abs(o.y-base)<.001&&contains(o.points,p)&&!m.objects.some(c=>c.floorOwner===o.id&&contains(c.points,p)))
   if((hit?.host||host)&&this.onSurface)for(const part of m.fixtures.filter(a=>a===f||f.bundle&&a.bundle===f.bundle))part.host=hit?.host??host.id
-  if(asset==='Torch'&&this.tool!=='Groups'&&this.onSurface&&!hit?.host){
+  if(wall&&this.tool!=='Groups'&&this.onSurface&&!hit?.host){
    const walls=m.objects.filter(o=>o.kind==='Wall'&&Math.abs(o.y-base)<.1).map(o=>({o,...nearest(o,p)})).sort((a,b)=>a.gap-b.gap)
    if(walls[0]?.gap<3){
     const {a,b,l,point,o}=walls[0]
     const sign=(b.x-a.x)*(raw.y-point.y)-(b.y-a.y)*(raw.x-point.x)>=0?1:-1
     f.host=o.id;f.mount.heading=Math.atan2((b.y-a.y)*sign,(b.x-a.x)*sign)
+    if(prop)f.mount.heading+=Math.PI
     f.mount.center=xyz({x:point.x-(b.y-a.y)*sign*.5/l,y:point.y+(b.x-a.x)*sign*.5/l},o.y+4)
    }
   }

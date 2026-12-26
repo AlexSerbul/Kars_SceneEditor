@@ -1,3 +1,4 @@
+import {treeOf,treeInput} from './trees.mjs'
 import {finishes,materialTiles} from './materials.mjs'
 import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
@@ -62,7 +63,7 @@ export function workspace(w,kit){
  })
  const cluster=cat==='Select'?filter+allBtn+(multi?btn('Delete '+multi,()=>w.deleteSelection()):'')
   :t==='Material'?'<span>'+finishes.find(f=>f.key===w.finishKey).name+'</span>'
-  :t==='Prop'||t==='Groups'?num('Scale','scale')+num('Yaw °','rotation')
+  :t==='Prop'||t==='Groups'?(t==='Prop'&&treeOf(w.asset)?treeInput(w,kit.field):num('Scale','scale'))+num('Yaw °','rotation')
   :(['Door','Window','Stairs'].includes(t)?num('Width','width'):'')+(['Wall','Door','Window','Stairs','Room','Gable','Cone','Shed','Portal'].includes(t)?num('Rise','rise'):'')+num('Base','y')
  const disabled=flag=>flag?'disabled':''
  const top='<div class="kw-top">'+ib('Workshop menu','bars',change(()=>w.menu=!w.menu),w.menu)+'<strong class="kw-brand">Workshop</strong>'+
@@ -140,6 +141,7 @@ export function props(w,kit,layout){
   const {name,arched}=entry
   const record={asset:name,arched}
   try{localStorage.setItem('kars.recent',JSON.stringify([record,...recent.filter(a=>a.asset!==name||a.arched!==arched)].slice(0,12)))}catch{}
+  if(!preset&&(treeOf(name)||treeOf(w.asset)))w.scale=1
   if(preset)Object.assign(w,{rotation:preset.rotation,scale:preset.scale,count:preset.count})
   if(w.tool!=='Prop')w.choose('Objects')
   pickAsset(w,name,arched)
@@ -158,7 +160,7 @@ export function props(w,kit,layout){
  }).join('')
  const config='<div class="kw-thumb">'+thumbnail(w.asset)+'<strong>'+clean(w.asset)+'</strong></div>'+
  row(btn(icon('book-open')+'Library <kbd>F</kbd>',library).replace('<button ','<button aria-label="Library" '),ib('Save favorite preset','star',save))+
- slider('Scale','scale',.1,5,.1)+slider('Yaw °','rotation',0,360,5)+toggle('Surface','onSurface')+(w.asset==='Dining set'?num('Chairs','count'):'')+
+ (treeOf(w.asset)?treeInput(w,kit.field,true):slider('Scale','scale',.1,5,.1))+slider('Yaw °','rotation',0,360,5)+toggle('Surface','onSurface')+(w.asset==='Dining set'?num('Chairs','count'):'')+
  '<div class="kw-title">'+(recent.length?'Recent':'Quick picks')+'</div><div class="kw-tiles">'+(recent.length?presetTiles(recent.slice(0,6)):pool.filter(p=>['Table','Chair','Bed','Chest','Shelf','Torch'].includes(p.name)).map(e=>tile(e)).join(''))+'</div>'+
  (favorites.length?'<div class="kw-title">Favorites</div><div class="kw-tiles">'+presetTiles(favorites,true)+'</div>':'')
  if(!w.catalogOpen)return {config,dialog:''}

@@ -1,3 +1,4 @@
+import {treeOf,atHeight,feet} from './trees.mjs'
 import {roofGroups,openingHosts,legacyGuides} from './roofs.mjs'
 import {uid,dist,lerp,xyz,flat,center,check,runs,nearest,at,length,sample,contains,validPath,validCuts} from './paths.mjs'
 import {portals,updateFloors} from './spaces.mjs'
@@ -180,7 +181,7 @@ function pillarHeight(m,f,faces=[]){
 }
 // Obtain slopes through the public authoring API only. No mesh data enters the draft.
 export async function fitPillars(m,v){
- const pillars=m.fixtures.filter(f=>f.mount&&f.asset.endsWith('pillar'))
+ const pillars=m.fixtures.filter(f=>f.mount&&['Round pillar','Square pillar'].includes(f.asset))
  if(!pillars.length)return []
  const roofs=m.objects.filter(o=>o.roof)
  if(!roofs.length)return []
@@ -224,7 +225,7 @@ export function prepare(m,api){
  validCuts(m);doors(m);portals(m)
  for(const f of m.fixtures.filter(f=>f.mount)){
   check(f.mount.scale>0&&f.mount.scale<=25,'Prop scale must be positive and at most 25')
-  if(f.asset.endsWith('pillar'))f.height=pillarHeight(m,f)
+  if(['Round pillar','Square pillar'].includes(f.asset))f.height=pillarHeight(m,f)
  }
  for(const f of m.fixtures)if(f.rail){
   check(f.rail.nodes.length>=2&&f.rail.nodes.every((x,i)=>Number.isFinite(x)&&x>=0&&(!i||x>f.rail.nodes[i-1])),'Use increasing rail stations')
@@ -291,6 +292,9 @@ export function transform(m,id,dx,dy,dz,angle=0,scale=1){
   if(f.mount){
    f.mount.center=xyz(move(flat(f.mount.center)),p.y+(f.mount.center.y-p.y)*scale+dy)
    f.mount.heading+=angle;f.mount.scale*=scale;f.scale=f.mount.scale
+   if(scale!==1&&treeOf(f.asset)){
+    Object.assign(f,atHeight(f.asset,feet(f)));f.mount.scale=f.scale
+   }
   }else if(f.points){
    if(f.kind==='Patch'){
     const roof=f.roof,g=roof.gradient

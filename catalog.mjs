@@ -1,3 +1,4 @@
+import {catalog as props} from './core-index.mjs'
 const catalog={
  Table:'Furniture tables dining desk',Chair:'Furniture chairs seats seating',Bed:'Furniture beds sleeping',
  Chest:'Furniture chests boxes storage',Shelf:'Furniture shelves bookshelf bookcase storage',
@@ -7,6 +8,7 @@ const catalog={
  'Single door':'Fittings doors leaves hinge doorway wall square arched','Big doorway':'Openings large wide double doorways doors portals wall square arched',
  Railing:'Fittings railings rails banisters stairs balcony',Light:'Fittings lights lamps lighting'
 }
+for(const o of props.values())catalog[o.label]=[o.category[0].toUpperCase()+o.category.slice(1),o.mount,...o.tags].join(' ')
 export function matches(query=''){
  const terms=query.trim().toLowerCase().split(/[\s#]+/).filter(Boolean)
  return Object.keys(catalog).filter(name=>{
@@ -19,7 +21,7 @@ const entries=Object.entries(catalog).flatMap(([name,words],i)=>{
  const type=words.split(' ')[0],arch=type==='Openings'
  return (arch?[false,true]:[false]).map(arched=>{
   const tags=['Core',name,...words.split(' ').filter(t=>!arch||!['arched','square'].includes(t)),...(arch?[arched?'Arched':'Square']:[])]
-  return {name,type,arched,label:(arched?'Arched ':'')+name,icon:glyphs[i],tags:tags.join(' ').toLowerCase().split(' ')}
+  return {name,type,arched,label:(arched?'Arched ':'')+name,icon:glyphs[i]??'cube',tags:tags.join(' ').toLowerCase().split(' ')}
  })
 })
 export function libraryView(query='',locked=[],byTag=true,alpha=false){

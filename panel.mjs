@@ -1,3 +1,4 @@
+import {feet,treeOf,placeHeight} from './trees.mjs'
 import {materialTiles} from './materials.mjs'
 import {applySection,splitSection} from './cliffs.mjs'
 import {workspace,props} from './workspace.mjs'
@@ -38,7 +39,7 @@ export function panel(w){
   Section:'Click a cliff to inspect and edit the connected section.',Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set Base. Shift-click a stair through its upper slab.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
  }
  const hint=w.pending?'Review the preview. Confirm applies one edit. Esc cancels.':hints[t]??(brushes.includes(t)?'Drag to paint. Release to apply. Esc cancels.':t==='Road'?'Set Height before each point. Radius is half the road width.':t==='Breakline'?'Draw a path with separate left and right heights.':cat==='Terrain'?'Click the map to apply the selected tool.':w.mode==='Rect'?'Click opposite corners to draw a rectangle.':w.mode==='Circle'?'Click the center, then set the radius.':'Click corners. Enter to finish.')
- const kit={btn,icon,clean,row,select,num,toggle,tools,action}
+ const kit={field,btn,icon,clean,row,select,num,toggle,tools,action}
  const layout=workspace(w,kit)
  const {top,rail,head,modes,docks,actions:quick,bottom}=layout
  const oldList=el.querySelector('.kw-list')?.scrollTop??0
@@ -218,7 +219,7 @@ export function panel(w){
    }
    if(o.rail)html+=field('Stations',o.rail.nodes.join(','),v=>edit(a=>a.rail.nodes=v.split(',').map(Number)),'text')+field('Gaps',o.rail.gaps.join(','),v=>edit(a=>a.rail.gaps=v?v.split(',').map(Number):[]),'text')
    if(o.mount&&!o.rail){
-    html+=row(field('Yaw',Math.round(o.mount.heading*180/Math.PI),v=>edit((a,n)=>transform(n,a.id,0,0,0,v*Math.PI/180-a.mount.heading))),field('Size',o.mount.scale,v=>edit((a,n)=>transform(n,a.id,0,0,0,0,v/a.mount.scale))))
+    html+=row(field('Yaw',Math.round(o.mount.heading*180/Math.PI),v=>edit((a,n)=>transform(n,a.id,0,0,0,v*Math.PI/180-a.mount.heading))),treeOf(o.asset)?field('Height (ft)',feet(o),v=>edit((a,n)=>transform(n,a.id,0,0,0,0,v/feet(a)))):field('Size',o.mount.scale,v=>edit((a,n)=>transform(n,a.id,0,0,0,0,v/a.mount.scale))))
     html+=row(btn('Duplicate',()=>edit((a,n)=>{
      const bundle=a.bundle?uid():null
      for(const f of n.fixtures.filter(f=>f===a||a.bundle&&a.bundle===f.bundle)){
@@ -363,5 +364,5 @@ export function panel(w){
   if(e.key==='Enter'&&!w.textures){e.preventDefault();w.lockTag()}
   if(e.key==='Escape'){w.catalogOpen=false;w.render()}
  }
- el.onchange=e=>{const f=e.target;if(f.dataset.slider){w[f.dataset.slider]=Number(f.value);w.render();return}if(f.dataset.set!=null&&!w.publishing)run(()=>actions[f.dataset.set](f))}
+ el.onchange=e=>{const f=e.target;if(f.dataset.slider==="treeFeet"){placeHeight(w,Number(f.value));return}if(f.dataset.slider){w[f.dataset.slider]=Number(f.value);w.render();return}if(f.dataset.set!=null&&!w.publishing)run(()=>actions[f.dataset.set](f))}
 }

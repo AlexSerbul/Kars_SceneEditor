@@ -1,3 +1,4 @@
+import {connect} from './foundation.mjs'
 import {treeOf,atHeight,feet} from './trees.mjs'
 import {roofGroups,openingHosts,legacyGuides} from './roofs.mjs'
 import {uid,dist,lerp,xyz,flat,center,check,runs,nearest,at,length,sample,contains,validPath,validCuts} from './paths.mjs'
@@ -32,7 +33,7 @@ export function stairs(m,o){
  const {width:w,rise,points}=o
  check(w>=2&&w<=40&&rise>0&&rise<=100,'Check stair width and rise')
  const steps=[],cuts=[],path=[],total=length(o),top=o.y+rise
- const slab=m.objects.find(f=>f.kind==='Floor'&&Math.abs(f.y-top)<.001&&
+ const slab=!o.entry&&m.objects.find(f=>f.kind==='Floor'&&Math.abs(f.y-top)<.001&&
   (contains(f.points,points.at(-1))||nearest(f,points.at(-1)).gap<.01))
  const keys=o.knots??points
  // Sample along the authored flight, preserving one rise per control point.
@@ -121,7 +122,7 @@ export function stairs(m,o){
   }
  }
  check(steps.length>=2,'Extend stair path')
- o.stairs={path:path.filter((p,i)=>!i||dist(flat(p),flat(path[i-1]))>.0001),steps,stops:steps.map(({x,y,z})=>({x,y,z})),cuts,slab:slab?.id??'',filled:!!o.filled}
+ o.stairs={path:path.filter((p,i)=>!i||dist(flat(p),flat(path[i-1]))>.0001),steps,stops:steps.map(({x,y,z})=>({x,y,z})),cuts,slab:o.entry?.foundationId??slab?.id??'',filled:!!o.filled}
 }
 function doors(m){
  const prior=m.doors
@@ -189,6 +190,7 @@ export async function fitPillars(m,v){
  return pillars.map(f=>[f,pillarHeight(m,f,faces)]).filter(([f,h])=>f.height!==h)
 }
 export function prepare(m,api){
+ for(const o of m.objects)if(o.kind==='Stairs'&&o.entry)connect(m.objects.find(f=>f.id===o.entry.foundationId),o)
  updateFloors(m)
  if(m.terrain){
   const {w,h,faces=[]}=m.terrain
@@ -276,7 +278,7 @@ function attachments(m,ids){
 export function remove(m,id){
  const obj=find(m,id)
  if(!obj)return
- const ids=new Set([id,...m.objects.filter(o=>o.floorOwner===id).map(o=>o.id)])
+ const ids=new Set([id,...m.objects.filter(o=>o.floorOwner===id||o.entry?.foundationId===id).map(o=>o.id)])
  if(obj.bundle)for(const f of m.fixtures)if(f.bundle===obj.bundle)ids.add(f.id)
  attachments(m,ids)
  for(const key of ['objects','fixtures','rooms','portals','zones'])m[key]=m[key].filter(o=>!ids.has(o.id)&&!ids.has(o.host)&&!ids.has(o.rail?.guide))

@@ -4,7 +4,6 @@ import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
 import {libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
 import {thumbnail} from './previews.mjs'
-export const shortcuts={v:'Select',t:'Terrain',w:'Walls',b:'Floors',s:'Stairs',h:'Roofs',u:'Rooms',p:'Objects',z:'Zones'}
 const icons={Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
 const kind=o=>o.asset||o.kind
 export const items=w=>all(w.m).filter(o=>o.points||o.mount)
@@ -70,7 +69,7 @@ export function workspace(w,kit){
  ib('Save local draft','floppy-disk',()=>w.save())+ib('Undo','rotate-left',()=>{w.h.undo();w.sync()},false,disabled(!w.h.past.length))+ib('Redo','rotate-right',()=>{w.h.undo(true);w.sync()},false,disabled(!w.h.future.length))+
  '<div class="kw-context">'+icon(icons[t]||'pen')+'<b>'+clean(t)+'</b>'+cluster+'</div>'+
  '<div class="kw-right">'+ib('Scene settings','sliders',change(()=>w.menu=!w.menu),w.menu)+ib('Scene Hierarchy','sitemap',browse,objects)+btn('Publish',()=>w.publish(),true)+tip(btn('Play',w.toggle),'Play').replace('Play</button>','Play <kbd>Tab</kbd></button>')+'</div></div>'
- const rail='<nav class="tools" aria-label="Build tools">'+Object.entries(shortcuts).map(([key,c])=>ib(c,tools[c][0],()=>{if(c===cat&&t===tools[c][1]){w.collapsed=!w.collapsed;w.render()}else w.choose(c)},cat===c,'data-key="'+key.toUpperCase()+'"').replace('data-tooltip-text="'+c+'"','data-tooltip-text="'+c+' · '+key.toUpperCase()+'"')).join('')+'</nav>'
+ const rail='<nav class="tools" aria-label="Build tools">'+Object.keys(tools).map(c=>ib(c,tools[c][0],()=>{if(c===cat&&t===tools[c][1]){w.collapsed=!w.collapsed;w.render()}else w.choose(c)},cat===c)).join('')+'</nav>'
  const mode=k=>btn(icon(icons[k])+k,()=>w.choose(cat,k),t===k)
  const modes=row(...tools[cat].slice(1).map(mode))
  const head=title(cat==='Objects'?'Props':cat,tools[cat][0],change(()=>w.collapsed=true))
@@ -162,7 +161,7 @@ export function props(w,kit,layout){
   return e?tile({...e,label:e.label+(isFavorite?' ×'+f.scale+' · '+f.rotation+'°':'')},isFavorite?f:null):''
  }).join('')
  const config='<div class="kw-thumb">'+thumbnail(w.asset)+'<strong>'+clean(w.asset)+'</strong></div>'+
- row(btn(icon('book-open')+'Library <kbd>F</kbd>',library).replace('<button ','<button aria-label="Library" '),ib('Save favorite preset','star',save))+
+ row(btn(icon('book-open')+'Library',library).replace('<button ','<button aria-label="Library" '),ib('Save favorite preset','star',save))+
  (treeOf(w.asset)?treeInput(w,kit.field,true):slider('Scale','scale',.1,5,.1))+slider('Yaw °','rotation',0,360,5)+toggle('Surface','onSurface')+(w.asset==='Dining set'?num('Chairs','count'):'')+
  '<div class="kw-title">'+(recent.length?'Recent':'Quick picks')+'</div><div class="kw-tiles">'+(recent.length?presetTiles(recent.slice(0,6)):[...replacements.values()].map(name=>pool.find(p=>p.name===name)).map(e=>tile(e)).join(''))+'</div>'+
  (favorites.length?'<div class="kw-title">Favorites</div><div class="kw-tiles">'+presetTiles(favorites,true)+'</div>':'')

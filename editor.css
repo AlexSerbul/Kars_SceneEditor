@@ -105,7 +105,6 @@ body.kars-building :is(#interface,#hud,#pause,#kars-switch,#kars3d > :not(canvas
 #kars-workshop .tools{display:flex;flex-direction:column;position:absolute;top:var(--bar);left:0;bottom:var(--foot);width:47px;padding:7px 4px;gap:4px;border-radius:0;overflow:auto;scrollbar-width:none}
 #kars-workshop .tools button{position:relative;height:39px;flex:none}
 #kars-workshop .tools button i{font-size:17px}
-#kars-workshop .tools button:after{position:absolute;right:2px;bottom:0;font:9px system-ui;opacity:.65;content:attr(data-key)}
 #kars-workshop .kw-panel,#kars-workshop .kw-menu{position:absolute;left:57px;top:calc(var(--bar) + 10px);width:250px}
 #kars-workshop .kw-menu{left:9px;width:280px;z-index:4;background:#24222b}
 #kars-workshop header{height:40px;flex:none;padding:4px 7px 4px 13px;margin:0;gap:9px;background:#ffffff06;border-bottom:1px solid var(--edge)}

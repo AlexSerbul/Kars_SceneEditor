@@ -1,3 +1,4 @@
+import {setOverhang} from './foundation.mjs'
 import {seams} from './divisions.mjs'
 import {zones} from './zones.mjs'
 import {colorButton} from './colors.mjs'
@@ -34,12 +35,13 @@ export function panel(w){
  const edit=fn=>w.edit(next=>fn(find(next,w.id),next))
  const prop=(name,key,type='number')=>field(name,o[key],v=>edit(a=>{a[key]=v;if(a.stairs)a.authored=true}),type)
  const hints={
+  Entry:'Click a foundation edge to attach entry stairs. Esc returns to Select.',
   Divide:'Click twice to split across the floor. Confirm or cancel the preview.',
-  Material:'Click a wall face to paint one side. House Wall restores the original.',
-  Prop:'Choose from Library or search. Click a surface to place. R rotates.',Cut:'Select a base floor, then draw the area to remove.',
+  Material:'Click for one face. Shift-click for both sides of the entire wall.',
+  Prop:'Choose from Library or search. Click a surface to place.',Cut:'Select a base floor, then draw the area to remove.',
   Select:'Click an item. Shift-click to select a second.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
   Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.railStart?'Click the same rim to finish the span.':w.railRange?'Click the start of the rail. Follow the rim in drawing order.':'Click a slab edge, cut rim or stair.',
-  Stairs:'Click the foot and top. Ctrl + wheel adjusts rise.',Prop:'Click to place. R rotates the prop.',Light:'Click to place a light above the work plane.',
+  Stairs:'Click the foot and top. Ctrl + wheel adjusts rise.',Prop:'Click to place.',Light:'Click to place a light above the work plane.',
   Section:'Click a cliff to inspect and edit the connected section.',Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set Base. Shift-click a stair through its upper slab.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
  }
  const hint=w.pending?'Review the preview. Confirm applies one edit. Esc cancels.':hints[t]??(brushes.includes(t)?'Drag to paint. Release to apply. Esc cancels.':t==='Road'?'Set Height before each point. Radius is half the road width.':t==='Breakline'?'Draw a path with separate left and right heights.':cat==='Terrain'?'Click the map to apply the selected tool.':w.mode==='Rect'?'Click opposite corners to draw a rectangle.':w.mode==='Circle'?'Click the center, then set the radius.':'Click corners. Enter to finish.')
@@ -59,7 +61,12 @@ export function panel(w){
  if(['Wall','Room','Stairs','Portal','Gable','Shed','Cone','Zone','Teleport','Hazard'].includes(t))html+=num('Rise (ft)','rise')
  if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
  if(t==='Divide')html+='<div class="kw-title">Split floor</div><small>Click two points to define a line across the selected floor. Confirm the preview, then edit either part independently.</small>'+btn('Cancel split',()=>w.choose('Floors','Floor'))
- if(t==='Foundation')html+=toggle('Terrain + 1 ft','autoBase')
+ if(t==='Foundation'){
+  html+=row(num('Height (ft)','foundationHeight'),num('Overhang (ft)','overhang'))
+  if(m.terrain)html+=toggle('Above terrain','autoBase')
+  html+='<small>Draw the wall outline. Height rises from '+(m.terrain&&w.autoBase?'the highest ground sample':'Base')+'. Overhang extends beyond the outline.</small>'
+ }
+ if(t==='Entry')html+='<div class="kw-title">Entry stairs</div>'+row(num('Width','entryWidth'),num('Run','entryRun'))+num('Bottom (ft)','entryBase')+'<small>Click a straight foundation edge. Allow clearance for the landing.</small>'+btn('Cancel attachment',()=>w.choose('Select'))
  if(t==='Wall')html+=row(toggle('Closed loop','closed'))
  if(t==='Wall'&&w.canFinish)html+='<div class="kw-title">New walls · both faces</div>'+materialTiles(w,kit,finishes,'wall')
  if(w.hasSurfaces&&['Floor','Foundation'].includes(t))html+='<div class="kw-title">New '+t.toLowerCase()+'</div>'+materialTiles(w,kit,floors,'floor')
@@ -84,7 +91,7 @@ export function panel(w){
  if(t==='Material'){
   html+=w.canFinish?'<div class="kw-title">Wall finish</div>'+materialTiles(w,kit)+
    btn(icon('swatchbook')+'Browse textures',()=>{w.clearGhost();w.textures=true;w.catalogOpen=true;w.render()})+
-   '<small data-face aria-live="polite">Hover over a wall face</small><small>Door leaves, frames and glass keep their finish.</small>':'<small>Update Kars 3D Support to paint wall faces.</small>'
+   '<small data-face aria-live="polite">Hover over a wall face</small><small>Shift-click paints the whole wall, both sides. Doors, frames and glass keep their finish.</small>':'<small>Update Kars 3D Support to paint wall faces.</small>'
  }
  if(t==='Prop'||w.catalogOpen){
   const catalog=props(w,kit,layout)
@@ -211,17 +218,34 @@ export function panel(w){
    if(w.hasSurfaces&&['Floor','Foundation'].includes(o.kind))html+='<div class="kw-title">Surface</div>'+materialTiles(w,kit,floors,'slab')
    if(o.asset||o.kind==='Wall')html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
    if(!kind&&(o.points||o.mount))html+=select([['','Second selection (Shift)'],...list.filter(([id])=>id!==o.id)],w.second,v=>w.select(v,true))
+   if(o.kind==='Foundation'){
+    const depth=o.depth??.5
+    html+='<div class="kw-title">Foundation</div>'+row(field('Height (ft)',depth,v=>{
+     check(Number.isFinite(v)&&v>=.1&&v<=200,'Use 0.1–200 ft')
+     edit((a,n)=>{transform(n,a.id,0,v-depth,0);a.depth=v})
+     w.y=w.sel.y;w.render()
+    }),field('Overhang (ft)',o.overhang??0,v=>edit(a=>setOverhang(a,v))))
+    html+='<small>Deck at '+o.y.toFixed(2)+' ft. Height keeps the base fixed. Independent walls stay in place.</small>'
+    html+=btn('Attach entry stairs',()=>{
+     w.y=o.y;w.entryBase=o.y-depth;w.entryRun=Math.max(3,Math.ceil(depth*2));w.choose('Floors','Entry')
+    })
+   }
+   if(o.entry){
+    html+='<div class="kw-title">Attached entry</div>'+row(prop('Width','width'),field('Run',o.entry.run,v=>edit(a=>a.entry.run=v)))
+    html+=row(field('Bottom (ft)',o.y,v=>edit(a=>a.y=v)),field('Edge (%)',Math.round(o.entry.fraction*1000)/10,v=>edit(a=>a.entry.fraction=v/100)))
+    html+=btn('Select foundation',()=>w.select(o.entry.foundationId))
+   }
    if(o.kind==='Wall'&&o.closed&&w.vertices?.length===2)html+=row(btn('Preview arc',()=>w.arc()),btn('Other arc',()=>w.arc(true)))
-   if(['Wall','Floor','Room','Foundation','FloorCut'].includes(o.kind)||o.stairs&&o.authored)html+=row(btn('Smooth',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex)))),btn('Sharp',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex,false)))))
+   if(['Wall','Floor','Room','Foundation','FloorCut'].includes(o.kind)||o.stairs&&o.authored&&!o.entry)html+=row(btn('Smooth',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex)))),btn('Sharp',()=>edit(a=>reshape(a,()=>smooth(a,w.vertex,false)))))
    if(o.kind==='Floor'){
     const cuts=m.objects.filter(c=>c.floorOwner===o.id)
     if(cuts.length)html+=btn('Edit cut',()=>w.select(cuts[0].id))
    }
    if(o.kind==='FloorCut')html+=btn('Parent floor',()=>w.select(o.floorOwner))
-   if(o.points&&o.kind!=='Patch')html+=row(btn('Remove point',()=>edit(a=>{if(a.sections)a.sections.splice(Math.min(w.vertex,a.sections.length-1),1);(a.knots??a.points).splice(w.vertex,1);a.bends?.splice(w.vertex,1);a.in?.splice(w.vertex,1);a.out?.splice(w.vertex,1);if(a.stairs){a.authored=true;a.levels?.splice(w.vertex,1);if(a.levels){const base=a.levels[0];a.levels=a.levels.map(h=>h-base)}}})),btn('Straighten',()=>edit(a=>reshape(a,()=>{a.bends=[];a.in=[];a.out=[]}))))
-   if(o.kind==='Wall'||o.stairs||o.roof&&o.kind!=='Patch')html+=prop('Rise','rise')
-   if(o.stairs?.slab)html+=btn('Rail stair opening',()=>w.rim())
-   if(o.stairs)html+=prop('Width','width')+field('Heights',o.levels?.join(',')??'',v=>edit(a=>{a.levels=v?v.split(',').map(Number):null;a.authored=true}),'text')
+   if(o.points&&!o.entry&&o.kind!=='Patch')html+=row(btn('Remove point',()=>edit(a=>{if(a.sections)a.sections.splice(Math.min(w.vertex,a.sections.length-1),1);(a.knots??a.points).splice(w.vertex,1);a.bends?.splice(w.vertex,1);a.in?.splice(w.vertex,1);a.out?.splice(w.vertex,1);if(a.stairs){a.authored=true;a.levels?.splice(w.vertex,1);if(a.levels){const base=a.levels[0];a.levels=a.levels.map(h=>h-base)}}})),btn('Straighten',()=>edit(a=>reshape(a,()=>{a.bends=[];a.in=[];a.out=[]}))))
+   if(o.kind==='Wall'||o.stairs&&!o.entry||o.roof&&o.kind!=='Patch')html+=prop('Rise','rise')
+   if(o.stairs?.slab&&!o.entry)html+=btn('Rail stair opening',()=>w.rim())
+   if(o.stairs&&!o.entry)html+=prop('Width','width')+field('Heights',o.levels?.join(',')??'',v=>edit(a=>{a.levels=v?v.split(',').map(Number):null;a.authored=true}),'text')
    if(o.roof&&!o.roof.cone)html+=btn(find(m,w.second)?.roof?'Join roofs':'Trim by outline',()=>w.roofTrim())
    if(o.kind==='Floor')html+=row(prop('Depth','depth'),btn('Block walk',()=>edit(a=>a.noWalk=!a.noWalk),o.noWalk))
    if(o.kind==='Wall')html+=fold('Wall finishes',['front','back'].map(face=>field(face,'#'+(o[face]??0x897e70).toString(16).padStart(6,'0'),v=>edit(a=>a[face]=parseInt(v.slice(1),16)),'color')).join(''))
@@ -346,7 +370,7 @@ export function panel(w){
  const pane=w.collapsed?'':'<aside class="kw-card kw-panel">'+head+'<div class="kw-scroll"><div class="kw-section kw-modes">'+modes+'</div>'+
   (config?'<div class="kw-section kw-config">'+config+'</div>':'')+
   (html&&!idle?'<div class="kw-section kw-inspect">'+html+'</div>':'')+'</div></aside>'
- const help=w.hideHints?'':'<div class="kw-help">'+icon('computer-mouse')+' '+clean(hint)+(t==='Wall'&&w.mode==='Path'?' · Right-click to step back · First point to close':t==='Prop'?' · F opens catalog':'')+'</div>'
+ const help=w.hideHints?'':'<div class="kw-help">'+icon('computer-mouse')+' '+clean(hint)+(t==='Wall'&&w.mode==='Path'?' · Right-click to step back · First point to close':'')+'</div>'
  html=top+rail+pane+docks+quick+help+bottom+menu+dialog
  const view=cat+'/'+t+(w.pending?'/pending':'')
  const same=el.dataset.view===view

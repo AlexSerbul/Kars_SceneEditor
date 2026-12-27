@@ -1,4 +1,8 @@
-# Kars Scene Editor 0.1.23
+# Kars Scene Editor 0.1.24
+
+Taproom counter sections now meet flush across the cabinet, top, trim and footrail. The existing asset ID, length and placement dimensions are unchanged.
+
+## Kars Scene Editor 0.1.23
 
 Requires 3D Support 0.4.42. Use Stairs → Rail → Trace to follow corners, openings and a chosen stair side with a live preview. Edit points and gaps, or choose Whole edge for one-click placement. Existing rails stay in place. New exact duplicates are rejected.
 

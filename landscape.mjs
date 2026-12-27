@@ -2,6 +2,8 @@ import {gradeRoads,routes} from './roads.mjs'
 import {rock,stone} from './cliffs.mjs'
 import {nearest,contains,check,uid,dist,runs} from './paths.mjs'
 export const brushes=['Raise','Lower','Level','Smooth','Cliff','Slope','Auto']
+export const radialBrush=tool=>['Raise','Lower','Level','Smooth'].includes(tool)
+export const maxStrength=tool=>tool==='Raise'||tool==='Lower'?200:100
 const face=tool=>['Cliff','Slope','Auto'].includes(tool)
 const round=v=>Math.round(v*100)/100
 function init(t){
@@ -40,6 +42,7 @@ export function stroke(t,tool,pts,height,radius,style=stone){
   return
  }
  check(radius>0&&Number.isFinite(radius)&&Number.isFinite(height),'Use a positive brush radius and finite height')
+ const strength=Math.min(maxStrength(tool),Math.max(5,style.brushStrength??100))/100
  const changes=new Map()
  for(const {a,b} of runs({points:[pts[0],...pts]})){
   const segment={points:[a,b]}
@@ -54,7 +57,7 @@ export function stroke(t,tool,pts,height,radius,style=stone){
     const values=[base[i],base[i-t.w-1],base[i+t.w+1],x>0?base[i-1]:null,x<t.w?base[i+1]:null].filter(Number.isFinite)
     value=round(values.reduce((a,b)=>a+b,0)/values.length)
    }else if(tool!=='Level')value=round(base[i]+(tool==='Lower'?-1:1)*height*weight)
-   changes.set(i,{weight,value})
+   changes.set(i,{weight,value:strength===1?value:round(base[i]+(value-base[i])*strength)})
   })
  }
  check(changes.size,'Paint over terrain samples')

@@ -196,5 +196,10 @@ export const zones=new Map([
 ["Mortar and pestle",[["stone","Stone",8619674],["bark","Bark",7487533]]],
 ["Tripod telescope",[["bark","Bark",7487533],["gold","Gold",15510074],["iron","Iron",3818067],["blue","Blue",3173818]]],
 ["Survey parchment",[["oak","Oak",11231799],["linen","Linen",15060894],["bark","Bark",7487533],["gold","Gold",15510074]]],
-["Scrying orb",[["bark","Bark",7487533],["gold","Gold",15510074],["ice","Ice",2600652]]]
+["Scrying orb",[["bark","Bark",7487533],["gold","Gold",15510074],["ice","Ice",2600652]]],
+["Hazel bush",[["stems","Stems",7487533],["foliage","Foliage",6591288],["new-growth","New Growth",6591288]]],
+["Low juniper",[["stems","Stems",7487533],["foliage","Foliage",2322526],["new-growth","New Growth",2322526]]],
+["Wild rose bush",[["stems","Stems",7487533],["foliage","Foliage",6591288],["roses","Roses",12858680],["pollen","Pollen",15510074],["new-growth","New Growth",6591288]]],
+["Amber sumac",[["stems","Stems",7487533],["foliage","Foliage",6591288],["new-growth","New Growth",6591288]]],
+["Boxwood hedge",[["stems","Stems",7487533],["foliage","Foliage",6591288],["new-growth","New Growth",6591288]]]
 ])

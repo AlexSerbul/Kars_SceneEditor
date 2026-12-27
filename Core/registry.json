@@ -195,5 +195,10 @@
   "object-mortar-and-pestle": "objects/study/mortar-and-pestle.glb",
   "object-tripod-telescope": "objects/study/tripod-telescope.glb",
   "object-survey-parchment": "objects/study/survey-parchment.glb",
-  "object-scrying-orb": "objects/study/scrying-orb.glb"
+  "object-scrying-orb": "objects/study/scrying-orb.glb",
+  "object-hazel-bush": "objects/forest/hazel-bush.glb",
+  "object-low-juniper": "objects/forest/low-juniper.glb",
+  "object-wild-rose-bush": "objects/forest/wild-rose-bush.glb",
+  "object-amber-sumac": "objects/forest/amber-sumac.glb",
+  "object-boxwood-hedge": "objects/forest/boxwood-hedge.glb"
 }

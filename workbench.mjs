@@ -15,7 +15,7 @@ import {stone,section} from './cliffs.mjs'
 import {paintFace,uid,dist,lerp,flat,xyz,check,nearest,contains,outline,booleanFloor,wallBoolean,smooth,split,reshape,withoutArc,length,at,runs} from './paths.mjs'
 import {find,all,pos,fixture,wallPreview,propPreview,transform,remove,prepare,fitPillars} from './model.mjs'
 import {instantiate,library} from './prefabs.mjs'
-import {grade,sculpt,brushes,stroke,samplePoint} from './landscape.mjs'
+import {grade,sculpt,brushes,radialBrush,maxStrength,stroke,samplePoint} from './landscape.mjs'
 import {trim,openingGuide} from './roofs.mjs'
 import {draw} from './overlay.mjs'
 import {panel} from './panel.mjs'
@@ -33,7 +33,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{stairStyle:"wood",entryStyle:"stone",roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
+  Object.assign(this,{stairStyle:"wood",entryStyle:"stone",roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,brushStrength:100,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -53,13 +53,27 @@ export class Workbench{
   })
   this.wheel=e=>{
    if(!e.target.matches('#kars3d canvas'))return
-   const step=-Math.sign(e.deltaY)
+   const asset=this.asset,step=-Math.sign(e.deltaY)
+   if(this.category==='Terrain'&&radialBrush(this.tool)&&(e.shiftKey||e.ctrlKey)){
+    e.stopImmediatePropagation();e.preventDefault()
+    const key=e.ctrlKey?'brushStrength':'brush'
+    if(e.ctrlKey)this.brushStrength=Math.min(maxStrength(this.tool),Math.max(5,Math.min(this.brushStrength,maxStrength(this.tool))+step*5))
+    else this.brush=Math.max(.5,this.brush+step*.5)
+    const field=this.el.querySelector('[data-brush="'+key+'"]')
+    if(field)field.value=this[key]
+    const point=this.v.plane(e,this.y)
+    if(point)this.cursor=flat(point)
+    draw(this)
+    return
+   }
    if(e.ctrlKey&&this.tool==='Stairs'){if(this.pts.length)this.rise=Math.max(1,this.rise+step);else this.y+=step}
    else if(e.ctrlKey&&this.tool==='Prop')this.rotation+=5*step
    else if(e.shiftKey&&this.tool==='Prop'&&treeOf(this.asset))Object.assign(this,atHeight(this.asset,Math.min(60,Math.max(.5,feet(this)+step))))
-   else if(e.shiftKey&&this.tool==='Prop')this.scale=Math.max(.1,this.scale+.1*step)
+   else if(e.shiftKey&&this.tool==='Prop')this.scale=Math.max(.1,Number((this.scale+.1*step).toFixed(10)))
    else return
-   e.stopImmediatePropagation();e.preventDefault();this.render()
+   e.stopImmediatePropagation();e.preventDefault()
+   if(this.tool!=='Prop'||asset!==this.asset)return this.render()
+   this.updatePlacement(e.ctrlKey?'rotation':treeOf(asset)?'treeFeet':'scale',e)
   }
   this.gesture=new AbortController()
   const opts={signal:this.gesture.signal,capture:true}
@@ -135,6 +149,15 @@ export class Workbench{
   const levels=this.decks
   const y=(up?levels:levels.reverse()).find(v=>up?v>this.y+.001:v<this.y-.001)??this.y+(up?10:-10)
   this.openDeck(y,this.m.buildHierarchy?.floors.find(f=>f.y===y)?.id)
+ }
+ // Preserve the catalog, hierarchy and floor. Coalesce wheel events with
+ // pointer motion, but keep every increment for an immediate placement.
+ updatePlacement(key,event){
+  const value=key==='treeFeet'?feet(this):this[key]
+  for(const input of this.el.querySelectorAll('[data-pose="'+key+'"],[data-slider="'+key+'"]')){
+   if(input.valueAsNumber!==value)input.value=String(value)
+  }
+  if(event||this.pointer)this.queuePlacement(event??this.pointer)
  }
  render(){
   panel(this)
@@ -275,7 +298,7 @@ export class Workbench{
  beginStroke(e,p){
   this.endStroke()
   const abort=new AbortController(),opts={capture:true,signal:abort.signal}
-  const {tool,height,brush}=this,points=[p]
+  const {tool,height}=this,points=[p]
   this.paint={abort,points}
   const cancel=()=>{this.endStroke();draw(this)}
   const move=ev=>{
@@ -288,7 +311,7 @@ export class Workbench{
    this.cursor=next
    if(ev.type==='pointerup'){
     this.endStroke()
-    try{this.edit(m=>stroke(m.terrain,tool,points,height,brush,this))}
+    try{this.edit(m=>stroke(m.terrain,tool,points,height,this.brush,this))}
     catch(err){draw(this);this.note(err.message)}
    }else draw(this)
   }

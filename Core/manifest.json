@@ -1089,8 +1089,8 @@
         }
       ],
       "file": "objects/tavern/taproom-counter.glb",
-      "sha256": "f2b2938eac076cdc8201545c53c59b534871772a2b0ad5f2f6a64bdbdb86d0f0",
-      "bytes": 442836
+      "sha256": "fa5ba4c281e843e1f7f2db139f502ad092872f6fd2d99142877b702308c4e94f",
+      "bytes": 442840
     },
     {
       "id": "kars-scene-editor:object-ale-barrel",
@@ -10769,23 +10769,26 @@
       "category": "village",
       "tags": [
         "village",
-        "square"
+        "square",
+        "water",
+        "bucket",
+        "stone"
       ],
       "mount": "ground",
       "visualOnly": true,
       "lightSource": false,
       "fire": [],
       "physicalSizeFeetXYZ": [
-        4.699999999999999,
+        4.700000000000001,
         6.67,
         4.0
       ],
       "sizeFeetXYZ": [
-        4.699999999999999,
+        4.7,
         6.67,
-        4.0
+        4
       ],
-      "triangles": 480,
+      "triangles": 5504,
       "channels": [
         {
           "id": "bark",
@@ -10793,7 +10796,7 @@
           "slot": 0,
           "pigment": "bark",
           "defaultColor": "#72402d",
-          "triangles": 56
+          "triangles": 728
         },
         {
           "id": "oak",
@@ -10801,7 +10804,7 @@
           "slot": 1,
           "pigment": "oak",
           "defaultColor": "#ab6237",
-          "triangles": 144
+          "triangles": 504
         },
         {
           "id": "stone",
@@ -10809,7 +10812,7 @@
           "slot": 2,
           "pigment": "stone",
           "defaultColor": "#83869a",
-          "triangles": 124
+          "triangles": 1820
         },
         {
           "id": "linen",
@@ -10817,7 +10820,7 @@
           "slot": 3,
           "pigment": "linen",
           "defaultColor": "#e5cf9e",
-          "triangles": 36
+          "triangles": 660
         },
         {
           "id": "clay",
@@ -10825,12 +10828,12 @@
           "slot": 4,
           "pigment": "clay",
           "defaultColor": "#d05b33",
-          "triangles": 120
+          "triangles": 1792
         }
       ],
       "file": "objects/village/covered-well.glb",
-      "sha256": "4450254137d06bf3fe8c01040dcaecabbe03209096bc5c843b4bb87f874c1ab1",
-      "bytes": 284068
+      "sha256": "4b5904f0c1640a210dc68c2d288dcdbd24bd2c6562f8c03b877ef969351af1bd",
+      "bytes": 710016
     },
     {
       "id": "kars-scene-editor:object-crossroads-sign",
@@ -11849,6 +11852,307 @@
       "file": "objects/study/scrying-orb.glb",
       "sha256": "e04953cda9c2187cf2771a966667d72e5224c160c42b1343ee116ecc8572c5a4",
       "bytes": 179524
+    },
+    {
+      "id": "kars-scene-editor:object-hazel-bush",
+      "label": "Hazel bush",
+      "category": "forest",
+      "tags": [
+        "bush",
+        "bushes",
+        "shrub",
+        "shrubs",
+        "woodland",
+        "green"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.4,
+        4.6,
+        4.3
+      ],
+      "sizeFeetXYZ": [
+        5.4,
+        4.6,
+        4.3
+      ],
+      "triangles": 600,
+      "channels": [
+        {
+          "id": "stems",
+          "label": "Stems",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 200
+        },
+        {
+          "id": "foliage",
+          "label": "Foliage",
+          "slot": 1,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 320
+        },
+        {
+          "id": "new-growth",
+          "label": "New Growth",
+          "slot": 2,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 80
+        }
+      ],
+      "file": "objects/forest/hazel-bush.glb",
+      "sha256": "4b0c164d100d1d617cb082146ff23b5def05ecee95b58c8524dc40f405fa259a",
+      "bytes": 857200
+    },
+    {
+      "id": "kars-scene-editor:object-low-juniper",
+      "label": "Low juniper",
+      "category": "forest",
+      "tags": [
+        "bush",
+        "bushes",
+        "shrub",
+        "shrubs",
+        "pine",
+        "evergreen"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.7,
+        1.65,
+        3.3000000000000003
+      ],
+      "sizeFeetXYZ": [
+        4.7,
+        1.65,
+        3.3
+      ],
+      "triangles": 600,
+      "channels": [
+        {
+          "id": "stems",
+          "label": "Stems",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 200
+        },
+        {
+          "id": "foliage",
+          "label": "Foliage",
+          "slot": 1,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 320
+        },
+        {
+          "id": "new-growth",
+          "label": "New Growth",
+          "slot": 2,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 80
+        }
+      ],
+      "file": "objects/forest/low-juniper.glb",
+      "sha256": "09ed5ef047369758ac01cc58fdbe2cf57af4348624d6cd043e575d77eaa44405",
+      "bytes": 898728
+    },
+    {
+      "id": "kars-scene-editor:object-wild-rose-bush",
+      "label": "Wild rose bush",
+      "category": "forest",
+      "tags": [
+        "bush",
+        "bushes",
+        "shrub",
+        "shrubs",
+        "pink",
+        "flowers"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.9,
+        3.2,
+        3.3
+      ],
+      "sizeFeetXYZ": [
+        3.9,
+        3.2,
+        3.3
+      ],
+      "triangles": 4280,
+      "channels": [
+        {
+          "id": "stems",
+          "label": "Stems",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 440
+        },
+        {
+          "id": "foliage",
+          "label": "Foliage",
+          "slot": 1,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 384
+        },
+        {
+          "id": "roses",
+          "label": "Roses",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 2800
+        },
+        {
+          "id": "pollen",
+          "label": "Pollen",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 560
+        },
+        {
+          "id": "new-growth",
+          "label": "New Growth",
+          "slot": 4,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 96
+        }
+      ],
+      "file": "objects/forest/wild-rose-bush.glb",
+      "sha256": "ede454336b536f398a672fe520568fd899846dad39a3fb2306c29d9ccfd6cba6",
+      "bytes": 1277868
+    },
+    {
+      "id": "kars-scene-editor:object-amber-sumac",
+      "label": "Amber sumac",
+      "category": "forest",
+      "tags": [
+        "bush",
+        "bushes",
+        "shrub",
+        "shrubs",
+        "autumn",
+        "orange"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.1,
+        5.4,
+        3.5999999999999996
+      ],
+      "sizeFeetXYZ": [
+        4.1,
+        5.4,
+        3.6
+      ],
+      "triangles": 600,
+      "channels": [
+        {
+          "id": "stems",
+          "label": "Stems",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 200
+        },
+        {
+          "id": "foliage",
+          "label": "Foliage",
+          "slot": 1,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 320
+        },
+        {
+          "id": "new-growth",
+          "label": "New Growth",
+          "slot": 2,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 80
+        }
+      ],
+      "file": "objects/forest/amber-sumac.glb",
+      "sha256": "918d568bb25e2bf8845b1c15603347df212043f46df45c0faf9f6ab9b3ad6ad2",
+      "bytes": 834800
+    },
+    {
+      "id": "kars-scene-editor:object-boxwood-hedge",
+      "label": "Boxwood hedge",
+      "category": "forest",
+      "tags": [
+        "bush",
+        "bushes",
+        "shrub",
+        "shrubs",
+        "garden",
+        "hedge"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.0,
+        3.3,
+        2.55
+      ],
+      "sizeFeetXYZ": [
+        5,
+        3.3,
+        2.55
+      ],
+      "triangles": 1440,
+      "channels": [
+        {
+          "id": "stems",
+          "label": "Stems",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 200
+        },
+        {
+          "id": "foliage",
+          "label": "Foliage",
+          "slot": 1,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 992
+        },
+        {
+          "id": "new-growth",
+          "label": "New Growth",
+          "slot": 2,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 248
+        }
+      ],
+      "file": "objects/forest/boxwood-hedge.glb",
+      "sha256": "79c1ee0faa6da3f5f175409e75fcd4c1821cb7bc6e18474440b841d4916419be",
+      "bytes": 833040
     }
   ]
 }

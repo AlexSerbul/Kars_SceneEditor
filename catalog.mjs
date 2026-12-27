@@ -22,6 +22,7 @@ const catalog={
  Railing:'Fittings railings rails banisters stairs balcony',Light:'Fittings lights lamps lighting'
 }
 for(const o of props.values())catalog[o.label]=[o.category[0].toUpperCase()+o.category.slice(1),o.mount,...o.tags].join(' ')
+for(const o of props.values())if(o.tags.includes('bush'))catalog[o.label]='Bushes forest shrub shrubs foliage '+catalog[o.label]
 for(const [old,name] of replacements){
  if(!Object.hasOwn(catalog,name))throw Error('Missing Core prop '+name)
  catalog[name]+=' '+old+' '+catalog[old]

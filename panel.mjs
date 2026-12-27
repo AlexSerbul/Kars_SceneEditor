@@ -9,7 +9,7 @@ import {feet,treeOf,placeHeight} from './trees.mjs'
 import {materialTiles,finishes,floors,grounds,roofTiles} from './materials.mjs'
 import {applySection,splitSection} from './cliffs.mjs'
 import {workspace,props} from './workspace.mjs'
-import {sculpt,grade,brushes,bake,changeSamples,maxGrade} from './landscape.mjs'
+import {sculpt,grade,brushes,radialBrush,maxStrength,bake,changeSamples,maxGrade} from './landscape.mjs'
 import {library,capture,remember,forget} from './prefabs.mjs'
 import {tools} from './workbench.mjs'
 import {all,find,pos,remove,transform,joinRails} from './model.mjs'
@@ -62,7 +62,11 @@ export function panel(w){
   if(!Number.isFinite(inches)||inches<0||inches>360){w.render();w.note('Use an overhang of 0–360 inches');return}
   set(inches/12)
  }).replace('step="any"','min="0" max="360" step="1"')
- const num=(label,key)=>field(label,w[key],v=>{w[key]=v;w.render()})
+ const num=(label,key)=>{
+  const pose=w.tool==='Prop'&&(key==='scale'||key==='rotation')
+  const input=field(label,w[key],v=>{w[key]=v;pose?w.updatePlacement(key):w.render()})
+  return pose?input.replace('<input ','<input data-pose="'+key+'" '):input
+ }
  const select=(items,current,fn)=>'<select data-set="'+action(e=>fn(e.value))+'">'+items.map(a=>{
   const [value,label]=Array.isArray(a)?a:[a,a]
   return '<option value="'+clean(value)+'" '+(value===current?'selected':'')+'>'+clean(label)+'</option>'
@@ -175,7 +179,14 @@ export function panel(w){
  if(cat==='Zones')html+=select(['Box','Cylinder','Sphere'],w.zone,v=>{w.zone=v;w.render()})
  if(cat==='Terrain'&&m.terrain){
   html+=select(['Terrain','Sample','Samples','Raise','Lower','Level','Smooth','Shelf',['Road','Road grade only'],'Breakline','Cliff','Slope','Auto','Section'],t,k=>w.choose('Terrain',k))
-  if(!['Cliff','Slope','Auto','Section','Terrain','Sample','Samples'].includes(t))html+=row(num(t==='Breakline'?'Left':'Height','height'),t==='Shelf'?'':num('Radius','brush'))
+  if(radialBrush(t)){
+   const setting=(label,key,min,max,step)=>field(label,Math.min(max,w[key]),value=>{
+    w[key]=Math.min(max,Math.max(min,value));w.render()
+   }).replace('step="any"','data-brush="'+key+'" min="'+min+'" step="'+step+'"'+(Number.isFinite(max)?' max="'+max+'"':''))
+   if(t!=='Smooth')html+=num(t==='Level'?'Target height (ft)':'Height (ft)','height')
+   html+=row(setting('Radius (ft)','brush',.5,Infinity,.5),setting('Strength (%)','brushStrength',5,maxStrength(t),5))
+   html+='<small>Shift + wheel adjusts radius. Ctrl + wheel adjusts strength.</small>'
+  }else if(!['Cliff','Slope','Auto','Section','Terrain','Sample','Samples'].includes(t))html+=row(num(t==='Breakline'?'Left':'Height','height'),t==='Shelf'?'':num('Radius','brush'))
   if(t==='Samples'){
    html+=row(toggle('1 ft','fine'),num('Height','height'))
    html+='<div class="kw-hint">'+w.samples.length+' selected · '+(w.fine?1:5)+' ft spacing</div>'
@@ -538,5 +549,5 @@ export function panel(w){
   if(e.key==='Enter'&&!w.textures){e.preventDefault();w.lockTag()}
   if(e.key==='Escape'){w.catalogOpen=false;w.render()}
  }
- el.onchange=e=>{const f=e.target;if(f.dataset.slider==="treeFeet"){placeHeight(w,Number(f.value));return}if(f.dataset.slider){w[f.dataset.slider]=Number(f.value);w.render();return}if(f.dataset.set!=null&&!w.publishing)run(()=>actions[f.dataset.set](f))}
+ el.onchange=e=>{const f=e.target;if(f.dataset.slider==="treeFeet"){placeHeight(w,Number(f.value));return}if(f.dataset.slider){w[f.dataset.slider]=Number(f.value);if(w.tool==="Prop")w.updatePlacement(f.dataset.slider);else w.render();return}if(f.dataset.set!=null&&!w.publishing)run(()=>actions[f.dataset.set](f))}
 }

@@ -123,8 +123,8 @@ async function toggle(){
 Hooks.once('ready',()=>{
  if(game.release.generation!==14)return
  const runtime=game.modules.get(support)
- if(!runtime?.active||!compatible(runtime.api)||foundry.utils.isNewerVersion('0.4.47',runtime.version)){
-  if(game.user.isGM)ui.notifications.warn('Kars Scene Editor requires Kars 3D Support 0.4.47 or later with the expanded prop catalog. Check module versions and reload.')
+ if(!runtime?.active||!compatible(runtime.api)||foundry.utils.isNewerVersion('0.4.48',runtime.version)){
+  if(game.user.isGM)ui.notifications.warn('Kars Scene Editor requires Kars 3D Support 0.4.48 or later with the expanded prop catalog. Check module versions and reload.')
   return
  }
  api=runtime.api

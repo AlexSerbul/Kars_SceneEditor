@@ -184,8 +184,7 @@ export function props(w,kit,layout){
  const locked=w.lockedTags??=[]
  const {groups,suggestion,results:found}=libraryView(w.query,locked,!w.byPack,w.alpha)
  const assets=new Set(w.m.fixtures.map(f=>paletteName(f.asset)))
- const openings=w.m.objects.flatMap(a=>a.openings??[])
- const results=w.usedOnly?found.filter(e=>assets.has(e.name)||openings.some(op=>!!op.arch===e.arched&&(op.window?'Window':op.leaf?'Single door':op.width>=10?'Big doorway':'Doorway')===e.name)):found
+ const results=w.usedOnly?found.filter(e=>assets.has(e.name)):found
  const pool=libraryView().results
  const read=key=>{try{const arr=JSON.parse(localStorage.getItem(key));if(Array.isArray(arr))return arr}catch{}return []}
  const known=a=>pool.some(p=>p.name===paletteName(a?.asset))

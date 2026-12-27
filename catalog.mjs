@@ -19,8 +19,6 @@ const catalog={
  Chest:'Furniture chests boxes storage',Shelf:'Furniture shelves bookshelf bookcase storage',
  Torch:'Fittings torches lights lighting wall','Dining set':'Furniture tables dining chairs group',
  'Round pillar':'Pillar pillars columns supports round circular','Square pillar':'Pillar pillars columns supports square',
- Doorway:'Openings doorways doors portals frames wall square arched',Window:'Openings windows frames wall square arched',
- 'Single door':'Fittings doors leaves hinge doorway wall square arched','Big doorway':'Openings large wide double doorways doors portals wall square arched',
  Railing:'Fittings railings rails banisters stairs balcony',Light:'Fittings lights lamps lighting'
 }
 for(const o of props.values())catalog[o.label]=[o.category[0].toUpperCase()+o.category.slice(1),o.mount,...o.tags].join(' ')
@@ -36,7 +34,7 @@ export function matches(query=''){
   return terms.every(term=>tags.some(tag=>tag.startsWith(term)))
  })
 }
-const glyphs=['utensils','circle','square','door-open','window-maximize','door-closed','archway','grip-lines-vertical','lightbulb']
+const glyphs=['utensils','circle','square','grip-lines-vertical','lightbulb']
 const entries=Object.entries(catalog).flatMap(([name,words],i)=>{
  const type=words.split(' ')[0],arch=type==='Openings'
  return (arch?[false,true]:[false]).map(arched=>{

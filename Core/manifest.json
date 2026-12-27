@@ -6307,6 +6307,5548 @@
       "file": "objects/castle/square-column.glb",
       "sha256": "a38c0edbbd86c2682671b5f485c78d2688aae86d56b2ae8045776a9ebec9380d",
       "bytes": 135816
+    },
+    {
+      "id": "kars-scene-editor:object-inn-armchair",
+      "label": "Inn armchair",
+      "category": "tavern",
+      "tags": [
+        "seat",
+        "lounge",
+        "padded",
+        "furniture"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.200000047683716,
+        3.75,
+        2.0999999046325684
+      ],
+      "sizeFeetXYZ": [
+        2.200000047683716,
+        3.75,
+        2.0999999046325684
+      ],
+      "triangles": 568,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 224
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 128
+        },
+        {
+          "id": "cushion",
+          "label": "Cushion",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 108
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "slot": 3,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 108
+        }
+      ],
+      "file": "objects/tavern/inn-armchair.glb",
+      "sha256": "5200af9dde52a84d0c5fa9936e1e12141e22bd0d35e0e85d35f60e8f5a7bfbb4",
+      "bytes": 263808
+    },
+    {
+      "id": "kars-scene-editor:object-apothecary-drawers",
+      "label": "Apothecary drawers",
+      "category": "tavern",
+      "tags": [
+        "storage",
+        "cabinet",
+        "dresser",
+        "furniture"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.0,
+        3.0,
+        2.35
+      ],
+      "sizeFeetXYZ": [
+        4.0,
+        3.0,
+        2.35
+      ],
+      "triangles": 528,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 156
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 12
+        },
+        {
+          "id": "drawers",
+          "label": "Drawers",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 168
+        },
+        {
+          "id": "pulls",
+          "label": "Pulls",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 192
+        }
+      ],
+      "file": "objects/tavern/apothecary-drawers.glb",
+      "sha256": "a1457c7cf7476f9d07449b8252cd9943aa77cf5822e9c03e52bfae7d8d94f9df",
+      "bytes": 328548
+    },
+    {
+      "id": "kars-scene-editor:object-round-pedestal-table",
+      "label": "Round pedestal table",
+      "category": "tavern",
+      "tags": [
+        "dining",
+        "furniture"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.4,
+        2.6999999999999997,
+        3.4
+      ],
+      "sizeFeetXYZ": [
+        3.4,
+        2.6999999999999997,
+        3.4
+      ],
+      "triangles": 416,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 220
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 44
+        },
+        {
+          "id": "top",
+          "label": "Top",
+          "slot": 3,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 92
+        }
+      ],
+      "file": "objects/tavern/round-pedestal-table.glb",
+      "sha256": "4b580b547371699211c8fc59cae082cd1fc9b2f37d3631754f654224ca4c88fc",
+      "bytes": 322936
+    },
+    {
+      "id": "kars-scene-editor:object-scarlet-hall-runner",
+      "label": "Scarlet hall runner",
+      "category": "tavern",
+      "tags": [
+        "floor-decor",
+        "carpet",
+        "rug"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.0,
+        0.018,
+        8.0
+      ],
+      "sizeFeetXYZ": [
+        3.0,
+        0.018,
+        8.0
+      ],
+      "triangles": 60,
+      "channels": [
+        {
+          "id": "cloth",
+          "label": "Cloth",
+          "slot": 0,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 12
+        },
+        {
+          "id": "edge",
+          "label": "Edge",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 48
+        }
+      ],
+      "file": "objects/tavern/scarlet-hall-runner.glb",
+      "sha256": "7f6097f99dfae9a3d1a0d251094277c7105b5e0ef01cc5b3eb90468f082b2a30",
+      "bytes": 47852
+    },
+    {
+      "id": "kars-scene-editor:object-ring-toss-rack",
+      "label": "Ring toss rack",
+      "category": "tavern",
+      "tags": [
+        "games",
+        "hooks"
+      ],
+      "mount": "wall",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.3153613792007666,
+        0.6930000000000001,
+        0.523
+      ],
+      "sizeFeetXYZ": [
+        3.3153613792007666,
+        0.6930000000000001,
+        0.523
+      ],
+      "triangles": 708,
+      "channels": [
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 0,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 540
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 140
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/tavern/ring-toss-rack.glb",
+      "sha256": "62dfd9e41c4e2ac6ceae5fdf125b8e2d34821a7fbeee4c3934c900a9ba7884d2",
+      "bytes": 174236
+    },
+    {
+      "id": "kars-scene-editor:object-bar-corner-block",
+      "label": "Bar corner block",
+      "category": "tavern",
+      "tags": [
+        "modular",
+        "square",
+        "counter"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.26,
+        3.37,
+        2.26
+      ],
+      "sizeFeetXYZ": [
+        2.26,
+        3.37,
+        2.26
+      ],
+      "triangles": 96,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 12
+        },
+        {
+          "id": "top",
+          "label": "Top",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 12
+        },
+        {
+          "id": "panels",
+          "label": "Panels",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 48
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 24
+        }
+      ],
+      "file": "objects/tavern/bar-corner-block.glb",
+      "sha256": "db047ae03c8e538e71e77a7f124b046ae41f15b5b19a5a3dad4217b7acee5287",
+      "bytes": 298436
+    },
+    {
+      "id": "kars-scene-editor:object-serving-island",
+      "label": "Serving island",
+      "category": "tavern",
+      "tags": [
+        "modular",
+        "counter",
+        "kitchen"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        6.0,
+        3.37,
+        2.26
+      ],
+      "sizeFeetXYZ": [
+        6.0,
+        3.37,
+        2.26
+      ],
+      "triangles": 192,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 12
+        },
+        {
+          "id": "top",
+          "label": "Top",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 12
+        },
+        {
+          "id": "panels",
+          "label": "Panels",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 24
+        }
+      ],
+      "file": "objects/tavern/serving-island.glb",
+      "sha256": "5826a9d6d4b3748db18d97e69c737c6f9b8f7bb888452ad3004c0ac9e1f1147d",
+      "bytes": 307464
+    },
+    {
+      "id": "kars-scene-editor:object-cobalt-pitcher",
+      "label": "Cobalt pitcher",
+      "category": "tavern",
+      "tags": [
+        "water",
+        "ceramic",
+        "jug"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.2455,
+        1.06,
+        1.033423586912733
+      ],
+      "sizeFeetXYZ": [
+        1.2455,
+        1.06,
+        1.033423586912733
+      ],
+      "triangles": 392,
+      "channels": [
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 0,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 392
+        }
+      ],
+      "file": "objects/tavern/cobalt-pitcher.glb",
+      "sha256": "7d9df6d3f5ee3c4f3a71268773a66497d7960bd89999c4f5a684f5d227a7b3c0",
+      "bytes": 59648
+    },
+    {
+      "id": "kars-scene-editor:object-goblet-service",
+      "label": "Goblet service",
+      "category": "tavern",
+      "tags": [
+        "wine",
+        "tray",
+        "cups"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.48,
+        0.5876,
+        1.48
+      ],
+      "sizeFeetXYZ": [
+        1.48,
+        0.5876,
+        1.48
+      ],
+      "triangles": 876,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 60
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 708
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 108
+        }
+      ],
+      "file": "objects/tavern/goblet-service.glb",
+      "sha256": "4cc14b5eaff24ec41f5df2fa8ca50233ced8296b8ca09d840be8fce761540487",
+      "bytes": 178256
+    },
+    {
+      "id": "kars-scene-editor:object-seasoning-cruet",
+      "label": "Seasoning cruet",
+      "category": "tavern",
+      "tags": [
+        "salt",
+        "pepper"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.0,
+        0.62,
+        0.51
+      ],
+      "sizeFeetXYZ": [
+        1.0,
+        0.62,
+        0.51
+      ],
+      "triangles": 244,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 100
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 72
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 36
+        },
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 3,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 36
+        }
+      ],
+      "file": "objects/tavern/seasoning-cruet.glb",
+      "sha256": "043e566e784ca046137364e3e06eecbacd7471f925ae552ec6e97878d242a5fa",
+      "bytes": 232180
+    },
+    {
+      "id": "kars-scene-editor:object-dice-tray",
+      "label": "Dice tray",
+      "category": "tavern",
+      "tags": [
+        "game",
+        "gambling"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.6,
+        0.294,
+        1.25
+      ],
+      "sizeFeetXYZ": [
+        1.6,
+        0.294,
+        1.25
+      ],
+      "triangles": 808,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 28
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 576
+        },
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 2,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 84
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 3,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 120
+        }
+      ],
+      "file": "objects/tavern/dice-tray.glb",
+      "sha256": "3b30d40a00cb0dc543acf5d1e84dce169fa7794d2625d05e5909cbd8220f0fc5",
+      "bytes": 201644
+    },
+    {
+      "id": "kars-scene-editor:object-supper-plates",
+      "label": "Supper plates",
+      "category": "tavern",
+      "tags": [
+        "crockery",
+        "stack"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.02,
+        0.4164544826719044,
+        1.02
+      ],
+      "sizeFeetXYZ": [
+        1.02,
+        0.4164544826719044,
+        1.02
+      ],
+      "triangles": 1512,
+      "channels": [
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 0,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 360
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 1,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 1152
+        }
+      ],
+      "file": "objects/tavern/supper-plates.glb",
+      "sha256": "494627d5c041c5c87881391b513211eee13c45134f81aa6a1e4b7b608cf856ae",
+      "bytes": 180316
+    },
+    {
+      "id": "kars-scene-editor:object-cheese-board",
+      "label": "Cheese board",
+      "category": "tavern",
+      "tags": [
+        "dairy",
+        "food"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.1,
+        0.6,
+        1.24
+      ],
+      "sizeFeetXYZ": [
+        2.1,
+        0.6,
+        1.24
+      ],
+      "triangles": 156,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 28
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 44
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 2,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 84
+        }
+      ],
+      "file": "objects/tavern/cheese-board.glb",
+      "sha256": "5fa1531eb97d40476456c4c26053857c9ecfc905691a9bc9a7553711e70f303b",
+      "bytes": 146356
+    },
+    {
+      "id": "kars-scene-editor:object-draughts-board",
+      "label": "Draughts board",
+      "category": "tavern",
+      "tags": [
+        "checkers",
+        "game"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.6,
+        0.21000000000000002,
+        1.9
+      ],
+      "sizeFeetXYZ": [
+        2.6,
+        0.21000000000000002,
+        1.9
+      ],
+      "triangles": 700,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 28
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 384
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 144
+        },
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 3,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 144
+        }
+      ],
+      "file": "objects/tavern/draughts-board.glb",
+      "sha256": "5c57b89053905211ebe1757cbc61ac0d8522794b5a03ddffea6c7a9c5c8c653b",
+      "bytes": 276768
+    },
+    {
+      "id": "kars-scene-editor:object-orchard-platter",
+      "label": "Orchard platter",
+      "category": "tavern",
+      "tags": [
+        "apples",
+        "fruit"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.72,
+        0.9361200600643182,
+        1.72
+      ],
+      "sizeFeetXYZ": [
+        1.72,
+        0.9361200600643182,
+        1.72
+      ],
+      "triangles": 1192,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 276
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 192
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 300
+        },
+        {
+          "id": "moss",
+          "label": "Moss",
+          "slot": 3,
+          "pigment": "moss",
+          "defaultColor": "#a3ad43",
+          "triangles": 328
+        },
+        {
+          "id": "leaf",
+          "label": "Leaf",
+          "slot": 4,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 96
+        }
+      ],
+      "file": "objects/tavern/orchard-platter.glb",
+      "sha256": "51a6e522299a18c7d29c133f38ac5ef05f916f21e1b2e8dfd327eeb4e48501ad",
+      "bytes": 269136
+    },
+    {
+      "id": "kars-scene-editor:object-velvet-settee",
+      "label": "Velvet settee",
+      "category": "house",
+      "tags": [
+        "seat",
+        "sofa",
+        "couch"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.01,
+        3.2099999737739564,
+        2.25
+      ],
+      "sizeFeetXYZ": [
+        5.01,
+        3.2099999737739564,
+        2.25
+      ],
+      "triangles": 720,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 156
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 132
+        },
+        {
+          "id": "jade",
+          "label": "Jade",
+          "slot": 2,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 108
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "slot": 3,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 324
+        }
+      ],
+      "file": "objects/house/velvet-settee.glb",
+      "sha256": "e3e741f6dc03cb81e2cf959ae0a5e2a7299a5617a9399742866b1073fd944b61",
+      "bytes": 280756
+    },
+    {
+      "id": "kars-scene-editor:object-footstool",
+      "label": "Footstool",
+      "category": "house",
+      "tags": [
+        "seat",
+        "ottoman"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.01,
+        1.1999999952316283,
+        1.59
+      ],
+      "sizeFeetXYZ": [
+        2.01,
+        1.1999999952316283,
+        1.59
+      ],
+      "triangles": 248,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 112
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 1,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 108
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/house/footstool.glb",
+      "sha256": "5c29fbaba85fe6d3798a08a9bf27159eda42db079e12ca00c27ec28982a23a5b",
+      "bytes": 152212
+    },
+    {
+      "id": "kars-scene-editor:object-washstand",
+      "label": "Washstand",
+      "category": "house",
+      "tags": [
+        "basin",
+        "sink"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.6,
+        3.102810231233895,
+        1.991
+      ],
+      "sizeFeetXYZ": [
+        3.6,
+        3.102810231233895,
+        1.991
+      ],
+      "triangles": 324,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 112
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 48
+        },
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 2,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 164
+        }
+      ],
+      "file": "objects/house/washstand.glb",
+      "sha256": "a7af090b29fc1e2242847bf94039741630f00a9c615bb72e48fcb61d7c5dbff6",
+      "bytes": 224516
+    },
+    {
+      "id": "kars-scene-editor:object-hat-tree",
+      "label": "Hat tree",
+      "category": "house",
+      "tags": [
+        "coat",
+        "rack"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.7452649667303883,
+        6.08,
+        1.5485095719678417
+      ],
+      "sizeFeetXYZ": [
+        1.7452649667303883,
+        6.08,
+        1.5485095719678417
+      ],
+      "triangles": 276,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 204
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 36
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 36
+        }
+      ],
+      "file": "objects/house/hat-tree.glb",
+      "sha256": "6759bb9af0b83a2a097d69c3e0ad0e8aa79e78c6ba8714ada93a0d551e8db22c",
+      "bytes": 220080
+    },
+    {
+      "id": "kars-scene-editor:object-privacy-screen",
+      "label": "Privacy screen",
+      "category": "house",
+      "tags": [
+        "divider",
+        "folding"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.680000000000001,
+        5.46,
+        1.0
+      ],
+      "sizeFeetXYZ": [
+        4.680000000000001,
+        5.46,
+        1.0
+      ],
+      "triangles": 560,
+      "channels": [
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 0,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 84
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 168
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 252
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 3,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/house/privacy-screen.glb",
+      "sha256": "a27103e27d41b5d02c4aaba95496c2a0a800fabfefc75b0fb43eb377d9c70010",
+      "bytes": 264188
+    },
+    {
+      "id": "kars-scene-editor:object-vanity-mirror",
+      "label": "Vanity mirror",
+      "category": "house",
+      "tags": [
+        "wall",
+        "glass"
+      ],
+      "mount": "wall",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.3,
+        3.2800000000000002,
+        0.22
+      ],
+      "sizeFeetXYZ": [
+        2.3,
+        3.2800000000000002,
+        0.22
+      ],
+      "triangles": 140,
+      "channels": [
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 0,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 28
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 56
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/house/vanity-mirror.glb",
+      "sha256": "cacd824c13f5a610771619e030a298f932ce5243d1347cdcc86d26667f5a5bf1",
+      "bytes": 147584
+    },
+    {
+      "id": "kars-scene-editor:object-key-cabinet",
+      "label": "Key cabinet",
+      "category": "house",
+      "tags": [
+        "wall",
+        "storage"
+      ],
+      "mount": "wall",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.08,
+        2.259999990463257,
+        0.5149999982118607
+      ],
+      "sizeFeetXYZ": [
+        3.08,
+        2.259999990463257,
+        0.5149999982118607
+      ],
+      "triangles": 960,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 100
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 140
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 720
+        }
+      ],
+      "file": "objects/house/key-cabinet.glb",
+      "sha256": "db66a39f0b147ab3d9c8c3d16fe1c2dfd765c3c579986103511efcfed83c0993",
+      "bytes": 255164
+    },
+    {
+      "id": "kars-scene-editor:object-oak-cradle",
+      "label": "Oak cradle",
+      "category": "house",
+      "tags": [
+        "nursery",
+        "crib"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.08,
+        2.0,
+        2.1
+      ],
+      "sizeFeetXYZ": [
+        3.08,
+        2.0,
+        2.1
+      ],
+      "triangles": 352,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 132
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 112
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 2,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 108
+        }
+      ],
+      "file": "objects/house/oak-cradle.glb",
+      "sha256": "556190d0a1d97caf85c85f521fad0f9f5372d17c9deedb75bc31f6d71ac8f02f",
+      "bytes": 228620
+    },
+    {
+      "id": "kars-scene-editor:object-bath-tub",
+      "label": "Bath tub",
+      "category": "house",
+      "tags": [
+        "wood",
+        "wash"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.8404000000000003,
+        2.0305403625519527,
+        3.8404000000000003
+      ],
+      "sizeFeetXYZ": [
+        3.8404000000000003,
+        2.0305403625519527,
+        3.8404000000000003
+      ],
+      "triangles": 720,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 84
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 384
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "slot": 3,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 192
+        }
+      ],
+      "file": "objects/house/bath-tub.glb",
+      "sha256": "9a09ccec7af33c5791b47630eb72063908b1701284801f31c7865cfc7d949f4c",
+      "bytes": 332600
+    },
+    {
+      "id": "kars-scene-editor:object-spinning-wheel",
+      "label": "Spinning wheel",
+      "category": "house",
+      "tags": [
+        "wool",
+        "craft"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.700000047683716,
+        3.1858504421108056,
+        1.340000033378601
+      ],
+      "sizeFeetXYZ": [
+        3.700000047683716,
+        3.1858504421108056,
+        1.340000033378601
+      ],
+      "triangles": 648,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 332
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 192
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 88
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 3,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 36
+        }
+      ],
+      "file": "objects/house/spinning-wheel.glb",
+      "sha256": "87e2796945ddd727c89cf1debccae24157ce776b505e0a7fbac4b91cc3c4c8aa",
+      "bytes": 264260
+    },
+    {
+      "id": "kars-scene-editor:object-weaving-loom",
+      "label": "Weaving loom",
+      "category": "house",
+      "tags": [
+        "textile",
+        "craft"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.85,
+        5.25,
+        2.0
+      ],
+      "sizeFeetXYZ": [
+        3.85,
+        5.25,
+        2.0
+      ],
+      "triangles": 528,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 172
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 56
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 44
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 3,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 256
+        }
+      ],
+      "file": "objects/house/weaving-loom.glb",
+      "sha256": "73e40a06801d6b29182d6885026a854721c75ffacbdc5dc559f902bf011a3e80",
+      "bytes": 262592
+    },
+    {
+      "id": "kars-scene-editor:object-laundry-hamper",
+      "label": "Laundry hamper",
+      "category": "house",
+      "tags": [
+        "basket",
+        "clothes"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.22,
+        1.82,
+        1.22
+      ],
+      "sizeFeetXYZ": [
+        1.22,
+        1.82,
+        1.22
+      ],
+      "triangles": 744,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 188
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 192
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 52
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 3,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 208
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 4,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 104
+        }
+      ],
+      "file": "objects/house/laundry-hamper.glb",
+      "sha256": "c99e9102fda974e717dc781d4a84f984aa9b283e5ed792db327ae1cafda68277",
+      "bytes": 244708
+    },
+    {
+      "id": "kars-scene-editor:object-thread-spools",
+      "label": "Thread spools",
+      "category": "house",
+      "tags": [
+        "sewing"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.1,
+        1.5,
+        1.36
+      ],
+      "sizeFeetXYZ": [
+        2.1,
+        1.5,
+        1.36
+      ],
+      "triangles": 508,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 292
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 108
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 72
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 3,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 36
+        }
+      ],
+      "file": "objects/house/thread-spools.glb",
+      "sha256": "b231f7b9cf0583f53e066e2bc42df408c6219e0e036bb04b730400c92ba26aea",
+      "bytes": 257720
+    },
+    {
+      "id": "kars-scene-editor:object-bedside-cubby",
+      "label": "Bedside cubby",
+      "category": "house",
+      "tags": [
+        "nightstand"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.0,
+        2.1,
+        2.11
+      ],
+      "sizeFeetXYZ": [
+        2.0,
+        2.1,
+        2.11
+      ],
+      "triangles": 284,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 156
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 40
+        },
+        {
+          "id": "drawers",
+          "label": "Drawers",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 28
+        },
+        {
+          "id": "pulls",
+          "label": "Pulls",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 32
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 4,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/house/bedside-cubby.glb",
+      "sha256": "022cffc23cfe79899aae7e6f63c3889da75de786e24ce10fcb0cb91ca257b18d",
+      "bytes": 330584
+    },
+    {
+      "id": "kars-scene-editor:object-china-hutch",
+      "label": "China hutch",
+      "category": "house",
+      "tags": [
+        "display",
+        "shelves",
+        "furniture"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.88,
+        6.07,
+        1.27
+      ],
+      "sizeFeetXYZ": [
+        3.88,
+        6.07,
+        1.27
+      ],
+      "triangles": 540,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 200
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 56
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 44
+        },
+        {
+          "id": "drawers",
+          "label": "Drawers",
+          "slot": 3,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 112
+        },
+        {
+          "id": "pulls",
+          "label": "Pulls",
+          "slot": 4,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 128
+        }
+      ],
+      "file": "objects/house/china-hutch.glb",
+      "sha256": "f0baa7be6069ab19a3d2ba8da146fecc0ca2eb592397b82db08c262121ca567c",
+      "bytes": 355300
+    },
+    {
+      "id": "kars-scene-editor:object-shipping-crate",
+      "label": "Shipping crate",
+      "category": "market",
+      "tags": [
+        "cargo",
+        "box"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.0,
+        2.0,
+        2.24
+      ],
+      "sizeFeetXYZ": [
+        3.0,
+        2.0,
+        2.24
+      ],
+      "triangles": 308,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 192
+        },
+        {
+          "id": "brace",
+          "label": "Brace",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/market/shipping-crate.glb",
+      "sha256": "45f870e49f5e21f5cba6d53424a0881bb87c27ddd971d714720ea21b3fb870bb",
+      "bytes": 294476
+    },
+    {
+      "id": "kars-scene-editor:object-carry-crate",
+      "label": "Carry crate",
+      "category": "market",
+      "tags": [
+        "handles",
+        "box"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.6,
+        1.41,
+        1.67
+      ],
+      "sizeFeetXYZ": [
+        2.6,
+        1.41,
+        1.67
+      ],
+      "triangles": 372,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 228
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        }
+      ],
+      "file": "objects/market/carry-crate.glb",
+      "sha256": "4341aa7d6129393fcef642a8dabf005bd2989d7a943899c4ed59df0ac71fe3fb",
+      "bytes": 208340
+    },
+    {
+      "id": "kars-scene-editor:object-carrot-bin",
+      "label": "Carrot bin",
+      "category": "market",
+      "tags": [
+        "vegetables",
+        "food"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.0,
+        1.5286029450633116,
+        2.0
+      ],
+      "sizeFeetXYZ": [
+        3.0,
+        1.5286029450633116,
+        2.0
+      ],
+      "triangles": 2504,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 104
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        },
+        {
+          "id": "carrots",
+          "label": "Carrots",
+          "slot": 2,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 924
+        },
+        {
+          "id": "greens",
+          "label": "Greens",
+          "slot": 3,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 1332
+        }
+      ],
+      "file": "objects/market/carrot-bin.glb",
+      "sha256": "0890e84980e8696476305a01d9089c25cd87b42ab8b01323fac478c7f468f243",
+      "bytes": 447884
+    },
+    {
+      "id": "kars-scene-editor:object-cabbage-bin",
+      "label": "Cabbage bin",
+      "category": "market",
+      "tags": [
+        "vegetables",
+        "food"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.0,
+        1.7570145511458954,
+        2.0
+      ],
+      "sizeFeetXYZ": [
+        3.0,
+        1.7570145511458954,
+        2.0
+      ],
+      "triangles": 3902,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 104
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        },
+        {
+          "id": "heart",
+          "label": "Heart",
+          "slot": 2,
+          "pigment": "moss",
+          "defaultColor": "#a3ad43",
+          "triangles": 774
+        },
+        {
+          "id": "wraps",
+          "label": "Wraps",
+          "slot": 3,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 2880
+        }
+      ],
+      "file": "objects/market/cabbage-bin.glb",
+      "sha256": "d5bfd396bc967404cfd70047310a75bf575f3012106deb66ed78ee2f07a1c3b6",
+      "bytes": 715272
+    },
+    {
+      "id": "kars-scene-editor:object-striped-market-stall",
+      "label": "Striped market stall",
+      "category": "market",
+      "tags": [
+        "awning",
+        "merchant",
+        "counter"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        7.2,
+        7.93,
+        3.879636288262362
+      ],
+      "sizeFeetXYZ": [
+        7.2,
+        7.93,
+        3.879636288262362
+      ],
+      "triangles": 460,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 168
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 76
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 2,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 120
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 3,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 96
+        }
+      ],
+      "file": "objects/market/striped-market-stall.glb",
+      "sha256": "7953ae8c6b9ce1ae5319b12394594a5bc7360b4b25051dbd265e4819630cff94",
+      "bytes": 255904
+    },
+    {
+      "id": "kars-scene-editor:object-merchants-handcart",
+      "label": "Merchants handcart",
+      "category": "market",
+      "tags": [
+        "wagon",
+        "cart",
+        "cargo"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        7.5028559773898875,
+        3.286960023841858,
+        3.74
+      ],
+      "sizeFeetXYZ": [
+        7.5028559773898875,
+        3.286960023841858,
+        3.74
+      ],
+      "triangles": 1356,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 264
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 676
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 416
+        }
+      ],
+      "file": "objects/market/merchants-handcart.glb",
+      "sha256": "4674f22549d23a1c506edc48c41895b3308b7d2048936cbb53208ea4c41786f5",
+      "bytes": 299068
+    },
+    {
+      "id": "kars-scene-editor:object-spare-wagon-wheel",
+      "label": "Spare wagon wheel",
+      "category": "market",
+      "tags": [
+        "cart",
+        "repair"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.2560000000000002,
+        2.2560000000000002,
+        0.28
+      ],
+      "sizeFeetXYZ": [
+        2.2560000000000002,
+        2.2560000000000002,
+        0.28
+      ],
+      "triangles": 512,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 288
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 192
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 32
+        }
+      ],
+      "file": "objects/market/spare-wagon-wheel.glb",
+      "sha256": "561fd7ea757d87f118679d0a0cc674f151e7e2414e016e2e7f8a9d538b04ccd1",
+      "bytes": 231940
+    },
+    {
+      "id": "kars-scene-editor:object-balance-scales",
+      "label": "Balance scales",
+      "category": "market",
+      "tags": [
+        "merchant",
+        "measure"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.84,
+        2.0,
+        1.08
+      ],
+      "sizeFeetXYZ": [
+        2.84,
+        2.0,
+        1.08
+      ],
+      "triangles": 548,
+      "channels": [
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 0,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 416
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 36
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 96
+        }
+      ],
+      "file": "objects/market/balance-scales.glb",
+      "sha256": "a1788ffb3548d0de146efb2540a88b0d1fa96a3f5c3701134f000ec2e7c88544",
+      "bytes": 155120
+    },
+    {
+      "id": "kars-scene-editor:object-coin-piles",
+      "label": "Coin piles",
+      "category": "market",
+      "tags": [
+        "treasure",
+        "money"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.7973354503650407,
+        0.4,
+        1.1836192562651275
+      ],
+      "sizeFeetXYZ": [
+        1.7973354503650407,
+        0.4,
+        1.1836192562651275
+      ],
+      "triangles": 544,
+      "channels": [
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 0,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 160
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 384
+        }
+      ],
+      "file": "objects/market/coin-piles.glb",
+      "sha256": "ca80766151f0bd201fb7cfa4102641378ba8160077d1fbebf95c24a188f9d4c8",
+      "bytes": 76804
+    },
+    {
+      "id": "kars-scene-editor:object-rose-vase",
+      "label": "Rose vase",
+      "category": "market",
+      "tags": [
+        "flowers",
+        "gift"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.0665908599241005,
+        2.04,
+        1.2255460366331654
+      ],
+      "sizeFeetXYZ": [
+        1.0665908599241005,
+        2.04,
+        1.2255460366331654
+      ],
+      "triangles": 824,
+      "channels": [
+        {
+          "id": "clay",
+          "label": "Clay",
+          "slot": 0,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 44
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 44
+        },
+        {
+          "id": "leaf",
+          "label": "Leaf",
+          "slot": 2,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 320
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 3,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 156
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 4,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 260
+        }
+      ],
+      "file": "objects/market/rose-vase.glb",
+      "sha256": "c2c283d5fd4fa7a2b0587933e057474378e2c4c1a1699d08bdc26e5a5285d4ce",
+      "bytes": 183584
+    },
+    {
+      "id": "kars-scene-editor:object-silk-bolts",
+      "label": "Silk bolts",
+      "category": "market",
+      "tags": [
+        "cloth",
+        "rolls"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.3599999999999999,
+        2.97,
+        1.33
+      ],
+      "sizeFeetXYZ": [
+        1.3599999999999999,
+        2.97,
+        1.33
+      ],
+      "triangles": 372,
+      "channels": [
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 0,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 44
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 1,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 108
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 132
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 3,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 44
+        },
+        {
+          "id": "jade",
+          "label": "Jade",
+          "slot": 4,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 44
+        }
+      ],
+      "file": "objects/market/silk-bolts.glb",
+      "sha256": "bbaca4e323e17935abd20440ef8b2ff87a5d612010cea0511fb8ee5605a7556a",
+      "bytes": 131096
+    },
+    {
+      "id": "kars-scene-editor:object-stacked-leather-hides",
+      "label": "Stacked leather hides",
+      "category": "market",
+      "tags": [
+        "tanner",
+        "workshop"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.6983371750047307,
+        1.3110843643622494,
+        1.76
+      ],
+      "sizeFeetXYZ": [
+        1.6983371750047307,
+        1.3110843643622494,
+        1.76
+      ],
+      "triangles": 880,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 128
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 512
+        },
+        {
+          "id": "clay",
+          "label": "Clay",
+          "slot": 2,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 112
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 3,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 128
+        }
+      ],
+      "file": "objects/market/stacked-leather-hides.glb",
+      "sha256": "e7d797ae2b587798687bc3857838e00119783f9794156c797a48e471ffeb8a45",
+      "bytes": 275864
+    },
+    {
+      "id": "kars-scene-editor:object-apricot-tray",
+      "label": "Apricot tray",
+      "category": "market",
+      "tags": [
+        "fruit",
+        "food"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.4000000953674316,
+        1.3532058874871968,
+        1.409999966621399
+      ],
+      "sizeFeetXYZ": [
+        2.4000000953674316,
+        1.3532058874871968,
+        1.409999966621399
+      ],
+      "triangles": 1940,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 380
+        },
+        {
+          "id": "clay",
+          "label": "Clay",
+          "slot": 1,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 1264
+        },
+        {
+          "id": "leaf",
+          "label": "Leaf",
+          "slot": 2,
+          "pigment": "leaf",
+          "defaultColor": "#649338",
+          "triangles": 192
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 104
+        }
+      ],
+      "file": "objects/market/apricot-tray.glb",
+      "sha256": "23007b345b54e872f9e37a9ddce9c83521e7e67b2189db892197377836c24027",
+      "bytes": 362496
+    },
+    {
+      "id": "kars-scene-editor:object-ground-spice-dishes",
+      "label": "Ground spice dishes",
+      "category": "market",
+      "tags": [
+        "spices",
+        "merchant"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.88,
+        0.8,
+        1.0
+      ],
+      "sizeFeetXYZ": [
+        1.88,
+        0.8,
+        1.0
+      ],
+      "triangles": 308,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 28
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 1,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 88
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 88
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 3,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 52
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 4,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 52
+        }
+      ],
+      "file": "objects/market/ground-spice-dishes.glb",
+      "sha256": "015c4f199f4a0312ccc10d12da81ebdc6410fa95f30183b3128c204d649bdf8d",
+      "bytes": 193228
+    },
+    {
+      "id": "kars-scene-editor:object-price-board",
+      "label": "Price board",
+      "category": "market",
+      "tags": [
+        "sign",
+        "merchant"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.0,
+        5.17,
+        1.74
+      ],
+      "sizeFeetXYZ": [
+        3.0,
+        5.17,
+        1.74
+      ],
+      "triangles": 324,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 88
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 80
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 72
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 84
+        }
+      ],
+      "file": "objects/market/price-board.glb",
+      "sha256": "586b888e18a82d726f0cec8efdd49997a302d1aa80bc498fe8ede074ebe7f15a",
+      "bytes": 240788
+    },
+    {
+      "id": "kars-scene-editor:object-blacksmith-anvil",
+      "label": "Blacksmith anvil",
+      "category": "workshop",
+      "tags": [
+        "forge",
+        "smith"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.402691292278093,
+        2.916027072523598,
+        2.216
+      ],
+      "sizeFeetXYZ": [
+        3.402691292278093,
+        2.916027072523598,
+        2.216
+      ],
+      "triangles": 428,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 280
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 2,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 88
+        }
+      ],
+      "file": "objects/workshop/blacksmith-anvil.glb",
+      "sha256": "f5c19a73349c2049cb48952c973970759d03dbb457b6269c825ba238609eeeb7",
+      "bytes": 149516
+    },
+    {
+      "id": "kars-scene-editor:object-grinding-stone",
+      "label": "Grinding stone",
+      "category": "workshop",
+      "tags": [
+        "wheel",
+        "smith",
+        "tools"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.48,
+        3.1799999999999997,
+        2.48
+      ],
+      "sizeFeetXYZ": [
+        2.48,
+        3.1799999999999997,
+        2.48
+      ],
+      "triangles": 272,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 112
+        },
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 1,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 76
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 60
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 3,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 24
+        }
+      ],
+      "file": "objects/workshop/grinding-stone.glb",
+      "sha256": "0a0af33fb3325157480212730519cabe77d2333a28452829579a8858cdfda141",
+      "bytes": 244900
+    },
+    {
+      "id": "kars-scene-editor:object-joiners-workbench",
+      "label": "Joiners workbench",
+      "category": "workshop",
+      "tags": [
+        "tools",
+        "vise",
+        "crafting",
+        "solid"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        6.1,
+        3.4899999999999998,
+        3.677318673559185
+      ],
+      "sizeFeetXYZ": [
+        6.1,
+        3.4899999999999998,
+        3.677318673559185
+      ],
+      "triangles": 248,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 112
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 84
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 28
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 3,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 24
+        }
+      ],
+      "file": "objects/workshop/joiners-workbench.glb",
+      "sha256": "71ed65633fab6ec304903eb121e1c3364fd12f87587b5dda588eedc5f7587d2a",
+      "bytes": 236968
+    },
+    {
+      "id": "kars-scene-editor:object-hammer-rail",
+      "label": "Hammer rail",
+      "category": "workshop",
+      "tags": [
+        "smith",
+        "tools"
+      ],
+      "mount": "wall",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.6,
+        1.56,
+        0.41500000000000004
+      ],
+      "sizeFeetXYZ": [
+        3.6,
+        1.56,
+        0.41500000000000004
+      ],
+      "triangles": 284,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 28
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 2,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 112
+        }
+      ],
+      "file": "objects/workshop/hammer-rail.glb",
+      "sha256": "2d8aee83d5c5628eb2a071f38cd41db445398f93011da2436d22c6893b5e1651",
+      "bytes": 219740
+    },
+    {
+      "id": "kars-scene-editor:object-sawhorse",
+      "label": "Sawhorse",
+      "category": "workshop",
+      "tags": [
+        "tools",
+        "carpentry"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.4,
+        2.9460571802218367,
+        1.8439299183426552
+      ],
+      "sizeFeetXYZ": [
+        3.4,
+        2.9460571802218367,
+        1.8439299183426552
+      ],
+      "triangles": 140,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 112
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/workshop/sawhorse.glb",
+      "sha256": "128d2922de7a20283df12ce6aa8ca12d75789fc705680285aa6417e24d089d49",
+      "bytes": 186932
+    },
+    {
+      "id": "kars-scene-editor:object-workshop-ladder",
+      "label": "Workshop ladder",
+      "category": "workshop",
+      "tags": [
+        "climb",
+        "scenery"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.99,
+        8.0,
+        0.22
+      ],
+      "sizeFeetXYZ": [
+        1.99,
+        8.0,
+        0.22
+      ],
+      "triangles": 252,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 56
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 196
+        }
+      ],
+      "file": "objects/workshop/workshop-ladder.glb",
+      "sha256": "de4e7388ba3a0565f72c2f37efb49899400b6ca2b24abd40ba4528c0ce30a3d7",
+      "bytes": 196024
+    },
+    {
+      "id": "kars-scene-editor:object-hemp-coil",
+      "label": "Hemp coil",
+      "category": "workshop",
+      "tags": [
+        "rope",
+        "cord"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.5799999999999998,
+        0.8332050807568877,
+        1.5799999999999998
+      ],
+      "sizeFeetXYZ": [
+        1.5799999999999998,
+        0.8332050807568877,
+        1.5799999999999998
+      ],
+      "triangles": 960,
+      "channels": [
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 0,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 960
+        }
+      ],
+      "file": "objects/workshop/hemp-coil.glb",
+      "sha256": "7b9423c2f4a8d52c5d4d3939ba8c9e4b40f89954e032f00766ed031912649f63",
+      "bytes": 111308
+    },
+    {
+      "id": "kars-scene-editor:object-sawn-timber",
+      "label": "Sawn timber",
+      "category": "workshop",
+      "tags": [
+        "planks",
+        "lumber"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        6.099999904632568,
+        0.6800000014901162,
+        1.7
+      ],
+      "sizeFeetXYZ": [
+        6.099999904632568,
+        0.6800000014901162,
+        1.7
+      ],
+      "triangles": 320,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 176
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 88
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/workshop/sawn-timber.glb",
+      "sha256": "478482dd50ab3053a2b2182e4e0b2bc4d6c3be353a7c1aafe0cf892628831fe8",
+      "bytes": 224504
+    },
+    {
+      "id": "kars-scene-editor:object-iron-ingots",
+      "label": "Iron ingots",
+      "category": "workshop",
+      "tags": [
+        "metal",
+        "bars",
+        "forge"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.5,
+        0.78,
+        1.56
+      ],
+      "sizeFeetXYZ": [
+        1.5,
+        0.78,
+        1.56
+      ],
+      "triangles": 168,
+      "channels": [
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 0,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 168
+        }
+      ],
+      "file": "objects/workshop/iron-ingots.glb",
+      "sha256": "c12f6d3c60551e01a9c7b3d148145d4e6465f7ecce05f2437d4201eb68de56e6",
+      "bytes": 34980
+    },
+    {
+      "id": "kars-scene-editor:object-brick-stack",
+      "label": "Brick stack",
+      "category": "workshop",
+      "tags": [
+        "masonry",
+        "construction"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.62,
+        0.86,
+        0.68
+      ],
+      "sizeFeetXYZ": [
+        3.62,
+        0.86,
+        0.68
+      ],
+      "triangles": 144,
+      "channels": [
+        {
+          "id": "clay",
+          "label": "Clay",
+          "slot": 0,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 144
+        }
+      ],
+      "file": "objects/workshop/brick-stack.glb",
+      "sha256": "35659f648a381756af9891c7f99c033e44f6547b6c616318d8cf0503ea7214b1",
+      "bytes": 33104
+    },
+    {
+      "id": "kars-scene-editor:object-coal-scuttle",
+      "label": "Coal scuttle",
+      "category": "workshop",
+      "tags": [
+        "fuel",
+        "smith"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.28,
+        2.4829999999999997,
+        2.28
+      ],
+      "sizeFeetXYZ": [
+        2.28,
+        2.4829999999999997,
+        2.28
+      ],
+      "triangles": 824,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 764
+        }
+      ],
+      "file": "objects/workshop/coal-scuttle.glb",
+      "sha256": "5bf50f571c2df32ac0a21feb704102fa91678932022e6df1bdb3f450700549da",
+      "bytes": 161688
+    },
+    {
+      "id": "kars-scene-editor:object-forge-bellows",
+      "label": "Forge bellows",
+      "category": "workshop",
+      "tags": [
+        "smith",
+        "air"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.56,
+        0.45000000000000007,
+        1.98
+      ],
+      "sizeFeetXYZ": [
+        3.56,
+        0.45000000000000007,
+        1.98
+      ],
+      "triangles": 280,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 176
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 1,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 60
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 2,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 44
+        }
+      ],
+      "file": "objects/workshop/forge-bellows.glb",
+      "sha256": "496e5829483984407ef876ed3c139201e9b6463311b8036b782c4b34b492898a",
+      "bytes": 154008
+    },
+    {
+      "id": "kars-scene-editor:object-potters-wheel",
+      "label": "Potters wheel",
+      "category": "workshop",
+      "tags": [
+        "ceramics",
+        "craft"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.08,
+        3.259282032302755,
+        2.08
+      ],
+      "sizeFeetXYZ": [
+        2.08,
+        3.259282032302755,
+        2.08
+      ],
+      "triangles": 400,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 120
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 44
+        },
+        {
+          "id": "clay",
+          "label": "Clay",
+          "slot": 2,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 236
+        }
+      ],
+      "file": "objects/workshop/potters-wheel.glb",
+      "sha256": "c7a5e9b709bff9fd2c40c365b6e074e341fd5ae4c319e34730ac677651833d86",
+      "bytes": 228596
+    },
+    {
+      "id": "kars-scene-editor:object-hand-pump",
+      "label": "Hand pump",
+      "category": "workshop",
+      "tags": [
+        "village",
+        "well"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.1790137947355044,
+        3.1916088720209874,
+        2.0999999046325684
+      ],
+      "sizeFeetXYZ": [
+        3.1790137947355044,
+        3.1916088720209874,
+        2.0999999046325684
+      ],
+      "triangles": 196,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 44
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 124
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 2,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/workshop/hand-pump.glb",
+      "sha256": "42999455ea8ac90710540dff5c1ad571d9d0d827937c765da9dff1742d8522de",
+      "bytes": 155444
+    },
+    {
+      "id": "kars-scene-editor:object-pigment-tray",
+      "label": "Pigment tray",
+      "category": "workshop",
+      "tags": [
+        "paint",
+        "brushes"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.4000000953674316,
+        0.7100000008940698,
+        1.7999999523162842
+      ],
+      "sizeFeetXYZ": [
+        2.4000000953674316,
+        0.7100000008940698,
+        1.7999999523162842
+      ],
+      "triangles": 376,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 44
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 1,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 44
+        },
+        {
+          "id": "jade",
+          "label": "Jade",
+          "slot": 2,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 44
+        },
+        {
+          "id": "clay",
+          "label": "Clay",
+          "slot": 3,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 44
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 4,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 44
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 5,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 72
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 6,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 84
+        }
+      ],
+      "file": "objects/workshop/pigment-tray.glb",
+      "sha256": "46a6a2b4811a6da6ef93dcc2df58c6d15d184610a41c1c6bf3bfc37bc787bc3e",
+      "bytes": 306988
+    },
+    {
+      "id": "kars-scene-editor:object-temple-font",
+      "label": "Temple font",
+      "category": "sanctum",
+      "tags": [
+        "shrine",
+        "basin"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.7600000000000002,
+        3.4536,
+        2.7600000000000002
+      ],
+      "sizeFeetXYZ": [
+        2.7600000000000002,
+        3.4536,
+        2.7600000000000002
+      ],
+      "triangles": 412,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 220
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 192
+        }
+      ],
+      "file": "objects/sanctum/temple-font.glb",
+      "sha256": "d9c235f763fcf2fc0cd1f4bcb57f64b0dc9225441fc642078e7db2792e7a3d40",
+      "bytes": 77524
+    },
+    {
+      "id": "kars-scene-editor:object-chapel-pew",
+      "label": "Chapel pew",
+      "category": "sanctum",
+      "tags": [
+        "seat",
+        "bench",
+        "temple"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.619999994635582,
+        3.430000038146973,
+        1.7899999618530273
+      ],
+      "sizeFeetXYZ": [
+        5.619999994635582,
+        3.430000038146973,
+        1.7899999618530273
+      ],
+      "triangles": 204,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 88
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 88
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/sanctum/chapel-pew.glb",
+      "sha256": "1468a39891dead9cb82cbe62f37d1652e5e893c8c7a0a25cb3618ae54b3b189c",
+      "bytes": 218628
+    },
+    {
+      "id": "kars-scene-editor:object-scripture-lectern",
+      "label": "Scripture lectern",
+      "category": "sanctum",
+      "tags": [
+        "temple",
+        "book",
+        "stand"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.4100000858306885,
+        3.8599999967217444,
+        1.7999999523162842
+      ],
+      "sizeFeetXYZ": [
+        2.4100000858306885,
+        3.8599999967217444,
+        1.7999999523162842
+      ],
+      "triangles": 228,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 88
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 28
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 2,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 56
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/sanctum/scripture-lectern.glb",
+      "sha256": "c128b72388a9764abdd0c378097f7acb1202f8ac62bda7f2989f06e0bda3d0c5",
+      "bytes": 238856
+    },
+    {
+      "id": "kars-scene-editor:object-crystal-obelisk",
+      "label": "Crystal obelisk",
+      "category": "sanctum",
+      "tags": [
+        "shrine",
+        "monument"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.2,
+        6.74,
+        2.7712812921102037
+      ],
+      "sizeFeetXYZ": [
+        3.2,
+        6.74,
+        2.7712812921102037
+      ],
+      "triangles": 120,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 60
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 40
+        },
+        {
+          "id": "ice",
+          "label": "Ice",
+          "slot": 2,
+          "pigment": "ice",
+          "defaultColor": "#27aecc",
+          "triangles": 20
+        }
+      ],
+      "file": "objects/sanctum/crystal-obelisk.glb",
+      "sha256": "baef1b77aade6dbadddb24981e58708b25091dcf29192a75248ac6e1f050de8a",
+      "bytes": 107612
+    },
+    {
+      "id": "kars-scene-editor:object-sun-headstone",
+      "label": "Sun headstone",
+      "category": "sanctum",
+      "tags": [
+        "grave",
+        "cemetery",
+        "tomb"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.9000000953674316,
+        3.9400000071525576,
+        1.1399999856948853
+      ],
+      "sizeFeetXYZ": [
+        2.9000000953674316,
+        3.9400000071525576,
+        1.1399999856948853
+      ],
+      "triangles": 368,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 148
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 220
+        }
+      ],
+      "file": "objects/sanctum/sun-headstone.glb",
+      "sha256": "3ccfb7c65fad89d40bdfea0ee7b6166d61f5f2eccfd27da20fd47c5430763ce2",
+      "bytes": 79948
+    },
+    {
+      "id": "kars-scene-editor:object-funerary-urn",
+      "label": "Funerary urn",
+      "category": "sanctum",
+      "tags": [
+        "grave",
+        "ashes"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.24,
+        2.95,
+        2.24
+      ],
+      "sizeFeetXYZ": [
+        2.24,
+        2.95,
+        2.24
+      ],
+      "triangles": 552,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 448
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 104
+        }
+      ],
+      "file": "objects/sanctum/funerary-urn.glb",
+      "sha256": "cfbb35e75951611fa5db2a482d8ba1b3b56d39ce3e7350ee625472701a7b06f2",
+      "bytes": 89756
+    },
+    {
+      "id": "kars-scene-editor:object-compass-inlay",
+      "label": "Compass inlay",
+      "category": "sanctum",
+      "tags": [
+        "floor-decor",
+        "mosaic",
+        "temple"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.53,
+        0.093,
+        2.53
+      ],
+      "sizeFeetXYZ": [
+        2.53,
+        0.093,
+        2.53
+      ],
+      "triangles": 516,
+      "channels": [
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 0,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 420
+        },
+        {
+          "id": "jade",
+          "label": "Jade",
+          "slot": 1,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 96
+        }
+      ],
+      "file": "objects/sanctum/compass-inlay.glb",
+      "sha256": "d13926c39a57dc3319a27c5faeaf0954867e89817f6aeac84975035b94878627",
+      "bytes": 72744
+    },
+    {
+      "id": "kars-scene-editor:object-eye-tapestry",
+      "label": "Eye tapestry",
+      "category": "sanctum",
+      "tags": [
+        "cult",
+        "wall",
+        "hanging"
+      ],
+      "mount": "wall",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.76,
+        4.859999999999999,
+        0.21635382907247958
+      ],
+      "sizeFeetXYZ": [
+        2.76,
+        4.859999999999999,
+        0.21635382907247958
+      ],
+      "triangles": 360,
+      "channels": [
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 0,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 28
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 140
+        },
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 2,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 192
+        }
+      ],
+      "file": "objects/sanctum/eye-tapestry.glb",
+      "sha256": "4461a8236b4090adb27cc47d38df510ac55ba7ae860dac8323e056b07b6a381f",
+      "bytes": 95164
+    },
+    {
+      "id": "kars-scene-editor:object-suspended-censer",
+      "label": "Suspended censer",
+      "category": "sanctum",
+      "tags": [
+        "incense",
+        "temple"
+      ],
+      "mount": "ceiling",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.24,
+        2.4149999999999996,
+        1.2089106111054613
+      ],
+      "sizeFeetXYZ": [
+        1.24,
+        2.4149999999999996,
+        1.2089106111054613
+      ],
+      "triangles": 460,
+      "channels": [
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 0,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 152
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 308
+        }
+      ],
+      "file": "objects/sanctum/suspended-censer.glb",
+      "sha256": "4e4848c27ded8d28c031f0a35af02df005dc955b8e03111f98612c40eb99c3f4",
+      "bytes": 65268
+    },
+    {
+      "id": "kars-scene-editor:object-chapel-bell",
+      "label": "Chapel bell",
+      "category": "sanctum",
+      "tags": [
+        "hanging",
+        "bronze"
+      ],
+      "mount": "ceiling",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.36,
+        2.656,
+        2.36
+      ],
+      "sizeFeetXYZ": [
+        2.36,
+        2.656,
+        2.36
+      ],
+      "triangles": 368,
+      "channels": [
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 0,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 180
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 188
+        }
+      ],
+      "file": "objects/sanctum/chapel-bell.glb",
+      "sha256": "1dd57b6b03c6c250b84b2138f6924095c0c38f42aa5a696ad26c518a596022e8",
+      "bytes": 57864
+    },
+    {
+      "id": "kars-scene-editor:object-dungeon-capstan",
+      "label": "Dungeon capstan",
+      "category": "dungeon",
+      "tags": [
+        "mechanism",
+        "winch"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.0,
+        3.0699999928474426,
+        2.0
+      ],
+      "sizeFeetXYZ": [
+        3.0,
+        3.0699999928474426,
+        2.0
+      ],
+      "triangles": 296,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 44
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 88
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 72
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 3,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 32
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 4,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        }
+      ],
+      "file": "objects/dungeon/dungeon-capstan.glb",
+      "sha256": "5f785fe08e597e25db83861b3356aafbed8b55c76b2aa16b479687fc4fdd6c4b",
+      "bytes": 200928
+    },
+    {
+      "id": "kars-scene-editor:object-spiked-barricade",
+      "label": "Spiked barricade",
+      "category": "dungeon",
+      "tags": [
+        "trap",
+        "iron",
+        "bars"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.280000001192093,
+        6.510000228881836,
+        1.2100000381469727
+      ],
+      "sizeFeetXYZ": [
+        4.280000001192093,
+        6.510000228881836,
+        1.2100000381469727
+      ],
+      "triangles": 648,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 88
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 56
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 252
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 3,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 252
+        }
+      ],
+      "file": "objects/dungeon/spiked-barricade.glb",
+      "sha256": "5a4be5efc47ac9f463f369db58a2cf158726220c1aea1f4ada3c04aa119c9f6b",
+      "bytes": 257800
+    },
+    {
+      "id": "kars-scene-editor:object-spring-jaw-trap",
+      "label": "Spring jaw trap",
+      "category": "dungeon",
+      "tags": [
+        "hunter",
+        "snare"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.28,
+        0.79,
+        2.04
+      ],
+      "sizeFeetXYZ": [
+        2.28,
+        0.79,
+        2.04
+      ],
+      "triangles": 472,
+      "channels": [
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 0,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 60
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 1,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 384
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/dungeon/spring-jaw-trap.glb",
+      "sha256": "09ff27967a243b1f6ff394f015a5e8fcd8f838eca06b84af068551c5ba8c953c",
+      "bytes": 157816
+    },
+    {
+      "id": "kars-scene-editor:object-cellar-hatch",
+      "label": "Cellar hatch",
+      "category": "dungeon",
+      "tags": [
+        "trap",
+        "cover",
+        "decorative"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.7100000381469727,
+        0.2800000008940697,
+        2.7100000381469727
+      ],
+      "sizeFeetXYZ": [
+        2.7100000381469727,
+        0.2800000008940697,
+        2.7100000381469727
+      ],
+      "triangles": 388,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 44
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 56
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 288
+        }
+      ],
+      "file": "objects/dungeon/cellar-hatch.glb",
+      "sha256": "2e9ec490d06899eb1387589a15976c6ea76579b28f5a6b724113fcdadcfd5ad0",
+      "bytes": 148952
+    },
+    {
+      "id": "kars-scene-editor:object-pressure-button",
+      "label": "Pressure button",
+      "category": "dungeon",
+      "tags": [
+        "mechanism",
+        "wall",
+        "switch"
+      ],
+      "mount": "wall",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.119999885559082,
+        2.119999885559082,
+        0.46000000029802324
+      ],
+      "sizeFeetXYZ": [
+        2.119999885559082,
+        2.119999885559082,
+        0.46000000029802324
+      ],
+      "triangles": 232,
+      "channels": [
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 0,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 44
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 1,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 128
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 2,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 60
+        }
+      ],
+      "file": "objects/dungeon/pressure-button.glb",
+      "sha256": "85bd18862f37168a9e1550cf75769a6f90b6fbab60e05259bc093cb3d474c882",
+      "bytes": 74864
+    },
+    {
+      "id": "kars-scene-editor:object-hanging-chain",
+      "label": "Hanging chain",
+      "category": "dungeon",
+      "tags": [
+        "iron",
+        "ceiling"
+      ],
+      "mount": "ceiling",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        0.6145200378796178,
+        5.285184097685203,
+        0.6145200378796178
+      ],
+      "sizeFeetXYZ": [
+        0.6145200378796178,
+        5.285184097685203,
+        0.6145200378796178
+      ],
+      "triangles": 936,
+      "channels": [
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 0,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 936
+        }
+      ],
+      "file": "objects/dungeon/hanging-chain.glb",
+      "sha256": "b7740276b61dc31f48041d05ab97c8de7f97c44ed62ca65d7c594c68fd1b4079",
+      "bytes": 65648
+    },
+    {
+      "id": "kars-scene-editor:object-mine-sled",
+      "label": "Mine sled",
+      "category": "dungeon",
+      "tags": [
+        "haul",
+        "cargo"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        6.21,
+        0.67,
+        2.4
+      ],
+      "sizeFeetXYZ": [
+        6.21,
+        0.67,
+        2.4
+      ],
+      "triangles": 512,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 56
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 168
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 288
+        }
+      ],
+      "file": "objects/dungeon/mine-sled.glb",
+      "sha256": "65b033368505f9abf02a02fe83cabe9c0012c18d0554cfd8500f3847498fe9be",
+      "bytes": 226292
+    },
+    {
+      "id": "kars-scene-editor:object-ore-skip",
+      "label": "Ore skip",
+      "category": "dungeon",
+      "tags": [
+        "mine",
+        "rock"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.54973225435298,
+        2.5663080121892836,
+        2.13
+      ],
+      "sizeFeetXYZ": [
+        3.54973225435298,
+        2.5663080121892836,
+        2.13
+      ],
+      "triangles": 1400,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 44
+        },
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 3,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 528
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 4,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 624
+        }
+      ],
+      "file": "objects/dungeon/ore-skip.glb",
+      "sha256": "adf532e9a7de2dfb2a543edbebdb8f06c46545adf1c4057db35626bbf9589a2f",
+      "bytes": 347104
+    },
+    {
+      "id": "kars-scene-editor:object-execution-block",
+      "label": "Execution block",
+      "category": "dungeon",
+      "tags": [
+        "chopping",
+        "dungeon"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.64,
+        2.25,
+        1.64
+      ],
+      "sizeFeetXYZ": [
+        1.64,
+        2.25,
+        1.64
+      ],
+      "triangles": 408,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 28
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 64
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 2,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 288
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 3,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 28
+        }
+      ],
+      "file": "objects/dungeon/execution-block.glb",
+      "sha256": "29521f5e385992f625fddb3fa1552b47b2bf52ec2dd44da68acea0bb69c5092e",
+      "bytes": 180684
+    },
+    {
+      "id": "kars-scene-editor:object-bullion-case",
+      "label": "Bullion case",
+      "category": "dungeon",
+      "tags": [
+        "treasure",
+        "vault"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.79,
+        1.380000021457672,
+        1.57
+      ],
+      "sizeFeetXYZ": [
+        1.79,
+        1.380000021457672,
+        1.57
+      ],
+      "triangles": 436,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 44
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 336
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/dungeon/bullion-case.glb",
+      "sha256": "07b9779eb533bc34fca635902c3d44629ee9ef5b1d288d7aea163f9a344dbb21",
+      "bytes": 161852
+    },
+    {
+      "id": "kars-scene-editor:object-covered-well",
+      "label": "Covered well",
+      "category": "village",
+      "tags": [
+        "village",
+        "square"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.699999999999999,
+        6.67,
+        4.0
+      ],
+      "sizeFeetXYZ": [
+        4.699999999999999,
+        6.67,
+        4.0
+      ],
+      "triangles": 480,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 56
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        },
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 2,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 124
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 3,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 36
+        },
+        {
+          "id": "clay",
+          "label": "Clay",
+          "slot": 4,
+          "pigment": "clay",
+          "defaultColor": "#d05b33",
+          "triangles": 120
+        }
+      ],
+      "file": "objects/village/covered-well.glb",
+      "sha256": "4450254137d06bf3fe8c01040dcaecabbe03209096bc5c843b4bb87f874c1ab1",
+      "bytes": 284068
+    },
+    {
+      "id": "kars-scene-editor:object-crossroads-sign",
+      "label": "Crossroads sign",
+      "category": "village",
+      "tags": [
+        "road",
+        "direction"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.510000104904175,
+        6.510000228881836,
+        0.6095000071525574
+      ],
+      "sizeFeetXYZ": [
+        4.510000104904175,
+        6.510000228881836,
+        0.6095000071525574
+      ],
+      "triangles": 244,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 44
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 88
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 112
+        }
+      ],
+      "file": "objects/village/crossroads-sign.glb",
+      "sha256": "6f78468ff81401ba2420c73b2f236a9ebbb8c4bd20244776941f526843379d0e",
+      "bytes": 221352
+    },
+    {
+      "id": "kars-scene-editor:object-milestone",
+      "label": "Milestone",
+      "category": "village",
+      "tags": [
+        "road",
+        "marker"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.6699999570846558,
+        2.62999996304512,
+        1.0800000429153442
+      ],
+      "sizeFeetXYZ": [
+        1.6699999570846558,
+        2.62999996304512,
+        1.0800000429153442
+      ],
+      "triangles": 172,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 88
+        },
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 1,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 84
+        }
+      ],
+      "file": "objects/village/milestone.glb",
+      "sha256": "fcf507768e8291340751697939a9e5f34ce336833baa7191a028bcd1cc477eb8",
+      "bytes": 69712
+    },
+    {
+      "id": "kars-scene-editor:object-notice-board",
+      "label": "Notice board",
+      "category": "village",
+      "tags": [
+        "bounty",
+        "postings"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        4.690000002384186,
+        5.389999866485596,
+        0.32500000119209294
+      ],
+      "sizeFeetXYZ": [
+        4.690000002384186,
+        5.389999866485596,
+        0.32500000119209294
+      ],
+      "triangles": 412,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 116
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 56
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 2,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 112
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 3,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 128
+        }
+      ],
+      "file": "objects/village/notice-board.glb",
+      "sha256": "fee26136fb9dbf16670d55f5ceaaf475cb493cfeb9d04068141620f2b6160152",
+      "bytes": 250360
+    },
+    {
+      "id": "kars-scene-editor:object-paddock-fence",
+      "label": "Paddock fence",
+      "category": "village",
+      "tags": [
+        "modular",
+        "ranch",
+        "rail"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.0,
+        3.45,
+        0.3
+      ],
+      "sizeFeetXYZ": [
+        5.0,
+        3.45,
+        0.3
+      ],
+      "triangles": 48,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 24
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 24
+        }
+      ],
+      "file": "objects/village/paddock-fence.glb",
+      "sha256": "063c9060abac7988e7f509b96fb2b19c943b4bcd2e52fc169abbf7606826be65",
+      "bytes": 179996
+    },
+    {
+      "id": "kars-scene-editor:object-picket-fence",
+      "label": "Picket fence",
+      "category": "village",
+      "tags": [
+        "modular",
+        "garden"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.0,
+        3.45,
+        0.345
+      ],
+      "sizeFeetXYZ": [
+        5.0,
+        3.45,
+        0.345
+      ],
+      "triangles": 276,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 80
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 196
+        }
+      ],
+      "file": "objects/village/picket-fence.glb",
+      "sha256": "0fd9a55e9f0402d00a9dc755ad499bab81f5f59e066eb217bd9d716f041ed8c8",
+      "bytes": 198280
+    },
+    {
+      "id": "kars-scene-editor:object-garden-parapet",
+      "label": "Garden parapet",
+      "category": "village",
+      "tags": [
+        "modular",
+        "masonry"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.0,
+        2.32,
+        1.41
+      ],
+      "sizeFeetXYZ": [
+        5.0,
+        2.32,
+        1.41
+      ],
+      "triangles": 24,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 12
+        },
+        {
+          "id": "coping",
+          "label": "Coping",
+          "slot": 1,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 12
+        }
+      ],
+      "file": "objects/village/garden-parapet.glb",
+      "sha256": "17d757b570c3afcf351bb2d6c66cb0256e3745763dce58dab09bb377e4d3dc95",
+      "bytes": 67644
+    },
+    {
+      "id": "kars-scene-editor:object-horse-trough",
+      "label": "Horse trough",
+      "category": "village",
+      "tags": [
+        "stable",
+        "feed"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        5.0,
+        1.8600000143051147,
+        1.6399999856948853
+      ],
+      "sizeFeetXYZ": [
+        5.0,
+        1.8600000143051147,
+        1.6399999856948853
+      ],
+      "triangles": 264,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 132
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 132
+        }
+      ],
+      "file": "objects/village/horse-trough.glb",
+      "sha256": "02c5eb50e94a9d22035d5e6cffde3a8814a111ad9d5d45d9fe274dbc5e95a548",
+      "bytes": 202480
+    },
+    {
+      "id": "kars-scene-editor:object-hay-bale",
+      "label": "Hay bale",
+      "category": "village",
+      "tags": [
+        "farm",
+        "straw"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.4467347148740806,
+        1.77,
+        2.05
+      ],
+      "sizeFeetXYZ": [
+        3.4467347148740806,
+        1.77,
+        2.05
+      ],
+      "triangles": 364,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 132
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 176
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 2,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/village/hay-bale.glb",
+      "sha256": "defe9a5c39c91a1612755da048229edbdfd6f5cfebc29f1ff52979ef329553a4",
+      "bytes": 162424
+    },
+    {
+      "id": "kars-scene-editor:object-bee-skep",
+      "label": "Bee skep",
+      "category": "village",
+      "tags": [
+        "hive",
+        "honey"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.12,
+        3.249999997317791,
+        3.12
+      ],
+      "sizeFeetXYZ": [
+        3.12,
+        3.249999997317791,
+        3.12
+      ],
+      "triangles": 436,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 72
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 144
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 220
+        }
+      ],
+      "file": "objects/village/bee-skep.glb",
+      "sha256": "d9daa416eea82cbdb7908784db3fe839dfa3fa8006ae157ed924c07c5564d7e3",
+      "bytes": 228768
+    },
+    {
+      "id": "kars-scene-editor:object-celestial-globe",
+      "label": "Celestial globe",
+      "category": "study",
+      "tags": [
+        "astronomy",
+        "scholar"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.61,
+        5.113,
+        2.271
+      ],
+      "sizeFeetXYZ": [
+        3.61,
+        5.113,
+        2.271
+      ],
+      "triangles": 620,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 112
+        },
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 92
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 228
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 3,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 188
+        }
+      ],
+      "file": "objects/study/celestial-globe.glb",
+      "sha256": "e5ceb1d0e11027e45c0d2bd379dae9474a3b4ddbbf38b3e0cffc0da5b3e553d5",
+      "bytes": 274048
+    },
+    {
+      "id": "kars-scene-editor:object-armillary-sphere",
+      "label": "Armillary sphere",
+      "category": "study",
+      "tags": [
+        "astronomy",
+        "artifact"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.868,
+        2.333,
+        1.8396208826268048
+      ],
+      "sizeFeetXYZ": [
+        1.868,
+        2.333,
+        1.8396208826268048
+      ],
+      "triangles": 872,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 60
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 504
+        },
+        {
+          "id": "steel",
+          "label": "Steel",
+          "slot": 2,
+          "pigment": "steel",
+          "defaultColor": "#8191a1",
+          "triangles": 216
+        },
+        {
+          "id": "ice",
+          "label": "Ice",
+          "slot": 3,
+          "pigment": "ice",
+          "defaultColor": "#27aecc",
+          "triangles": 92
+        }
+      ],
+      "file": "objects/study/armillary-sphere.glb",
+      "sha256": "5c47fa7229f17e3731ad5cc0988fb912e5516d74805cbaf6886507e43888f6eb",
+      "bytes": 220392
+    },
+    {
+      "id": "kars-scene-editor:object-hourglass",
+      "label": "Hourglass",
+      "category": "study",
+      "tags": [
+        "clock",
+        "sand",
+        "time"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.02,
+        1.6300000000000001,
+        1.02
+      ],
+      "sizeFeetXYZ": [
+        1.02,
+        1.6300000000000001,
+        1.02
+      ],
+      "triangles": 384,
+      "channels": [
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 0,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 120
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 108
+        },
+        {
+          "id": "ice",
+          "label": "Ice",
+          "slot": 2,
+          "pigment": "ice",
+          "defaultColor": "#27aecc",
+          "triangles": 156
+        }
+      ],
+      "file": "objects/study/hourglass.glb",
+      "sha256": "40a56f29a0e14f2def14f82db078bccce644de193c58676bfc60d909109564f8",
+      "bytes": 172072
+    },
+    {
+      "id": "kars-scene-editor:object-sealed-scrolls",
+      "label": "Sealed scrolls",
+      "category": "study",
+      "tags": [
+        "parchment",
+        "documents"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.4656349593281242,
+        0.8059999999999999,
+        1.7496598549333278
+      ],
+      "sizeFeetXYZ": [
+        1.4656349593281242,
+        0.8059999999999999,
+        1.7496598549333278
+      ],
+      "triangles": 304,
+      "channels": [
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 0,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 140
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "slot": 1,
+          "pigment": "red",
+          "defaultColor": "#c43538",
+          "triangles": 164
+        }
+      ],
+      "file": "objects/study/sealed-scrolls.glb",
+      "sha256": "09c7a0083e78f45f96ffac4524bd4e2a2cdc41a555889f231f37c5f045fe0aeb",
+      "bytes": 64232
+    },
+    {
+      "id": "kars-scene-editor:object-quill-and-inkwell",
+      "label": "Quill and inkwell",
+      "category": "study",
+      "tags": [
+        "writing",
+        "pen"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        0.9369613429844714,
+        1.4314385765911393,
+        0.54
+      ],
+      "sizeFeetXYZ": [
+        0.9369613429844714,
+        1.4314385765911393,
+        0.54
+      ],
+      "triangles": 172,
+      "channels": [
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 0,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 44
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 44
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 2,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 28
+        },
+        {
+          "id": "bone",
+          "label": "Bone",
+          "slot": 3,
+          "pigment": "bone",
+          "defaultColor": "#d2b38a",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/study/quill-and-inkwell.glb",
+      "sha256": "eb71ee4d07db4d8650154b8e0f1183a1b61b47e09a486f3e7c9e1db8d8269c05",
+      "bytes": 94816
+    },
+    {
+      "id": "kars-scene-editor:object-reagent-vials",
+      "label": "Reagent vials",
+      "category": "study",
+      "tags": [
+        "potion",
+        "alchemy",
+        "rack"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.72,
+        1.3,
+        0.91
+      ],
+      "sizeFeetXYZ": [
+        2.72,
+        1.3,
+        0.91
+      ],
+      "triangles": 544,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 56
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 56
+        },
+        {
+          "id": "jade",
+          "label": "Jade",
+          "slot": 2,
+          "pigment": "jade",
+          "defaultColor": "#23705e",
+          "triangles": 108
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 216
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 4,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 108
+        }
+      ],
+      "file": "objects/study/reagent-vials.glb",
+      "sha256": "3e71add6b17f32ab1dbb827e42b8791cee9aa7b19a7d3e3a5c81101aec5dc29d",
+      "bytes": 278628
+    },
+    {
+      "id": "kars-scene-editor:object-mortar-and-pestle",
+      "label": "Mortar and pestle",
+      "category": "study",
+      "tags": [
+        "herbs",
+        "alchemy"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.3257236940134272,
+        0.9978034707236973,
+        1.150414936374552
+      ],
+      "sizeFeetXYZ": [
+        1.3257236940134272,
+        0.9978034707236973,
+        1.150414936374552
+      ],
+      "triangles": 196,
+      "channels": [
+        {
+          "id": "stone",
+          "label": "Stone",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#83869a",
+          "triangles": 164
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 32
+        }
+      ],
+      "file": "objects/study/mortar-and-pestle.glb",
+      "sha256": "dba25ff01cf5497e86a389fc16d2a77d1aff53e7b600cd2c84b8ac05699b0e99",
+      "bytes": 126988
+    },
+    {
+      "id": "kars-scene-editor:object-tripod-telescope",
+      "label": "Tripod telescope",
+      "category": "study",
+      "tags": [
+        "astronomy",
+        "optics"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        3.680393436481347,
+        4.155074245408237,
+        1.8575347382760203
+      ],
+      "sizeFeetXYZ": [
+        3.680393436481347,
+        4.155074245408237,
+        1.8575347382760203
+      ],
+      "triangles": 192,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 84
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 32
+        },
+        {
+          "id": "iron",
+          "label": "Iron",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#3a4253",
+          "triangles": 32
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "slot": 3,
+          "pigment": "blue",
+          "defaultColor": "#306dba",
+          "triangles": 44
+        }
+      ],
+      "file": "objects/study/tripod-telescope.glb",
+      "sha256": "eee73fa67d01e7c324b4c9c9aaf7746d295bde05d7230a4e76a27d209adf7ec7",
+      "bytes": 163068
+    },
+    {
+      "id": "kars-scene-editor:object-survey-parchment",
+      "label": "Survey parchment",
+      "category": "study",
+      "tags": [
+        "map",
+        "weights"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        2.5160500157831738,
+        0.35999999821186063,
+        1.64
+      ],
+      "sizeFeetXYZ": [
+        2.5160500157831738,
+        0.35999999821186063,
+        1.64
+      ],
+      "triangles": 208,
+      "channels": [
+        {
+          "id": "oak",
+          "label": "Oak",
+          "slot": 0,
+          "pigment": "oak",
+          "defaultColor": "#ab6237",
+          "triangles": 44
+        },
+        {
+          "id": "linen",
+          "label": "Linen",
+          "slot": 1,
+          "pigment": "linen",
+          "defaultColor": "#e5cf9e",
+          "triangles": 28
+        },
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 64
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 3,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 72
+        }
+      ],
+      "file": "objects/study/survey-parchment.glb",
+      "sha256": "2d2591d16c2114f637b96d7aa8fd7c064f80241996b1ee265d91c0de79ec8fd1",
+      "bytes": 234996
+    },
+    {
+      "id": "kars-scene-editor:object-scrying-orb",
+      "label": "Scrying orb",
+      "category": "study",
+      "tags": [
+        "crystal",
+        "divination"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "fire": [],
+      "physicalSizeFeetXYZ": [
+        1.4283838822439605,
+        1.4500000000000002,
+        1.4283838822439605
+      ],
+      "sizeFeetXYZ": [
+        1.4283838822439605,
+        1.4500000000000002,
+        1.4283838822439605
+      ],
+      "triangles": 472,
+      "channels": [
+        {
+          "id": "bark",
+          "label": "Bark",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#72402d",
+          "triangles": 28
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "slot": 1,
+          "pigment": "gold",
+          "defaultColor": "#ecaa3a",
+          "triangles": 304
+        },
+        {
+          "id": "ice",
+          "label": "Ice",
+          "slot": 2,
+          "pigment": "ice",
+          "defaultColor": "#27aecc",
+          "triangles": 140
+        }
+      ],
+      "file": "objects/study/scrying-orb.glb",
+      "sha256": "e04953cda9c2187cf2771a966667d72e5224c160c42b1343ee116ecc8572c5a4",
+      "bytes": 179524
     }
   ]
 }

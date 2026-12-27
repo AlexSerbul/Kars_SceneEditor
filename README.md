@@ -1,4 +1,10 @@
-# Kars Scene Editor 0.1.24
+# Kars Scene Editor 0.1.25
+
+Use with 3D Support 0.4.47 or later. The Core library has 197 models, including 100 new pieces for inns, homes, workshops, markets, sanctums, villages, dungeons and studies. Search by object name or tag. Enable Surface to place smaller items on a counter. The hall runner and compass inlay lie flat. The armchair, footstool, settee and pew allow movement through their seats.
+
+Use Walls → Door or Window for openings. The Props catalog omits opening shortcuts, including older saved favorites and recent entries. Existing openings remain editable. Keep the Editor package installed to serve Core assets even when the module is disabled in Play.
+
+## Kars Scene Editor 0.1.24
 
 Taproom counter sections now meet flush across the cabinet, top, trim and footrail. The existing asset ID, length and placement dimensions are unchanged.
 

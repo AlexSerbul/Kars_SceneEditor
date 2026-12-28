@@ -355,6 +355,17 @@ export class History{
  edit(fn,organization=false){
   const next=structuredClone(this.map)
   fn(next);if(!organization)prepare(next,this.api)
+  this.commit(next)
+ }
+ // A paint stroke only appends a new record. All other edits still clone before
+ // writing. Fitted pillars may change asynchronously, so isolate those records.
+ paint(layer){
+  const {terrain,fixtures}=this.map
+  const next={...this.map,terrain:{...terrain,layers:[...(terrain.layers??[]),layer]}}
+  if(fixtures.some(f=>f.mount&&fitted.has(legacyName(f)??f.asset)))next.fixtures=structuredClone(fixtures)
+  this.commit(next)
+ }
+ commit(next){
   this.past.push(this.map);if(this.past.length>50)this.past.shift()
   this.future=[];this.map=next
  }

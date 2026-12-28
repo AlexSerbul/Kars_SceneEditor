@@ -162,13 +162,14 @@ export class Workbench{
  }
  render(){
   panel(this)
+  this.renderedPaint=this.tool==='Paint'?this.paintKey:null
   this.v.highlightSelection?.(this.category==='Select'&&!this.pending?this.selection:[])
   this.v.level(this.y,this.showRoof,{next:this.nextDeck})
   this.showGhost()
   draw(this)
  }
 
- save(){try{this.store.save(this.base,this.revision,this.m);this.note('Draft saved locally · revision '+this.revision)}catch(e){this.note('Local save failed. Export your draft.');ui.notifications.error(e.message)}}
+ save(painted=false){try{this.store.save(this.base,this.revision,this.m,painted);this.note('Draft saved locally · revision '+this.revision)}catch(e){this.note('Local save failed. Export your draft.');ui.notifications.error(e.message)}}
  edit(fn,placed){
   if(this.publishing)return
   const group=this.m.buildHierarchy?.floors.find(f=>f.custom&&f.id===this.activeGroup&&f.y===this.y)
@@ -182,10 +183,23 @@ export class Workbench{
   }else this.h.edit(fn)
   this.sync(placed)
  }
- sync(placed){
+ sync(placed,painted=false){
   if(this.category==='Roads'){this.roadId=this.roadGrab=this.roadNode=this.cursor=null;this.tool='Draw'}
   this.multi=null;this.apertureKey=null;this.dragKey=null;this.clearGhost();this.result=null;this.live=null;this.endStroke();this.railStart=null;this.cliffCells=[];this.samples=[];this.pts=[];this.pending=null;this.drag=null;this.second=null;this.vertices=[]
-  this.save();this.v.preview(this.m);if(placed)this.select(placed);else this.render()
+  this.save(painted);this.v.preview(this.m)
+  let refreshed=false
+  if(painted&&this.tool==='Paint'&&!this.pending&&!this.catalogOpen){
+   // A dab changes no panel values except history availability.
+   const undo=this.el.querySelector('.kw-top [aria-label="Undo"]')
+   const redo=this.el.querySelector('.kw-top [aria-label="Redo"]')
+   if(undo&&redo&&this.renderedPaint===this.paintKey){
+    undo.disabled=!this.h.past.length;redo.disabled=!this.h.future.length
+    this.v.level(this.y,this.showRoof,{next:this.nextDeck})
+    draw(this)
+    refreshed=true
+   }
+  }
+  if(!refreshed){if(placed)this.select(placed);else this.render()}
   const map=this.m
   this.fitting=fitPillars(map,this.v).then(updates=>{
    if(!updates.length||this.m!==map||!this.el?.isConnected)return
@@ -295,6 +309,7 @@ export class Workbench{
    .sort((a,b)=>a.g-b.g).find(x=>x.g<1.2)?.o??list.reverse().find(o=>o.closed&&contains(o.points,p))
  }
  endStroke(){
+  if(this.paint?.frame)cancelAnimationFrame(this.paint.frame)
   this.paint?.abort.abort()
   this.paint=null
  }
@@ -317,9 +332,23 @@ export class Workbench{
    this.cursor=next
    if(ev.type==='pointerup'){
     this.endStroke()
-    try{this.edit(m=>stroke(m.terrain,tool,points,height,this.brush,this))}
+    try{
+     if(tool==='Paint'){
+      // Preserve the same validation, coordinates and single undo step as sculpting.
+      const terrain={...this.m.terrain,layers:[...(this.m.terrain.layers??[])]}
+      const count=terrain.layers.length
+      stroke(terrain,tool,points,height,this.brush,this)
+      if(count===terrain.layers.length)return draw(this)
+      this.h.paint(terrain.layers.at(-1))
+      this.sync(null,true)
+     }else this.edit(m=>stroke(m.terrain,tool,points,height,this.brush,this))
+    }
     catch(err){draw(this);this.note(err.message)}
-   }else draw(this)
+   }else if(tool!=='Paint')draw(this)
+   else if(!this.paint.frame){
+    // Keep every hit for the saved stroke, redraw the path once per screen frame.
+    this.paint.frame=requestAnimationFrame(()=>{if(this.paint?.abort===abort){this.paint.frame=0;draw(this)}})
+   }
   }
   window.addEventListener('pointermove',move,opts)
   window.addEventListener('pointerup',move,opts)
@@ -635,6 +664,8 @@ export class Workbench{
  input(e){
   try{
    if(this.publishing||!this.svg)return
+   // The captured stroke already owns the hit test and point list.
+   if(this.paint&&this.tool==='Paint'&&e.type==='pointermove')return
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}
    if(this.category==='Roads')return this.roadInput(e)
    if(this.tool==='Material')return this.faceInput(e)

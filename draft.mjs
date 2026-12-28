@@ -21,6 +21,9 @@ export function restore(before,patch){
 }
 export function storage(scene){
  const key=['kars-m2',game.world.id,game.user.id,scene.id].join('/')
+ // Cache only the static portion of consecutive paint edits. Keep the same
+ // on-disk JSON and one synchronous atomic patch write per completed stroke.
+ let prior
  return {
   read(){
    const rec=JSON.parse(localStorage.getItem(key))
@@ -29,14 +32,33 @@ export function storage(scene){
    if(!base)throw Error('Missing local draft base')
    return {revision:rec.revision,map:restore(base,rec.patch),base}
   },
-  save(base,revision,map){
+  save(base,revision,map,painted=false){
    const k=key+'/'+revision
    if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(base))
-   const json=JSON.stringify({revision,patch:delta(base,map)})
+   let json
+   if(painted){
+    const {terrain,...after}=map,{terrain:old,...before}=base
+    const {layers,...fixed}=terrain
+    const fields=Object.keys(terrain)
+    if(!prior||prior.fields.length!==fields.length||fields.some((k,i)=>prior.fields[i]!==k||prior.fixed[k]!==fixed[k])){
+     // Preserve property order for consumers comparing serialized snapshots.
+     const index=fields.indexOf('layers')
+     const part=ks=>JSON.stringify(Object.fromEntries(ks.map(k=>[k,fixed[k]]))).slice(1,-1)
+     const left=part(fields.slice(0,index)),right=part(fields.slice(index+1))
+     prior={fixed,fields,left:left?left+',':'',right:right?','+right:''}
+    }
+    const patch=JSON.stringify(delta(before,after))
+    const soil='{'+prior.left+'"layers":'+JSON.stringify(layers)+prior.right+'}'
+    json='{"revision":'+JSON.stringify(revision)+',"patch":'+patch.slice(0,-1)+(patch==='{}'?'':',')+'"terrain":'+soil+'}}'
+   }else{
+    prior=null
+    json=JSON.stringify({revision,patch:delta(base,map)})
+   }
    localStorage.setItem(key,json)
    return new Blob([json]).size
   },
   clear(){
+   prior=null
    const rec=JSON.parse(localStorage.getItem(key))
    localStorage.removeItem(key)
    if(rec)localStorage.removeItem(key+'/'+rec.revision)

@@ -1,4 +1,8 @@
-# Kars Scene Editor 0.1.27
+# Kars Scene Editor 0.1.28
+
+Use with Kars 3D Support 0.4.50. Painting ground now reuses elevation data in undo history, caches unchanged terrain during local saves and draws the stroke outline once per display frame. Each finished stroke still saves synchronously. No conversion is required for previous scenes or local drafts.
+
+## Kars Scene Editor 0.1.27
 
 Use with Kars 3D Support 0.4.49. Keep both packages installed for Play.
 

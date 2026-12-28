@@ -33,7 +33,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{stairStyle:"wood",entryStyle:"stone",roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,brushStrength:100,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
+  Object.assign(this,{stairStyle:"wood",entryStyle:"stone",roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',paintKey:'earth',paintSoftness:55,paintOpacity:100,grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,brushStrength:100,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -56,12 +56,13 @@ export class Workbench{
    const asset=this.asset,step=-Math.sign(e.deltaY)
    if(this.category==='Terrain'&&radialBrush(this.tool)&&(e.shiftKey||e.ctrlKey)){
     e.stopImmediatePropagation();e.preventDefault()
-    const key=e.ctrlKey?'brushStrength':'brush'
-    if(e.ctrlKey)this.brushStrength=Math.min(maxStrength(this.tool),Math.max(5,Math.min(this.brushStrength,maxStrength(this.tool))+step*5))
-    else this.brush=Math.max(.5,this.brush+step*.5)
+    const paint=this.tool==='Paint',key=e.ctrlKey?(paint?'paintOpacity':'brushStrength'):'brush'
+    if(e.ctrlKey&&paint)this.paintOpacity=Math.min(100,Math.max(5,this.paintOpacity+step*5))
+    else if(e.ctrlKey)this.brushStrength=Math.min(maxStrength(this.tool),Math.max(5,Math.min(this.brushStrength,maxStrength(this.tool))+step*5))
+    else this.brush=Math.min(paint?100:Infinity,Math.max(.5,this.brush+step*.5))
     const field=this.el.querySelector('[data-brush="'+key+'"]')
     if(field)field.value=this[key]
-    const point=this.v.plane(e,this.y)
+    const point=this.brushPoint(e)
     if(point)this.cursor=flat(point)
     draw(this)
     return
@@ -211,6 +212,7 @@ export class Workbench{
  }
  async publish(){
   if(this.publishing)return
+  check(this.v.terrainPaint||!this.m.terrain?.layers?.some(l=>l.tool==='Paint')&&!['heath','shale'].includes(this.m.terrain?.surface),'Update 3D Support to publish ground paint.')
   check(this.v.chimney||!this.m.fixtures.some(f=>f.asset==='Open hearth'&&f.chimney),'Update Support to publish chimneys.')
   check(this.v.roofSurfaces>=5||!this.m.objects.some(o=>['thatch','copper'].includes(o.roof?.surface)),'Update Support to publish thatch or copper roofs.')
   check(this.v.materialColors||!hasColors(this.m),'Update 3D Support to publish material colors. Your draft is safe.')
@@ -241,6 +243,7 @@ export class Workbench{
  }
  choose(category,tool=tools[category][1]){
   // Face painting picks the visible surface. Discard the previous floor-plane marker.
+  if(tool==='Paint'){this.brush=Math.min(100,Math.max(.5,this.brush));this.cursor=null}
   if(tool==='Material')this.cursor=null
   this.roadId=this.roadGrab=this.roadNode=null
   if(category==='Roads'){this.id=this.second=null;this.cursor=null;this.mode='Path'}
@@ -295,6 +298,9 @@ export class Workbench{
   this.paint?.abort.abort()
   this.paint=null
  }
+ brushPoint(e){
+  return this.tool==='Paint'&&this.v.terrainHit?this.v.terrainHit(e):this.v.plane(e,this.y)
+ }
  beginStroke(e,p){
   this.endStroke()
   const abort=new AbortController(),opts={capture:true,signal:abort.signal}
@@ -304,7 +310,7 @@ export class Workbench{
   const move=ev=>{
    if(ev.pointerId!==e.pointerId)return
    if(ev.target!==e.target||!(ev.buttons&1)&&ev.type!=='pointerup')return cancel()
-   const q=this.v.plane(ev,this.y)
+   const q=this.brushPoint(ev)
    if(!q)return cancel()
    const next=flat(q)
    if(dist(next,points.at(-1))>.05)points.push(next)
@@ -633,8 +639,8 @@ export class Workbench{
    if(this.category==='Roads')return this.roadInput(e)
    if(this.tool==='Material')return this.faceInput(e)
    if((this.tool==='Rail'||this.placing||this.aperture||this.drawing||this.tool==='Entry')&&!this.drag&&e.type==='pointermove')return this.queuePlacement(e)
-   const q=this.v.plane(e,this.y)
-   if(!q){this.leaveHover();if(e.type==='pointerup')this.cancelDrag();return}
+   const q=this.brushPoint(e)
+   if(!q){if(this.tool==='Paint'){this.cursor=null;draw(this)}this.leaveHover();if(e.type==='pointerup')this.cancelDrag();return}
    const raw=flat(q),step=e.altKey||brushes.includes(this.tool)?0:this.snap
    this.cursor=step?{x:Math.round(q.x/step)*step,y:Math.round(q.z/step)*step}:raw
    if(this.tool==='Samples'&&e.type!=='pointermove')this.cursor=samplePoint(this.m.terrain,raw,this.fine)

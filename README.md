@@ -1,3 +1,11 @@
+# Kars Scene Editor 0.1.27
+
+Use with Kars 3D Support 0.4.49. Keep both packages installed for Play.
+
+Choose Terrain and place a base, or use existing terrain. Base material covers the whole surface beneath local paint. Select Terrain → Paint to draw Meadow, Earth, Cobbles, Dry heath or Shale. Click to dab or drag and release to apply a stroke. The outside ring shows radius and the inside ring shows where the edge starts to soften. Shift + wheel changes radius. Ctrl + wheel changes opacity. Esc cancels the current stroke. Undo and redo apply to whole strokes.
+
+Use Erase to base at 100% opacity and zero softness to restore the entire brush footprint in one pass. Painted soil leaves roads, cliff faces, elevations and navigation intact. Generate foliage on painted Meadow patches from Terrain. Local drafts and published scenes keep brush strokes. Earlier terrain without strokes still uses its original material keys.
+
 # Kars Scene Editor 0.1.25
 
 Use with 3D Support 0.4.47 or later. The Core library has 197 models, including 100 new pieces for inns, homes, workshops, markets, sanctums, villages, dungeons and studies. Search by object name or tag. Enable Surface to place smaller items on a counter. The hall runner and compass inlay lie flat. The armchair, footstool, settee and pew allow movement through their seats.

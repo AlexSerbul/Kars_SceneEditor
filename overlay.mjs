@@ -174,7 +174,16 @@ export function draw(w){
     dot(v.project({...p,y:w.api.terrainHeight(t,p)}),gold,3)
    }
   }
-  if(w.paint)path(w.paint.points,y,gold,false,3)
+  if(w.tool==='Paint'&&m.terrain&&w.cursor){
+   const projectSoil=p=>project(p,w.api.terrainHeight(m.terrain,xyz(p,0))??0)
+   const ring=(radius,color)=>{
+    const pts=Array.from({length:64},(_,i)=>projectSoil({x:w.cursor.x+radius*Math.cos(i*Math.PI/32),y:w.cursor.y+radius*Math.sin(i*Math.PI/32)}))
+    html+='<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" stroke="'+color+'" stroke-width="1.6" fill="'+color+'" fill-opacity=".09"/>'
+   }
+   ring(w.brush,w.paintKey==='erase'?'#ffab95':'#abe0ad')
+   if(w.paintSoftness>0&&w.paintSoftness<100)ring(w.brush*(1-w.paintSoftness/100),gold)
+   if(w.paint)html+='<polyline points="'+w.paint.points.map(p=>projectSoil(p).join(',')).join(' ')+'" fill="none" stroke="'+gold+'" stroke-width="3"/>'
+  }else if(w.paint)path(w.paint.points,y,gold,false,3)
   if(w.cursor&&['Raise','Lower','Smooth','Level'].includes(w.tool)){
    path(Array.from({length:48},(_,i)=>({x:w.cursor.x+w.brush*Math.cos(i*Math.PI/24),y:w.cursor.y+w.brush*Math.sin(i*Math.PI/24)})),y,'#70eed9',true,2)
   }
@@ -197,7 +206,7 @@ export function draw(w){
   if(line.length>1)html+='<polygon points="'+side(1).concat(side(-1).reverse()).join(' ')+'" stroke="#ffda93" fill="#ffcc77" fill-opacity=".22" stroke-width="2"/>'
   for(const [i,p] of w.pts.entries())dot(screen(p),w.roadNode===i?'white':gold,6)
   if(w.cursor)dot(screen(w.cursor),'#70eed9',5,w.roadSnap||'')
- }else if(w.cursor&&w.category!=='Roads'&&w.tool!=='Rail'){
+ }else if(w.cursor&&w.category!=='Roads'&&w.tool!=='Rail'&&w.tool!=='Paint'){
   const pts=w.pts.concat(w.cursor),last=w.pts.at(-1)
   if(last&&w.tool==='Divide')path([last,w.cursor],y,'#70eed9',false,3)
   else if(last&&w.tool==='Portal'&&w.polygon)html+='<polyline points="'+pts.map(p=>project(p,p.elevation??y).join(',')).join(' ')+'" stroke="#70eed9" fill="none" stroke-width="2"/>'

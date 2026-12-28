@@ -1,8 +1,8 @@
 import {gradeRoads,routes} from './roads.mjs'
 import {rock,stone} from './cliffs.mjs'
 import {nearest,contains,check,uid,dist,runs} from './paths.mjs'
-export const brushes=['Raise','Lower','Level','Smooth','Cliff','Slope','Auto']
-export const radialBrush=tool=>['Raise','Lower','Level','Smooth'].includes(tool)
+export const brushes=['Paint','Raise','Lower','Level','Smooth','Cliff','Slope','Auto']
+export const radialBrush=tool=>['Paint','Raise','Lower','Level','Smooth'].includes(tool)
 export const maxStrength=tool=>tool==='Raise'||tool==='Lower'?200:100
 const face=tool=>['Cliff','Slope','Auto'].includes(tool)
 const round=v=>Math.round(v*100)/100
@@ -19,6 +19,23 @@ function bounds(t,pts,r,fn){
 }
 // Accumulate one influence per vertex so the stroke is independent of pointer event rate.
 export function stroke(t,tool,pts,height,radius,style=stone){
+ if(tool==='Paint'){
+  const {paintKey:surface,paintOpacity=100,paintSoftness=55}=style
+  check(t&&pts.length&&['grass','earth','gravel','heath','shale','erase'].includes(surface),'Pick a ground material or Erase')
+  check(Number.isFinite(radius)&&radius>=.5&&radius<=100,'Use a radius from 0.5 to 100 ft')
+  check(paintOpacity>=5&&paintOpacity<=100&&paintSoftness>=0&&paintSoftness<=100,'Check opacity and softness')
+  const points=[]
+  for(const {x,y} of pts){
+   check(Number.isFinite(x)&&Number.isFinite(y),'Check brush position')
+   const p={x:round(x),y:round(y)}
+   if(!points.length||dist(points.at(-1),p)>.01)points.push(p)
+  }
+  check(points.some(p=>p.x>=t.west-radius&&p.x<=t.west+t.w+radius&&p.y>=t.south-radius&&p.y<=t.south+t.h+radius),'Paint within the terrain')
+  t.layers??=[]
+  if(surface==='erase'&&!t.layers.some(l=>l.tool==='Paint'))return
+  t.layers.push({id:uid(),tool,surface,radius,opacity:paintOpacity/100,hardness:round(1-paintSoftness/100),points})
+  return
+ }
  init(t)
  check(brushes.includes(tool)&&pts.length,'Choose a terrain brush')
  if(face(tool)){
@@ -72,7 +89,7 @@ export function grade(t){
  // Old drafts retain their original composition order and falloff.
  const priority=l=>!l.graded?0:({Breakline:1,Shelf:2,Road:3})[l.tool]
  for(const l of [...t.layers].sort((a,b)=>priority(a)-priority(b))){
-  if(paths.includes(l))continue
+  if(l.tool==='Paint'||paths.includes(l))continue
   const shelf=l.tool==='Shelf',road=l.tool==='Road',shoulder=road&&l.graded?l.shoulder:0
   if(l.graded&&!shelf)check(l.radius>=.25&&l.radius<=100&&shoulder<=100,'Use a radius of 0.25 to 100 ft and a shoulder up to 100 ft')
   check(shelf||l.radius>0&&Number.isFinite(l.radius)&&shoulder>=0&&Number.isFinite(shoulder),'Check radius and shoulder')
@@ -109,7 +126,7 @@ export function grade(t){
 export function sculpt(t,tool,p,height,radius,{shoulder=3,low=0}={}){
  init(t)
  if(brushes.includes(tool))return stroke(t,tool,[p],height,radius)
- if(tool==='Release'){const paths=routes(t);t.layers=t.layers.filter(l=>!paths.includes(l));grade(t);t.base=t.samples.slice();t.layers=paths;grade(t);return}
+ if(tool==='Release'){const paths=(t.layers??[]).filter(l=>l.tool==='Paint'||l.tool==='Road'&&l.surface&&l.knots);t.layers=t.layers.filter(l=>!paths.includes(l));grade(t);t.base=t.samples.slice();t.layers=paths;grade(t);return}
  check(['Shelf','Road','Breakline'].includes(tool)&&p.length>=(tool==='Shelf'?3:2),'Add path points')
  const points=p.map(q=>({...q,grade:q.grade??height}))
  t.layers.push({id:uid(),tool,points,height,radius,closed:tool==='Shelf',graded:true,shoulder,low})

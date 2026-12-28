@@ -1,7 +1,7 @@
 import {zones} from './zones.mjs'
 import {uid} from './paths.mjs'
 
-const defaults={house:0xd0b58a,stone:0x998674,log:0x955331,plank:0x976140,flagstone:0x838179,tile:0xbd6941,pantile:0xb45937,slate:0x4f5d6d,cedar:0x8c6847,thatch:0xb88644,copper:0x528072,grass:0x717d40,earth:0x926f4d,gravel:0x80705f}
+const defaults={house:0xd0b58a,stone:0x998674,log:0x955331,plank:0x976140,flagstone:0x838179,tile:0xbd6941,pantile:0xb45937,slate:0x4f5d6d,cedar:0x8c6847,thatch:0xb88644,copper:0x528072,grass:0x717d40,earth:0x926f4d,gravel:0x80705f,heath:0x685f43,shale:0x5b575f}
 const hex=n=>'#'+n.toString(16).padStart(6,'0')
 const clamp=n=>Math.min(1,Math.max(n,0))
 function hsv(n){

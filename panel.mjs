@@ -6,7 +6,7 @@ import {seams} from './divisions.mjs'
 import {zones} from './zones.mjs'
 import {colorButton} from './colors.mjs'
 import {feet,treeOf,placeHeight} from './trees.mjs'
-import {materialTiles,finishes,floors,grounds,roofTiles} from './materials.mjs'
+import {materialTiles,finishes,floors,grounds,paintGrounds,roofTiles} from './materials.mjs'
 import {applySection,splitSection} from './cliffs.mjs'
 import {workspace,props} from './workspace.mjs'
 import {sculpt,grade,brushes,radialBrush,maxStrength,bake,changeSamples,maxGrade} from './landscape.mjs'
@@ -133,11 +133,11 @@ export function panel(w){
  if(t==='Wall'&&w.canFinish)html+='<div class="kw-title">New walls · both faces</div>'+materialTiles(w,kit,finishes,'wall')
  if(w.hasSurfaces&&['Floor','Foundation'].includes(t))html+='<div class="kw-title">New '+t.toLowerCase()+'</div>'+materialTiles(w,kit,floors,'floor')
  if(w.hasSurfaces&&w.category==='Roofs')html+='<div class="kw-title">New roof</div>'+materialTiles(w,kit,roofTiles,'roof')
- if(w.hasSurfaces&&t==='Terrain')html+='<div class="kw-title">'+(w.m.terrain?'Ground surface':'New terrain')+'</div>'+materialTiles(w,kit,grounds,'ground')
+ if(w.hasSurfaces&&t==='Terrain')html+='<div class="kw-title">'+(w.m.terrain?'Base material':'New terrain')+'</div>'+materialTiles(w,kit,w.v.terrainPaint?paintGrounds:grounds,'ground')
  if(w.hasSurfaces&&(['Wall','Floor','Foundation','Terrain'].includes(t)||w.category==='Roofs'))html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
  if(t==='Terrain'&&m.terrain){
   html+=colorButton(w,btn,m.terrain,true)
-  const grass=(m.terrain.surface??'grass')==='grass'
+  const grass=(m.terrain.surface??'grass')==='grass'||m.terrain.layers?.some(l=>l.tool==='Paint'&&l.surface==='grass')
   const seeded=Number.isInteger(m.terrain.meadowSeed)
   if(w.v.meadow&&grass){
    const generate=()=>w.edit(n=>{n.terrain.meadowSeed=crypto.getRandomValues(new Uint32Array(1))[0]})
@@ -178,14 +178,22 @@ export function panel(w){
  }
  if(cat==='Zones')html+=select(['Box','Cylinder','Sphere'],w.zone,v=>{w.zone=v;w.render()})
  if(cat==='Terrain'&&m.terrain){
-  html+=select(['Terrain','Sample','Samples','Raise','Lower','Level','Smooth','Shelf',['Road','Road grade only'],'Breakline','Cliff','Slope','Auto','Section'],t,k=>w.choose('Terrain',k))
+  html+=select(['Terrain',...(w.v.terrainPaint?[['Paint','Paint ground']]:[]),'Sample','Samples','Raise','Lower','Level','Smooth','Shelf',['Road','Road grade only'],'Breakline','Cliff','Slope','Auto','Section'],t,k=>w.choose('Terrain',k))
   if(radialBrush(t)){
    const setting=(label,key,min,max,step)=>field(label,Math.min(max,w[key]),value=>{
     w[key]=Math.min(max,Math.max(min,value));w.render()
    }).replace('step="any"','data-brush="'+key+'" min="'+min+'" step="'+step+'"'+(Number.isFinite(max)?' max="'+max+'"':''))
-   if(t!=='Smooth')html+=num(t==='Level'?'Target height (ft)':'Height (ft)','height')
-   html+=row(setting('Radius (ft)','brush',.5,Infinity,.5),setting('Strength (%)','brushStrength',5,maxStrength(t),5))
-   html+='<small>Shift + wheel adjusts radius. Ctrl + wheel adjusts strength.</small>'
+   if(t==='Paint'){
+    html+='<div class="kw-title">Material brush</div>'+materialTiles(w,kit,paintGrounds,'paint')
+    html+=btn('Erase to base',()=>{w.paintKey='erase';w.render()},w.paintKey==='erase')
+    html+=row(setting('Radius (ft)','brush',.5,100,.5),setting('Opacity (%)','paintOpacity',5,100,5))
+    html+=setting('Edge softness (%)','paintSoftness',0,100,5)
+    html+='<small>Drag to paint under roads. Shift + wheel changes radius. Ctrl + wheel changes opacity.</small>'
+   }else{
+    if(t!=='Smooth')html+=num(t==='Level'?'Target height (ft)':'Height (ft)','height')
+    html+=row(setting('Radius (ft)','brush',.5,Infinity,.5),setting('Strength (%)','brushStrength',5,maxStrength(t),5))
+    html+='<small>Shift + wheel adjusts radius. Ctrl + wheel adjusts strength.</small>'
+   }
   }else if(!['Cliff','Slope','Auto','Section','Terrain','Sample','Samples'].includes(t))html+=row(num(t==='Breakline'?'Left':'Height','height'),t==='Shelf'?'':num('Radius','brush'))
   if(t==='Samples'){
    html+=row(toggle('1 ft','fine'),num('Height','height'))

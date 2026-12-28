@@ -1,6 +1,6 @@
 import {suggestion,hierarchy,assign,reorder,saveFloor,ungroup} from './hierarchy.mjs'
 import {treeOf,treeInput} from './trees.mjs'
-import {finishes,materialTiles,floors,grounds,roofTiles} from './materials.mjs'
+import {finishes,materialTiles,floors,grounds,paintGrounds,roofTiles} from './materials.mjs'
 import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
 import {libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
@@ -77,7 +77,8 @@ export function workspace(w,kit){
  '<div class="kw-right">'+ib('Scene settings','sliders',change(()=>w.menu=!w.menu),w.menu)+ib('Scene Hierarchy','sitemap',browse,objects)+btn('Publish',()=>w.publish(),true)+tip(btn('Play',w.toggle),'Play').replace('Play</button>','Play <kbd>Tab</kbd></button>')+'</div></div>'
  const rail='<nav class="tools" aria-label="Build tools">'+Object.keys(tools).map(c=>ib(c,tools[c][0],()=>{if(c===cat&&t===tools[c][1]){w.collapsed=!w.collapsed;w.render()}else w.choose(c)},cat===c)).join('')+'</nav>'
  const mode=k=>btn(icon(icons[k])+k,()=>w.choose(cat,k),t===k)
- const modes=row(...tools[cat].slice(1).map(mode))
+ const modes=row(...tools[cat].slice(1).map(mode),cat==='Terrain'&&w.m.terrain&&w.v.terrainPaint?
+  btn(icon('paint-brush')+'Paint',()=>w.choose('Terrain','Paint'),t==='Paint'):'')
  const head=title(cat==='Objects'?'Props':cat,tools[cat][0],change(()=>w.collapsed=true))
  const selected=new Set(w.selection)
  function entry(a,i){
@@ -229,7 +230,7 @@ export function props(w,kit,layout){
  [...groups].map(([tag,arr])=>{const tiles=arr.filter(e=>visible.includes(e));return tiles.length?'<div class="kw-title">'+tag+'</div><div class="kw-tiles">'+tiles.map(e=>tile(e)).join('')+'</div>':''}).join('')
  const textures=w.textures
  const query=w.finishQuery??''
- const collections=w.hasSurfaces?[['Walls',finishes,w.tool==='Wall'?'wall':'face'],['Floors',floors,'floor'],['Roofs',w.v.roofSurfaces>=5?roofTiles:roofTiles.slice(0,3),'roof'],['Terrain',grounds,'ground']]:[['Walls',finishes,w.tool==='Wall'?'wall':'face']]
+ const collections=w.hasSurfaces?[['Walls',finishes,w.tool==='Wall'?'wall':'face'],['Floors',floors,'floor'],['Roofs',w.v.roofSurfaces>=5?roofTiles:roofTiles.slice(0,3),'roof'],['Terrain',w.v.terrainPaint?paintGrounds:grounds,'ground']]:[['Walls',finishes,w.tool==='Wall'?'wall':'face']]
  const matches=collections.flatMap(([,list])=>list).filter(f=>query.toLowerCase().split(/[#\s]+/).every(q=>(f.name+' '+f.tags).toLowerCase().includes(q)))
  const tabs=row(btn('Props',change(()=>w.textures=false),!textures),btn('Textures',change(()=>w.textures=true),textures))
  const sizes=row(...['Small','Medium','Large'].map((size,i)=>btn(size,change(()=>w.thumbSize=i),(w.thumbSize??1)===i)))

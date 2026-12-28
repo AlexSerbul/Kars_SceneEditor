@@ -22,6 +22,10 @@ export const grounds=[
  {key:'earth',name:'Earth',tags:'soil dirt track brown path'},
  {key:'gravel',name:'Cobbles',tags:'stone pebbles gravel cobblestone'}
 ]
+export const paintGrounds=[...grounds,
+ {key:'heath',name:'Dry heath',tags:'dry grass moor scrub heathland'},
+ {key:'shale',name:'Shale',tags:'scree loose rock stone slate'}
+]
 export function dressWall(o,key){
  if(key==='house')return o
  o.sections=Array.from({length:(o.knots??o.points).length-(o.closed?0:1)},()=>({id:uid(),front:key,back:key}))
@@ -34,14 +38,15 @@ export function swatch(key){
 export function materialTiles(w,{btn},entries=finishes,group='face'){
  if(group.startsWith('roof')&&!(w.v.roofSurfaces>=5))entries=entries.filter(f=>!['thatch','copper'].includes(f.key))
  const slab=group==='slab'
- const selected=group==='roofSelection'?w.sel?.roof?.surface??'pantile':
+ const selected=group==='paint'?w.paintKey:group==='roofSelection'?w.sel?.roof?.surface??'pantile':
   group==='roof'?w.roofKey:slab?w.sel?.surface??(w.sel?.tint!=null?null:'plank'):
   group==='ground'?w.m.terrain?.surface??(w.m.terrain?'grass':w.terrainKey):
   group==='floor'?w.floorKey:group==='wall'?w.wallKey:w.finishKey
  return '<div class="kw-tiles kw-finishes">'+entries.map(f=>btn(swatch(f.key)+'<span>'+f.name+'</span>',()=>{
   const key=f.key
   w.catalogOpen=false
-  if(group==='face'){
+  if(group==='paint')w.paintKey=key
+  else if(group==='face'){
    w.finishKey=key
    if(w.tool!=='Material')return w.choose('Walls','Material')
   }else if(group==='roofSelection'){

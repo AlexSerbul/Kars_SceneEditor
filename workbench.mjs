@@ -1,3 +1,4 @@
+import {planBreach,pointerBreach,installBreach,seed} from './breaches.mjs'
 import {railInput} from './rail-placement.mjs'
 import {routes,snapRoad,snapEdge,makeRoad} from './roads.mjs'
 import {assign,hierarchy} from './hierarchy.mjs'
@@ -23,7 +24,7 @@ export const tools={
  Select:['arrow-pointer','Select','Move','Insert','Curve'],
  Terrain:['mountain','Terrain','Sample'],
  Roads:['road','Draw','Reshape'],
- Walls:['archway','Wall','Door','Window','Material'],
+ Walls:['archway','Wall','Door','Window','Breach','Material'],
  Floors:['layer-group','Floor','Foundation','Cut'],
  Stairs:['stairs','Stairs','Rail'],
  Roofs:['house','Gable','Flat','Shed','Cone'],
@@ -33,7 +34,7 @@ export const tools={
 }
 export class Workbench{
  constructor(scene,api,h,store,toggle){
-  Object.assign(this,{stairStyle:"wood",entryStyle:"stone",roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',paintKey:'earth',paintSoftness:55,paintOpacity:100,grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,brushStrength:100,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
+  Object.assign(this,{breachHeight:10,breachAngle:8,breachLean:0,breachSill:0,breachRough:80,breachSeed:seed(),stairStyle:"wood",entryStyle:"stone",roadFlat:25,roadWidth:10,scene,api,h,store,toggle,v:api.authoring,...stone,cliffCells:[],samples:[],category:'Floors',tool:'Floor',mode:'Rect',pts:[],y:0,rise:10,width:6,scale:1,rotation:0,count:4,asset:'Trestle table',finishKey:'stone',wallKey:'house',floorKey:'plank',separatorKey:'oak',separatorWidth:.5,seamIndex:0,roofKey:'pantile',terrainKey:'grass',paintKey:'earth',paintSoftness:55,paintOpacity:100,grid:true,snap:2.5,roof:null,polygon:false,zone:'Box',leaf:true,arch:false,double:false,closed:false,side:1,brush:5,brushStrength:100,height:1,shoulder:3,low:0,onSurface:true,autoBase:true,foundationHeight:1,overhang:.25,entryWidth:6,entryRun:8,entryBase:0,terrainW:100,terrainH:100})
  }
  get m(){return this.h.map}
  get sel(){return find(this.m,this.id)}
@@ -262,7 +263,7 @@ export class Workbench{
   this.roadId=this.roadGrab=this.roadNode=null
   if(category==='Roads'){this.id=this.second=null;this.cursor=null;this.mode='Path'}
   this.collapsed=this.menu=false;this.multi=null;if(tool!=='Prop'){this.catalogOpen=false;this.textures=false}
-  this.widths??={Door:5,Window:4,Stairs:6}
+  this.widths??={Door:5,Window:4,Breach:7,Stairs:6}
   if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width
   if(Object.hasOwn(this.widths,tool))this.width=this.widths[tool]
   this.clearGhost();this.cancelPreview();this.cancelDrag();this.endStroke();Object.assign(this,{category,tool,replaceTerrain:false,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
@@ -356,7 +357,7 @@ export class Workbench{
   window.addEventListener('blur',cancel,opts)
   draw(this)
  }
- get aperture(){return this.tool==='Door'||this.tool==='Window'}
+ get aperture(){return this.tool==='Door'||this.tool==='Window'||this.tool==='Breach'}
  opening(raw,p){
   const w=this.m.objects.filter(o=>(o.kind==='Wall'||o.roof&&!o.roof.cone&&(['Gable','Shed'].includes(o.kind)||o.kind==='Patch'&&o.roof.openingPath))&&o.y===this.y).map(openingGuide).sort((a,b)=>nearest(a,raw).gap-nearest(b,raw).gap)[0]
   check(w&&nearest(w,raw).gap<3,'Click near a wall at this elevation')
@@ -372,7 +373,30 @@ export class Workbench{
    this.v.level(this.y,this.showRoof,{next:this.nextDeck})
   }
  }
+ breachAt(raw,p,preview){
+  check(this.v.breach,'Update Kars 3D Support to use Breach.')
+  const {target,center,run,params}=pointerBreach(this,raw,p)
+  const key=['breach',target.id,run.i,center,...Object.values(params)].join('/')
+  if(preview&&key===this.apertureKey)return
+  const parts=planBreach(this.m,target,run,center,params)
+  if(!preview){
+   this.clearGhost()
+   this.edit(m=>installBreach(m,parts),target.id)
+   this.breachSeed=seed()
+   return
+  }
+  const ids=new Set(parts.map(x=>x.wall))
+  const draft={...this.m,objects:this.m.objects.map(o=>ids.has(o.id)?{...o,openings:[...o.openings??[]]}:o)}
+  installBreach(draft,parts)
+  this.v.preview(draft,true)
+  this.apertureKey=key
+  this.v.level(this.y,this.showRoof,{next:this.nextDeck})
+  this.ghostActive=true
+  this.ghostPoint=xyz(at(target,center),target.y+params.sill+params.height)
+  this.lastGhostDraw=this.api.frames?.();this.ghostTime=performance.now()
+ }
  previewOpening(raw,p){
+  if(this.tool==='Breach')return this.breachAt(raw,p,true)
   const {target,op}=this.opening(raw,p)
   const key=[target.id,op.distance,op.width,op.height,op.window,op.leaf,op.arch,op.double].join('/')
   if(this.apertureKey===key)return
@@ -757,6 +781,7 @@ export class Workbench{
    }
    if(this.aperture){
     try{
+     if(this.tool==='Breach')return this.breachAt(raw,p,false)
      const {target,op}=this.opening(raw,p)
      this.id=target.id
      return this.edit(m=>(find(m,target.id).openings??=[]).push(op))

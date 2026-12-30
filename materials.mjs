@@ -31,8 +31,13 @@ export function dressWall(o,key){
  o.sections=Array.from({length:(o.knots??o.points).length-(o.closed?0:1)},()=>({id:uid(),front:key,back:key}))
  return o
 }
-export function swatch(key){
- const src=foundry.utils.getRoute('modules/kars-scene-editor/Core/surfaces/'+key+'.png')
+const snowNames={grass:'Snow',earth:'Frozen earth',gravel:'Packed snow',heath:'Frozen clay',shale:'Dark shale'}
+export function terrainTiles(w){
+ const list=w.v.terrainPaint?paintGrounds:grounds
+ return w.m.terrain?.biome==='krezk'?list.map(f=>({...f,name:snowNames[f.key],tags:'winter krezk '+f.tags,winter:true})):list
+}
+export function swatch(key,winter=false){
+ const src=foundry.utils.getRoute((winter?'modules/kars-strahd-environments/surfaces/krezk/':'modules/kars-scene-editor/Core/surfaces/')+key+'.png')
  return '<img class="kw-surface" alt="" src="'+src+'">'
 }
 export function materialTiles(w,{btn},entries=finishes,group='face'){
@@ -42,7 +47,7 @@ export function materialTiles(w,{btn},entries=finishes,group='face'){
   group==='roof'?w.roofKey:slab?w.sel?.surface??(w.sel?.tint!=null?null:'plank'):
   group==='ground'?w.m.terrain?.surface??(w.m.terrain?'grass':w.terrainKey):
   group==='floor'?w.floorKey:group==='wall'?w.wallKey:w.finishKey
- return '<div class="kw-tiles kw-finishes">'+entries.map(f=>btn(swatch(f.key)+'<span>'+f.name+'</span>',()=>{
+ return '<div class="kw-tiles kw-finishes">'+entries.map(f=>btn(swatch(f.key,f.winter)+'<span>'+f.name+'</span>',()=>{
   const key=f.key
   w.catalogOpen=false
   if(group==='paint')w.paintKey=key

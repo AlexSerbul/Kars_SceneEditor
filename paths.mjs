@@ -323,6 +323,13 @@ function remapRail(f,guide,shapes){
 }
 
 export function reverseOpening(m,next){
+ if(next.breach){
+  const b=next.breach=structuredClone(next.breach)
+  const middle=(Math.min(...b.profile.map(p=>p.left))+Math.max(...b.profile.map(p=>p.right)))/2
+  b.center=middle*2-b.center
+  b.dir*=-1
+  for(const p of b.profile)[p.left,p.right]=[middle*2-p.right,middle*2-p.left]
+ }
  // Joining or clipping may reverse the contour. Preserve the real hinge, swing and
  // independent open state of each leaf, including older imported IDs.
  if(next.leaf){

@@ -4,8 +4,9 @@ import {catalog} from './core-index.mjs'
 export function thumbnail(name,arch=false){
  const item=catalog.get(fitted.get(name)??name)
  if(item){
-  const path=foundry.utils.getRoute('modules/kars-scene-editor/Core/thumbs/'+item.file.split('/').pop().replace('.glb','.png'))
-  return '<img style="width:100%;max-height:110px;object-fit:contain" alt="" src="'+path+'">'
+  const env=name.startsWith('kars-strahd-environments:')
+  const path=foundry.utils.getRoute((env?'modules/kars-strahd-environments/thumbs/':'modules/kars-scene-editor/Core/thumbs/')+item.file.split('/').pop().replace('.glb','.png'))
+  return '<img loading="lazy" style="width:100%;max-height:110px;object-fit:contain" alt="" src="'+path+'">'
  }
  const wood=['#e4aa6e','#995934','#6d3e2c'],stone=['#d3c6b2','#958a7c','#665e59'],iron=['#99989c','#545261','#373441']
  const point=(x,y,h)=>[50+(x-y)*.83,57+(x+y)*.38-h]

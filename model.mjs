@@ -1,3 +1,4 @@
+import {checkBreachLinks} from './breaches.mjs'
 import {prune} from './hierarchy.mjs'
 import {upgradeFixture,legacyName,fitted} from './catalog.mjs'
 import {connect} from './foundation.mjs'
@@ -17,7 +18,7 @@ export function init(data){
  // and retain every leaf ID and its independent open state.
  legacyGuides(m);roofGroups(m)
  for(const wall of openingHosts(m))for(const op of wall.openings){
-  if(op.window||op.leaf)continue
+  if(op.breach||op.window||op.leaf)continue
   const a=at(wall,op.distance-op.width/2),b=at(wall,op.distance+op.width/2)
   const ids=[]
   for(const [i,p] of [a,b].entries()){
@@ -132,6 +133,15 @@ function doors(m){
  for(const w of openingHosts(m)){
   let last=0
   for(const op of [...w.openings].sort((a,b)=>a.distance-b.distance)){
+   if(op.breach){
+    const b=op.breach,rows=b.profile
+    check(Math.abs(rows.at(-1).y-w.rise)<.0001,'Adjust the breach before changing wall height.')
+    const lo=Math.min(...rows.map(p=>p.left)),hi=Math.max(...rows.map(p=>p.right)),shift=op.distance-(lo+hi)/2
+    if(Math.abs(shift)>.000001){
+     b.center+=shift
+     for(const p of rows){p.left+=shift;p.right+=shift}
+    }
+   }
    const left=op.distance-op.width/2,right=left+op.width
    check(left>=last-.0001&&op.width>.1&&op.height>0&&op.height+(op.window?3:0)<=w.rise+.001&&runs(w).some(r=>r.offset<=left+.0001&&r.offset+r.l>=right-.0001),'Fit openings within one wall segment without overlap')
    last=right
@@ -226,7 +236,7 @@ export function prepare(m,api){
    check(dist(a,b)>.05&&o.vertices.every(p=>nearest(o,flat(p)).gap<.01),'Keep portal points in a vertical plane')
   }
   validPath(o);if(o.kind==='Room')check(o.top>o.y,'Room needs positive height')}
- validCuts(m);doors(m);portals(m)
+ validCuts(m);doors(m);checkBreachLinks(m);portals(m)
  for(const f of m.fixtures.filter(f=>f.mount)){
   upgradeFixture(f)
   check(f.mount.scale>0&&f.mount.scale<=25,'Prop scale must be positive and at most 25')

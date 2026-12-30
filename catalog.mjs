@@ -1,3 +1,4 @@
+import {zones} from './zones.mjs'
 import {catalog as props} from './core-index.mjs'
 // Palette aliases offer full-size new pieces. Fitted columns remain placement modes.
 export const replacements=new Map([['Table','Trestle table'],['Chair','Spindle chair'],['Bed','Wool blanket bed'],['Chest','Dowry chest'],['Shelf','Scholars bookcase'],['Torch','Torch bracket']])
@@ -33,7 +34,7 @@ export function matches(query=''){
  return Object.keys(catalog).filter(name=>{
   const tags=('Core '+name+' '+catalog[name]).toLowerCase().split(' ')
   return terms.every(term=>tags.some(tag=>tag.startsWith(term)))
- })
+ }).concat(extras.filter(e=>terms.every(term=>e.tags.some(tag=>tag.startsWith(term)))).map(e=>e.name))
 }
 const glyphs=['utensils','circle','square','grip-lines-vertical','lightbulb']
 const entries=Object.entries(catalog).flatMap(([name,words],i)=>{
@@ -43,14 +44,30 @@ const entries=Object.entries(catalog).flatMap(([name,words],i)=>{
   return {name,type,arched,label:fitted.has(name)?fitted.get(name)+' · Auto-fit':(arched?'Arched ':'')+name,icon:glyphs[i]??'cube',tags:tags.join(' ').toLowerCase().split(' ')}
  })
 })
+const extras=[]
+export const assetLabel=id=>props.get(id)?.label??id
+export const hasWinter=()=>extras.some(e=>e.type==='Krezk')
+export async function refreshEnvironments(api){
+ const rows=await api.environmentProps?.()??[]
+ for(const e of extras){props.delete(e.name);zones.delete(e.name)}
+ extras.length=0
+ for(const o of rows){
+  if(!/^kars-strahd-environments:object-[a-z0-9-]+$/.test(o.id)||props.has(o.id))continue
+  const type=o.location??(o.tags.includes('winery')?'Winery':o.tags.includes('krezk')?'Krezk':'Yester Hill')
+  props.set(o.id,o)
+  zones.set(o.id,o.channels.map(c=>[c.id,c.label??c.id,parseInt(c.defaultColor.slice(1),16)]))
+  const tags=['Curse of Strahd',type,o.label,o.category,o.mount,...o.tags].join(' ').toLowerCase().split(/\s+/)
+  extras.push({name:o.id,label:o.label,type,pack:'Curse of Strahd',tags,icon:'cube',arched:false})
+ }
+}
 export function libraryView(query='',locked=[],byTag=true,alpha=false){
  const terms=query.toLowerCase().split(/[\s,#]+/).filter(Boolean)
- const pool=entries.filter(e=>locked.every(t=>e.tags.includes(t)))
+ const pool=entries.concat(extras).filter(e=>locked.every(t=>e.tags.includes(t)))
  const results=pool.filter(e=>terms.every(t=>e.tags.some(k=>k.includes(t))))
  const suggestion=terms.length===1?[...new Set(pool.flatMap(e=>e.tags))].filter(t=>t.startsWith(terms[0])&&!locked.includes(t)).sort((a,b)=>a.length-b.length)[0]:null
  const groups=new Map()
  for(const e of results.sort((a,b)=>(alpha?0:a.type.localeCompare(b.type))||a.label.localeCompare(b.label))){
-  const k=byTag?e.type:'Core'
+  const k=byTag?e.type:e.pack??'Core'
   if(!groups.has(k))groups.set(k,[])
   groups.get(k).push(e)
  }

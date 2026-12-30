@@ -1,3 +1,5 @@
+import {changeBreach,seed} from './breaches.mjs'
+import {assetLabel,hasWinter} from './catalog.mjs'
 import {routes} from './roads.mjs'
 import {upperStory} from './hierarchy.mjs'
 import {legacyName} from './catalog.mjs'
@@ -6,7 +8,7 @@ import {seams} from './divisions.mjs'
 import {zones} from './zones.mjs'
 import {colorButton} from './colors.mjs'
 import {feet,treeOf,placeHeight} from './trees.mjs'
-import {materialTiles,finishes,floors,grounds,paintGrounds,roofTiles} from './materials.mjs'
+import {terrainTiles,finishes,materialTiles,floors,grounds,paintGrounds,roofTiles} from './materials.mjs'
 import {applySection,splitSection} from './cliffs.mjs'
 import {workspace,props} from './workspace.mjs'
 import {sculpt,grade,brushes,radialBrush,maxStrength,bake,changeSamples,maxGrade} from './landscape.mjs'
@@ -84,7 +86,7 @@ export function panel(w){
   Prop:'Choose from Library or search. Click a surface to place.',Cut:'Select a base floor, then draw the area to remove.',
   Draw:'Click points · Drag to adjust · Enter to preview · Alt skips snapping',Reshape:'Select a road and drag a control point.',
   Select:'Click an item. Shift or Ctrl-click to add or remove.',Move:'Drag a handle to move, rotate or scale.',Insert:'Click an edge to add a vertex.',Curve:'Click beside an edge to bend it.',
-  Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.singleEdge?'Click a slab edge, cut rim or stair.':'Trace a floor edge, stair side or opening. Esc cancels.',
+  Breach:'Click near a wall at the current base. Height continues through aligned walls above.',Door:'Click a wall at the current base height.',Window:'Click a wall to place a window.',Rail:w.singleEdge?'Click a slab edge, cut rim or stair.':'Trace a floor edge, stair side or opening. Esc cancels.',
   Stairs:'Click the foot and top. Ctrl + wheel adjusts rise.',Prop:'Click to place.',Light:'Click to place a light above the work plane.',
   Section:'Click a cliff to inspect and edit the connected section.',Samples:'Shift-click to add or remove samples. Choose 1 ft for fine adjustments.',Sample:'Click a surface to set Base. Shift-click a stair through its upper slab.',Groups:'Select a saved group and click to place it.',Portal:w.polygon?'Set Base for each point. Enter finishes.':'Click the two bottom corners.'
  }
@@ -103,7 +105,13 @@ export function panel(w){
  html=''
  if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(icon(({Path:'draw-polygon',Rect:'vector-square',Circle:'circle'})[k])+k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
  if(['Wall','Room','Stairs','Portal','Gable','Shed','Cone','Zone','Teleport','Hazard'].includes(t))html+=num('Rise (ft)','rise')
- if(['Door','Window','Stairs'].includes(t))html+=num('Width (ft)','width')
+ if(['Door','Window','Breach','Stairs'].includes(t))html+=num('Width (ft)','width')
+ if(t==='Breach'){
+  html+=row(num('Height (ft)','breachHeight'),num('Sill (ft)','breachSill'))
+  html+=row(num('Slope °','breachAngle'),num('Lean °','breachLean'))
+  html+=row(num('Fracture %','breachRough'),btn('New fracture',()=>{w.breachSeed=seed();w.clearGhost();w.render()}))
+  html+='<small>Positive slope widens the top. Lean shifts it sideways. Height spans aligned walls above. Hold Alt for free placement.</small>'
+ }
  if(cat==='Roads'){
   const roads=routes(m.terrain)
   if(!m.terrain)html+='<small>Roads need terrain. Existing floor slabs are unaffected.</small>'+btn('Create terrain',()=>w.choose('Terrain'))
@@ -133,13 +141,19 @@ export function panel(w){
  if(t==='Wall'&&w.canFinish)html+='<div class="kw-title">New walls · both faces</div>'+materialTiles(w,kit,finishes,'wall')
  if(w.hasSurfaces&&['Floor','Foundation'].includes(t))html+='<div class="kw-title">New '+t.toLowerCase()+'</div>'+materialTiles(w,kit,floors,'floor')
  if(w.hasSurfaces&&w.category==='Roofs')html+='<div class="kw-title">New roof</div>'+materialTiles(w,kit,roofTiles,'roof')
- if(w.hasSurfaces&&t==='Terrain')html+='<div class="kw-title">'+(w.m.terrain?'Base material':'New terrain')+'</div>'+materialTiles(w,kit,w.v.terrainPaint?paintGrounds:grounds,'ground')
+ if(t==='Terrain'&&m.terrain&&w.v.terrainPaint&&(hasWinter()||m.terrain.biome==='krezk')){
+  const winter=m.terrain.biome==='krezk'
+  const switchTo=snow=>{if(snow!==winter)w.edit(n=>{if(snow)n.terrain.biome='krezk';else delete n.terrain.biome})}
+  html+='<div class="kw-title">Terrain palette</div>'+row(btn('Core',()=>switchTo(false),!winter),btn('Krezk winter',()=>switchTo(true),winter))
+  html+='<small>'+(hasWinter()?'Applies to the base and all existing paint.':'Install the Strahd pack to see the winter palette.')+'</small>'
+ }
+ if(w.hasSurfaces&&t==='Terrain')html+='<div class="kw-title">'+(w.m.terrain?'Base material':'New terrain')+'</div>'+materialTiles(w,kit,terrainTiles(w),'ground')
  if(w.hasSurfaces&&(['Wall','Floor','Foundation','Terrain'].includes(t)||w.category==='Roofs'))html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
  if(t==='Terrain'&&m.terrain){
   html+=colorButton(w,btn,m.terrain,true)
   const grass=(m.terrain.surface??'grass')==='grass'||m.terrain.layers?.some(l=>l.tool==='Paint'&&l.surface==='grass')
   const seeded=Number.isInteger(m.terrain.meadowSeed)
-  if(w.v.meadow&&grass){
+  if(w.v.meadow&&grass&&m.terrain.biome!=='krezk'){
    const generate=()=>w.edit(n=>{n.terrain.meadowSeed=crypto.getRandomValues(new Uint32Array(1))[0]})
    html+='<div class="kw-title">Ground cover</div>'
    html+=row(btn(seeded?'Regenerate foliage':'Generate foliage',generate),seeded?btn('Clear foliage',()=>w.edit(n=>{delete n.terrain.meadowSeed})):'')
@@ -160,7 +174,7 @@ export function panel(w){
   const presets=library(),current=presets.find(p=>p.id===w.prefab)
   html+=select([['','Saved group prefabs'],...presets.map(p=>[p.id,p.name])],w.prefab,v=>{w.prefab=v;w.rotation=0;w.scale=1;w.render()})
   if(current){
-   html+='<small>'+current.parts.map(p=>clean(p.asset)).join(' · ')+'</small>'
+   html+='<small>'+current.parts.map(p=>clean(assetLabel(p.asset))).join(' · ')+'</small>'
    html+=row(num('Yaw','rotation'),num('Scale','scale'))+row(toggle('Surface','onSurface'),btn('Forget',async()=>{
     if(await foundry.applications.api.DialogV2.confirm({window:{title:'Remove saved group?'},content:'Existing instances stay on the map.'})){forget(w.prefab);w.prefab=null;w.render()}
    }))
@@ -184,7 +198,7 @@ export function panel(w){
     w[key]=Math.min(max,Math.max(min,value));w.render()
    }).replace('step="any"','data-brush="'+key+'" min="'+min+'" step="'+step+'"'+(Number.isFinite(max)?' max="'+max+'"':''))
    if(t==='Paint'){
-    html+='<div class="kw-title">Material brush</div>'+materialTiles(w,kit,paintGrounds,'paint')
+    html+='<div class="kw-title">Material brush</div>'+materialTiles(w,kit,terrainTiles(w),'paint')
     html+=btn('Erase to base',()=>{w.paintKey='erase';w.render()},w.paintKey==='erase')
     html+=row(setting('Radius (ft)','brush',.5,100,.5),setting('Opacity (%)','paintOpacity',5,100,5))
     html+=setting('Edge softness (%)','paintSoftness',0,100,5)
@@ -265,9 +279,9 @@ export function panel(w){
   check(pts.every(p=>p.length===2&&p.every(Number.isFinite)),'Enter pairs such as 0,0 20,15')
   w.pts=pts.map(([x,y],i)=>({x,y,...t==='Stairs'?{grade:i*w.rise}:{}}));w.finish()
  },'text')+'</details>'
- if(!w.pending&&!['Select','Terrain','Objects','Roads'].includes(cat)&&!['Door','Rail','Window','Material','Divide'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
+ if(!w.pending&&!['Select','Terrain','Objects','Roads'].includes(cat)&&!['Door','Rail','Window','Breach','Material','Divide'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
  const selectable=all(m).filter(a=>a.points||a.mount),byId=new Map(selectable.map(a=>[a.id,a]))
- const list=selectable.map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||a.asset||a.kind)+' · '+a.id.slice(0,5)])
+ const list=selectable.map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||assetLabel(a.asset)||a.kind)+' · '+a.id.slice(0,5)])
  const config=html
  html=''
  const kind=t==='Floor'||t==='Cut'?'Floor':t==='Wall'?'Wall':cat==='Select'&&['Floor','Wall'].includes(o?.kind)?o.kind:null
@@ -306,7 +320,7 @@ export function panel(w){
  if(o&&!w.multi?.length&&cat!=='Objects'){
   if(cat!=='Select')html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
   if(cat==='Select'||o.kind==='Room'||o.kind==='Portal'||m.zones.includes(o)){
-   html+='<div class="kw-title">'+clean(o.asset||o.kind)+' inspector</div>'
+   html+='<div class="kw-title">'+clean(assetLabel(o.asset)||o.kind)+' inspector</div>'
    if(o.kind==='Wall'&&o.closed&&o.rise>=10){
     const top=o.y+o.rise
     const upper=w.storyWall===o.id?w.storyY:o.y+(o.rise>10?Math.min(10,o.rise-1):o.rise/2)
@@ -437,6 +451,17 @@ export function panel(w){
    }
    if(o.asset==='Light')html+=row(prop('Power','power'),prop('Range','range'))+field('Color','#'+(o.color??0xffbb77).toString(16).padStart(6,'0'),v=>edit(a=>a.color=parseInt(v.slice(1),16)),'color')
    for(const op of o.openings??[]){
+    if(op.breach){
+     const b=op.breach
+     const base=m.objects.flatMap(a=>a.openings??[]).find(p=>p.breach?.id===b.id&&p.breach.base===0)?.breach??b
+     const apply=patch=>w.edit(n=>changeBreach(n,b.id,patch))
+     const control=(label,key)=>field(label,base[key],v=>apply({[key]:v}))
+     html+='<hr><div class="kw-title">Breach · linked levels</div>'
+     html+=row(control('Base center','center'),control('Width','width'))+row(control('Height','height'),control('Sill','sill'))
+     html+=row(control('Slope °','angle'),control('Lean °','lean'))+control('Fracture %','rough')
+     html+=row(btn('New fracture',()=>apply({seed:seed()})),btn('Remove breach',()=>apply(null)))
+     continue
+    }
     const update=fn=>edit(a=>fn(a.openings.find(p=>p.id===op.id)))
     html+='<hr>'+(op.window?'Window':'Doorway')
     html+=row(field('At',op.distance,v=>update(p=>p.distance=v)),field('Width',op.width,v=>update(p=>p.width=v)))

@@ -170,3 +170,13 @@ Choose Objects в†’ Groups, pick the saved name and click to place an indepe
 - Edit an authored stair, select Curve and click away from the segment to bow it. Move its handles to refine the flight. Use broad bends. A full-length stair rail follows changes to the path. Select two rails with the same host, guide, scale and side and choose Join rails to bridge the gap between their ends.
 - In Objects, search by partial words or tags such as `#storage book`. Choosing a doorway, window, rail or light switches to the corresponding tool. Pillars fit under floors and roof faces at nine points around the base.
 - Use O for a near-vertical view over tall walls. In Build, the smaller roof visibility button shows the whole roof. The roof category chooses a construction tool.
+
+## Broken walls
+
+Choose Walls → Breach. Set the active level to the base wall, hover along the span for a preview and click once. Width is the nominal opening at the base in feet. Positive slope widens the sides upward and negative slope narrows them. Lean shifts the center sideways as the break climbs. Sill raises the bottom, and height measures from that point. Fracture controls the irregularity. New fracture changes the pattern.
+
+A single breach continues across aligned straight wall segments, even when their directions differ. Leave 0.6 ft at corners and keep the full damaged area clear of other openings. Floors, roofs and gables remain intact. Select any participating wall and use Breach · linked levels to edit or remove the whole break. Move the walls together to preserve alignment.
+
+## Optional environments
+
+With the Strahd Environments module installed, search the object library for Strahd, Winery, Yester Hill or Krezk. The terrain palette can switch an existing map to Krezk winter. Keep the asset files installed for players who use these scenes, even when the Editor is disabled.

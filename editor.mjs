@@ -1,3 +1,4 @@
+import {refreshEnvironments} from './catalog.mjs'
 import {Workbench} from './workbench.mjs'
 import {storage} from './draft.mjs'
 import {History,prepare} from './model.mjs'
@@ -95,6 +96,9 @@ async function toggle(){
  try{
   if(active)return await leave()
   if(!board())throw Error('View a gridless scene with 5 ft grid distance first.')
+  const initial=canvas.scene
+  await refreshEnvironments(api)
+  if(canvas.scene!==initial||!board()||!gm())return
   const scene=canvas.scene,live=api.snapshot(scene),store=storage(scene),draft=store.read()
   const h=new History(draft?.map??live,api)
   const w=new Workbench(scene,api,h,store,toggle)

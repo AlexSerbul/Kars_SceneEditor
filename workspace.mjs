@@ -1,12 +1,12 @@
 import {suggestion,hierarchy,assign,reorder,saveFloor,ungroup} from './hierarchy.mjs'
 import {treeOf,treeInput} from './trees.mjs'
-import {finishes,materialTiles,floors,grounds,paintGrounds,roofTiles} from './materials.mjs'
+import {terrainTiles,finishes,materialTiles,floors,grounds,paintGrounds,roofTiles} from './materials.mjs'
 import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
-import {libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
+import {assetLabel,libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
 import {thumbnail} from './previews.mjs'
-const icons={Draw:'pen-nib',Reshape:'bezier-curve',Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
-const kind=o=>o.asset||o.kind
+const icons={Breach:'burst',Draw:'pen-nib',Reshape:'bezier-curve',Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
+const kind=o=>assetLabel(o.asset)||o.kind
 export const items=w=>all(w.m).filter(o=>o.points||o.mount)
 export const filtered=(w,o)=>(!w.typeFilter||kind(o)===w.typeFilter)&&(!w.search||[o.name,kind(o),o.id].join(' ').toLowerCase().includes(w.search.toLowerCase()))
 export function zoom(w,delta){
@@ -69,7 +69,7 @@ export function workspace(w,kit){
  const cluster=cat==='Select'?filter+allBtn+(multi?btn('Delete '+multi,()=>w.deleteSelection()):'')
   :t==='Material'?'<span>'+finishes.find(f=>f.key===w.finishKey).name+'</span>'
   :t==='Prop'||t==='Groups'?(t==='Prop'&&treeOf(w.asset)?treeInput(w,kit.field):num('Scale','scale'))+num('Yaw °','rotation')
-  :(['Door','Window','Stairs'].includes(t)?num('Width','width'):'')+(['Wall','Door','Window','Stairs','Room','Gable','Cone','Shed','Portal'].includes(t)?num('Rise','rise'):'')+num('Base','y')
+  :(['Door','Window','Breach','Stairs'].includes(t)?num('Width','width'):'')+(['Wall','Door','Window','Stairs','Room','Gable','Cone','Shed','Portal'].includes(t)?num('Rise','rise'):'')+num('Base','y')
  const disabled=flag=>flag?'disabled':''
  const top='<div class="kw-top">'+ib('Workshop menu','bars',change(()=>w.menu=!w.menu),w.menu)+'<strong class="kw-brand">Workshop</strong>'+
  ib('Save local draft','floppy-disk',()=>w.save())+ib('Undo','rotate-left',()=>{w.h.undo();w.sync()},false,disabled(!w.h.past.length))+ib('Redo','rotate-right',()=>{w.h.undo(true);w.sync()},false,disabled(!w.h.future.length))+
@@ -213,7 +213,7 @@ export function props(w,kit,layout){
   const e=pool.find(p=>p.name===f.asset&&p.arched===!!f.arched)
   return e?tile({...e,label:e.label+(isFavorite?' ×'+f.scale+' · '+f.rotation+'°':'')},isFavorite?f:null):''
  }).join('')
- const config='<div class="kw-thumb">'+thumbnail(w.asset)+'<strong>'+clean(w.asset)+'</strong></div>'+
+ const config='<div class="kw-thumb">'+thumbnail(w.asset)+'<strong>'+clean(assetLabel(w.asset))+'</strong></div>'+
  row(btn(icon('book-open')+'Library',library).replace('<button ','<button aria-label="Library" '),ib('Save favorite preset','star',save))+
  (treeOf(w.asset)?treeInput(w,kit.field,true):slider('Scale','scale',.1,5,.1))+slider('Yaw °','rotation',0,360,5)+toggle('Surface','onSurface')+(w.asset==='Dining set'?num('Chairs','count'):'')+
  '<div class="kw-title">'+(recent.length?'Recent':'Quick picks')+'</div><div class="kw-tiles">'+(recent.length?presetTiles(recent.slice(0,6)):[...replacements.values()].map(name=>pool.find(p=>p.name===name)).map(e=>tile(e)).join(''))+'</div>'+
@@ -222,15 +222,15 @@ export function props(w,kit,layout){
  const lock=()=>{if(suggestion){locked.push(suggestion);w.query='';library()}}
  w.lockTag=lock
  const scope=w.scope??'All props'
- const categories=['All props','Recent','Favorites',...new Set(pool.map(e=>e.type))]
- const match=(e,group)=>group==='All props'||e.type===group||(['Recent','Favorites'].includes(group)&&(group==='Recent'?recent:favorites).some(f=>f.asset===e.name&&!!f.arched===e.arched))
- const tree=categories.map(c=>btn(icon(c==='Recent'?'clock':c==='Favorites'?'star':'folder')+c+'<small>'+results.filter(e=>match(e,c)).length+'</small>',change(()=>w.scope=c),scope===c)).join('')
+ const categories=['All props','Recent','Favorites',...(pool.some(e=>e.pack)?['Curse of Strahd']:[]),...new Set(pool.map(e=>e.type))]
+ const match=(e,group)=>group==='All props'||e.pack===group||e.type===group||(['Recent','Favorites'].includes(group)&&(group==='Recent'?recent:favorites).some(f=>f.asset===e.name&&!!f.arched===e.arched))
+ const tree=categories.map(c=>btn(icon(c==='Recent'?'clock':c==='Favorites'?'star':'folder')+clean(c)+'<small>'+results.filter(e=>match(e,c)).length+'</small>',change(()=>w.scope=c),scope===c)).join('')
  const visible=results.filter(e=>match(e,scope))
  const grid=scope==='Recent'||scope==='Favorites'?'<div class="kw-tiles">'+presetTiles((scope==='Recent'?recent:favorites).filter(f=>visible.some(e=>e.name===f.asset&&!!f.arched===e.arched)),scope==='Favorites')+'</div>':
- [...groups].map(([tag,arr])=>{const tiles=arr.filter(e=>visible.includes(e));return tiles.length?'<div class="kw-title">'+tag+'</div><div class="kw-tiles">'+tiles.map(e=>tile(e)).join('')+'</div>':''}).join('')
+ [...groups].map(([tag,arr])=>{const tiles=arr.filter(e=>visible.includes(e));return tiles.length?'<div class="kw-title">'+clean(tag)+'</div><div class="kw-tiles">'+tiles.map(e=>tile(e)).join('')+'</div>':''}).join('')
  const textures=w.textures
  const query=w.finishQuery??''
- const collections=w.hasSurfaces?[['Walls',finishes,w.tool==='Wall'?'wall':'face'],['Floors',floors,'floor'],['Roofs',w.v.roofSurfaces>=5?roofTiles:roofTiles.slice(0,3),'roof'],['Terrain',w.v.terrainPaint?paintGrounds:grounds,'ground']]:[['Walls',finishes,w.tool==='Wall'?'wall':'face']]
+ const collections=w.hasSurfaces?[['Walls',finishes,w.tool==='Wall'?'wall':'face'],['Floors',floors,'floor'],['Roofs',w.v.roofSurfaces>=5?roofTiles:roofTiles.slice(0,3),'roof'],['Terrain',terrainTiles(w),'ground']]:[['Walls',finishes,w.tool==='Wall'?'wall':'face']]
  const matches=collections.flatMap(([,list])=>list).filter(f=>query.toLowerCase().split(/[#\s]+/).every(q=>(f.name+' '+f.tags).toLowerCase().includes(q)))
  const tabs=row(btn('Props',change(()=>w.textures=false),!textures),btn('Textures',change(()=>w.textures=true),textures))
  const sizes=row(...['Small','Medium','Large'].map((size,i)=>btn(size,change(()=>w.thumbSize=i),(w.thumbSize??1)===i)))
@@ -239,7 +239,7 @@ export function props(w,kit,layout){
  (textures?'<div class="kw-title">Textures<span>'+matches.length+' results</span></div>'+
  '<div class="row"><input aria-label="Search finishes" type="search" data-library placeholder="Search finishes" value="'+clean(query)+'">'+btn('Clear',change(()=>w.finishQuery=''))+'</div>'+
  '<div class="kw-results-scroll">'+(!w.canFinish?'Update Kars 3D Support to paint wall faces.':matches.length?'<div class="kw-collections">'+collections.map(([label,list,key])=>{const visible=list.filter(f=>matches.includes(f));return visible.length?'<section><div class="kw-title">'+label+'</div>'+materialTiles(w,{btn},visible,key)+'</section>':''}).join('')+'</div>':'No matching finishes.')+'</div>'+sizes:
- '<div class="kw-title">Core &nbsp; / &nbsp; '+scope+'<span>'+visible.length+' results</span></div>'+
+ '<div class="kw-title">Props &nbsp; / &nbsp; '+clean(scope)+'<span>'+visible.length+' results</span></div>'+
  '<div class="row"><input aria-label="Search" type="search" placeholder="Search names or #tags" value="'+clean(w.query)+'" data-library>'+btn('Clear',change(()=>{w.query='';w.lockedTags=[];w.scope=null;w.usedOnly=false}))+
  toggle('Used in scene','usedOnly')+btn('Group · '+(w.byPack?'Pack':'Tag'),change(()=>w.byPack=!w.byPack))+btn('Sort · '+(w.alpha?'Name':'Tag'),change(()=>w.alpha=!w.alpha))+'</div>'+
  '<div class="kw-tags">'+locked.map(tag=>btn('#'+clean(tag)+' ×',change(()=>w.lockedTags=locked.filter(k=>k!==tag)),true)).join('')+(suggestion?btn('Lock #'+clean(suggestion)+' ↵',lock):'')+'</div>'+

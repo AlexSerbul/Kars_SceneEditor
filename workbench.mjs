@@ -263,7 +263,7 @@ export class Workbench{
   this.roadId=this.roadGrab=this.roadNode=null
   if(category==='Roads'){this.id=this.second=null;this.cursor=null;this.mode='Path'}
   this.collapsed=this.menu=false;this.multi=null;if(tool!=='Prop'){this.catalogOpen=false;this.textures=false}
-  this.widths??={Door:5,Window:4,Breach:7,Stairs:6}
+  this.widths??={Door:5,Window:3.5,Breach:7,Stairs:6}
   if(Object.hasOwn(this.widths,this.tool))this.widths[this.tool]=this.width
   if(Object.hasOwn(this.widths,tool))this.width=this.widths[tool]
   this.clearGhost();this.cancelPreview();this.cancelDrag();this.endStroke();Object.assign(this,{category,tool,replaceTerrain:false,railStart:null,cliffCells:[],samples:[],pts:[],pending:null,drag:null,message:''})
@@ -363,7 +363,10 @@ export class Workbench{
   check(w&&nearest(w,raw).gap<3,'Click near a wall at this elevation')
   const chosen=this.sel
   const target=chosen?.roof&&chosen.y===this.y&&nearest(openingGuide(chosen),raw).gap<3&&!chosen.roof.cone&&['Gable','Shed','Patch'].includes(chosen.kind)?openingGuide(chosen):w
-  const op={id:uid(),distance:fitSpan(target,raw,p,this.width),width:this.width,height:this.tool==='Window'?4:Math.min(8,target.rise),arch:this.arch,window:this.tool==='Window',leaf:this.tool==='Door'&&this.leaf,double:this.double}
+  // Keep the full five-foot span for equipped figures. Wide and paired gates retain their taller heads.
+  const gate=this.width>5||this.leaf&&(this.double||this.bars&&this.v.bars)
+  const height=this.tool==='Window'?3.5:Math.min(gate?8:6.5,target.rise)
+  const op={id:uid(),distance:fitSpan(target,raw,p,this.width),width:this.width,height,arch:this.arch,window:this.tool==='Window',leaf:this.tool==='Door'&&this.leaf,double:this.double}
   if(op.leaf&&this.bars&&this.v.bars){op.bars=true;op.arch=false}
   return {target,op}
  }

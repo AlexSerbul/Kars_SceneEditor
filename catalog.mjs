@@ -80,7 +80,7 @@ export function pickAsset(w,name,arched=/arch/i.test(w.query??'')){
  if(name==='Light')return w.choose('Objects','Light')
  if(['Doorway','Window','Single door','Big doorway'].includes(name)){
   w.choose('Walls',name==='Window'?'Window':'Door')
-  Object.assign(w,{width:name==='Big doorway'?10:name==='Window'?4:5,leaf:name==='Single door',double:false,arch:arched})
+  Object.assign(w,{width:name==='Big doorway'?10:name==='Window'?3.5:5,leaf:name==='Single door',double:false,arch:arched})
   return w.render?.()
  }
  w.asset=name;w.render()

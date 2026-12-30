@@ -149,7 +149,7 @@ function doors(m){
    for(const side of op.double?[1,-1]:[op.flip?-1:1]){
     const a=at(w,side>0?left:right),b=at(w,op.double?op.distance:side>0?right:left)
     const id=op.leafIds?.[side>0?0:1]??op.id+'-'+(side>0?0:1),sign=side*(op.reverse?-1:1)
-    m.doors.push({...prior.find(d=>d.id===id),id,opening:op.id,open:prior.find(d=>d.id===id)?.open??false,arch:op.arch,double:op.double,height:op.height,secret:op.secret??false,secretSide:op.secretSide??"both",revealed:op.revealed??[],
+    m.doors.push({...prior.find(d=>d.id===id),id,opening:op.id,open:prior.find(d=>d.id===id)?.open??false,arch:op.arch,...(op.bars?{bars:true}:{bars:undefined}),double:op.double,height:op.height,secret:op.secret??false,secretSide:op.secretSide??"both",revealed:op.revealed??[],
      hinge:xyz(a,w.y),closed:xyz(b,w.y),swung:xyz({x:a.x+(b.y-a.y)*sign,y:a.y-(b.x-a.x)*sign},w.y)})
    }
   }

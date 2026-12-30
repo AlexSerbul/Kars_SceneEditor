@@ -364,6 +364,7 @@ export class Workbench{
   const chosen=this.sel
   const target=chosen?.roof&&chosen.y===this.y&&nearest(openingGuide(chosen),raw).gap<3&&!chosen.roof.cone&&['Gable','Shed','Patch'].includes(chosen.kind)?openingGuide(chosen):w
   const op={id:uid(),distance:fitSpan(target,raw,p,this.width),width:this.width,height:this.tool==='Window'?4:Math.min(8,target.rise),arch:this.arch,window:this.tool==='Window',leaf:this.tool==='Door'&&this.leaf,double:this.double}
+  if(op.leaf&&this.bars&&this.v.bars){op.bars=true;op.arch=false}
   return {target,op}
  }
  restoreOpening(){
@@ -398,7 +399,7 @@ export class Workbench{
  previewOpening(raw,p){
   if(this.tool==='Breach')return this.breachAt(raw,p,true)
   const {target,op}=this.opening(raw,p)
-  const key=[target.id,op.distance,op.width,op.height,op.window,op.leaf,op.arch,op.double].join('/')
+  const key=[target.id,op.distance,op.width,op.height,op.window,op.leaf,op.arch,op.double,op.bars].join('/')
   if(this.apertureKey===key)return
   let draft,doors
   if(target.kind==='Wall'){

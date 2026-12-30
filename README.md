@@ -180,3 +180,7 @@ A single breach continues across aligned straight wall segments, even when their
 ## Optional environments
 
 With the Strahd Environments module installed, search the object library for Strahd, Winery, Yester Hill or Krezk. The terrain palette can switch an existing map to Krezk winter. Keep the asset files installed for players who use these scenes, even when the Editor is disabled.
+
+## Iron gate
+
+Choose Walls → Door, enable Leaf and Iron bars, and use Double for a paired gate. The wall inspector can switch a normal hinged door to bars and back. A closed barred gate permits sight and stops movement and line of effect. Open each leaf to clear the passage. Secret doors retain solid panels.

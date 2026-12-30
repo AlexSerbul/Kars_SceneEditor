@@ -161,7 +161,10 @@ export function panel(w){
   }else html+='<small>'+(grass?'Update 3D Support for grass fields.':'Choose Meadow to generate grass and small plants.')+'</small>'
  }
  if(t==='Portal')html+=toggle('Polygon · change Base per point','polygon')
- if(t==='Door')html+=row(toggle('Leaf','leaf'),toggle('Double','double'),toggle('Arch','arch'))
+ if(t==='Door'){
+  html+=row(toggle('Leaf','leaf'),toggle('Double','double'),w.bars&&w.leaf?'':toggle('Arch','arch'))
+  if(w.v.bars&&w.leaf)html+=toggle('Iron bars','bars')
+ }
  if(t==='Stairs'||t==='Entry'){
   const key=t==='Entry'?'entryStyle':'stairStyle'
   html+=stylePicker(w[key],style=>{w[key]=style;w.clearGhost();w.render()})
@@ -466,8 +469,9 @@ export function panel(w){
     html+='<hr>'+(op.window?'Window':'Doorway')
     html+=row(field('At',op.distance,v=>update(p=>p.distance=v)),field('Width',op.width,v=>update(p=>p.width=v)))
     html+=row(field('High',op.height,v=>update(p=>p.height=v)),btn('Remove',()=>edit(a=>a.openings.splice(a.openings.findIndex(p=>p.id===op.id),1))))
-    html+=btn('Arched',()=>update(p=>p.arch=!p.arch),op.arch)
-    if(!op.window)html+=row(btn('Leaf',()=>update(p=>p.leaf=!p.leaf),op.leaf),btn('Secret',()=>update(p=>p.secret=!p.secret),op.secret),btn('Swing',()=>update(p=>p.reverse=!p.reverse)))
+    if(!op.bars)html+=btn('Arched',()=>update(p=>p.arch=!p.arch),op.arch)
+    if(!op.window&&op.leaf&&!op.secret&&w.v.bars)html+=btn('Iron bars',()=>update(p=>{p.bars=!p.bars;if(p.bars)p.arch=false}),op.bars)
+    if(!op.window)html+=row(btn('Leaf',()=>update(p=>{p.leaf=!p.leaf;if(!p.leaf)delete p.bars}),op.leaf),op.bars?'':btn('Secret',()=>update(p=>p.secret=!p.secret),op.secret),btn('Swing',()=>update(p=>p.reverse=!p.reverse)))
     if(op.secret&&op.leaf){
      html+=select([['both','Conceal both sides'],['from','Conceal from side A'],['to','Conceal from side B']],op.secretSide??'both',v=>update(p=>p.secretSide=v))
      html+=select([['','Toggle discovery for…'],...game.users.filter(u=>!u.isGM).map(u=>[u.id,(op.revealed?.includes(u.id)?'✓ ':'')+u.name])],'',v=>update(p=>{if(v)p.revealed=p.revealed?.includes(v)?p.revealed.filter(id=>id!==v):[...p.revealed??[],v]}))

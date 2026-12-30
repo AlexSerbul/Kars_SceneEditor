@@ -230,7 +230,7 @@ export function props(w,kit,layout){
  [...groups].map(([tag,arr])=>{const tiles=arr.filter(e=>visible.includes(e));return tiles.length?'<div class="kw-title">'+clean(tag)+'</div><div class="kw-tiles">'+tiles.map(e=>tile(e)).join('')+'</div>':''}).join('')
  const textures=w.textures
  const query=w.finishQuery??''
- const collections=w.hasSurfaces?[['Walls',finishes,w.tool==='Wall'?'wall':'face'],['Floors',floors,'floor'],['Roofs',w.v.roofSurfaces>=5?roofTiles:roofTiles.slice(0,3),'roof'],['Terrain',terrainTiles(w),'ground']]:[['Walls',finishes,w.tool==='Wall'?'wall':'face']]
+ const collections=w.hasSurfaces?[['Walls',finishes,w.tool==='Wall'?'wall':'face'],['Floors',floors,'floor'],['Roofs',roofTiles(w),'roof'],['Terrain',terrainTiles(w),'ground']]:[['Walls',finishes,w.tool==='Wall'?'wall':'face']]
  const matches=collections.flatMap(([,list])=>list).filter(f=>query.toLowerCase().split(/[#\s]+/).every(q=>(f.name+' '+f.tags).toLowerCase().includes(q)))
  const tabs=row(btn('Props',change(()=>w.textures=false),!textures),btn('Textures',change(()=>w.textures=true),textures))
  const sizes=row(...['Small','Medium','Large'].map((size,i)=>btn(size,change(()=>w.thumbSize=i),(w.thumbSize??1)===i)))

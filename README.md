@@ -184,3 +184,11 @@ With the Strahd Environments module installed, search the object library for Str
 ## Iron gate
 
 Choose Walls → Door, enable Leaf and Iron bars, and use Double for a paired gate. The wall inspector can switch a normal hinged door to bars and back. A closed barred gate permits sight and stops movement and line of effect. Open each leaf to clear the passage. Secret doors retain solid panels.
+
+## Cellars and snow
+
+Select an uncut rectangular Floor at 0 ft and choose Cellar below. Width and length follow its first two edges, even after rotation. Offsets start at the first corner. Select a stair edge and set a depth from 8 to 30 ft. The stairs need 1.5 times the depth plus 13 ft along the chosen side, and 12 ft across.
+
+Create cellar adds an editable flagstone floor, stone walls, a room volume and a 5 ft stone flight with a cut through the original floor. It sets the new level underground and opens its cutaway. Undo removes the assembly in one step. Select the ground floor to return. For more complex plans, draw the walls and stairs individually. Use an ordinary secret door to connect an additional room or tunnel.
+
+With the optional environment pack, choose Frost slate on a roof to add windblown snow. Its material is independent of the Krezk terrain palette.

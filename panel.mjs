@@ -1,3 +1,4 @@
+import {cellarOptions,createCellar} from './cellar.mjs'
 import {changeBreach,seed} from './breaches.mjs'
 import {assetLabel,hasWinter} from './catalog.mjs'
 import {routes} from './roads.mjs'
@@ -140,7 +141,7 @@ export function panel(w){
  if(t==='Wall')html+=row(toggle('Closed loop','closed'))
  if(t==='Wall'&&w.canFinish)html+='<div class="kw-title">New walls · both faces</div>'+materialTiles(w,kit,finishes,'wall')
  if(w.hasSurfaces&&['Floor','Foundation'].includes(t))html+='<div class="kw-title">New '+t.toLowerCase()+'</div>'+materialTiles(w,kit,floors,'floor')
- if(w.hasSurfaces&&w.category==='Roofs')html+='<div class="kw-title">New roof</div>'+materialTiles(w,kit,roofTiles,'roof')
+ if(w.hasSurfaces&&w.category==='Roofs')html+='<div class="kw-title">New roof</div>'+materialTiles(w,kit,roofTiles(w),'roof')
  if(t==='Terrain'&&m.terrain&&w.v.terrainPaint&&(hasWinter()||m.terrain.biome==='krezk')){
   const winter=m.terrain.biome==='krezk'
   const switchTo=snow=>{if(snow!==winter)w.edit(n=>{if(snow)n.terrain.biome='krezk';else delete n.terrain.biome})}
@@ -324,6 +325,20 @@ export function panel(w){
   if(cat!=='Select')html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
   if(cat==='Select'||o.kind==='Room'||o.kind==='Portal'||m.zones.includes(o)){
    html+='<div class="kw-title">'+clean(assetLabel(o.asset)||o.kind)+' inspector</div>'
+   if(w.v.cellar&&cellarOptions(o)){
+    html+=btn('Cellar below…',()=>{w.cellar=w.cellar?.id===o.id?null:{id:o.id,...cellarOptions(o)};w.render()},w.cellar?.id===o.id)
+    if(w.cellar?.id===o.id){
+     const c=w.cellar,set=k=>v=>{c[k]=v;w.render()},input=(label,k)=>field(label,c[k],set(k))
+     html+='<div class="kw-title">Cellar · feet</div><small>Measured from the first corner along the first and second edges.</small>'
+     html+=row(input('Width','width'),input('Length','length'))+row(input('Offset across','x'),input('Offset along','z'))
+     html+=input('Depth below floor','depth')+'<small>Stairs along edge</small>'+select([['south','First'],['east','Second'],['north','Third'],['west','Fourth']],c.side,set('side'))
+     html+=btn('Create cellar',()=>{
+      let id
+      w.edit(n=>{id=createCellar(n,o.id,c)})
+      w.cellar=null;w.openDeck(-c.depth);w.select(id)
+     })+'<small>Adds stone walls, floor, a room and a 5 ft stair with an opening. Sets the new level underground.</small>'
+    }
+   }
    if(o.kind==='Wall'&&o.closed&&o.rise>=10){
     const top=o.y+o.rise
     const upper=w.storyWall===o.id?w.storyY:o.y+(o.rise>10?Math.min(10,o.rise-1):o.rise/2)
@@ -336,7 +351,7 @@ export function panel(w){
      })+'<small>Split this wall ('+o.y+' to '+top+' ft) and add a walkable slab. Use Rooms → Detect to review room volumes.</small>'
    }
    html+=prop('Name','name','text')+colorButton(w,btn,o)
-   if(w.hasSurfaces&&o.roof)html+='<div class="kw-title">Roof covering</div>'+materialTiles(w,kit,roofTiles,'roofSelection')
+   if(w.hasSurfaces&&o.roof)html+='<div class="kw-title">Roof covering</div>'+materialTiles(w,kit,roofTiles(w),'roofSelection')
    if(w.hasSurfaces&&['Floor','Foundation'].includes(o.kind))html+='<div class="kw-title">Surface</div>'+materialTiles(w,kit,floors,'slab')
    if(o.asset||o.kind==='Wall')html+=btn(icon('swatchbook')+'Textures',()=>{w.textures=true;w.catalogOpen=true;w.render()})
    if(!kind&&(o.points||o.mount))html+=select([['','Second selection (Shift)'],...list.filter(([id])=>id!==o.id)],w.second,v=>w.select(v,true))

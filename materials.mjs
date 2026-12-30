@@ -1,3 +1,4 @@
+import {hasWinter} from './catalog.mjs'
 // Palette state is separate from the selected scene object and the single-face brush.
 import {uid} from './paths.mjs'
 export const finishes=[
@@ -10,7 +11,7 @@ export const floors=[
  {key:'flagstone',name:'Flagstone',tags:'floor dungeon stone paving rock slate'},
  {key:'tile',name:'Clay tile',tags:'floor terracotta inlay patterned tile'}
 ]
-export const roofTiles=[
+const covers=[
  {key:'pantile',name:'Pantile',tags:'roof terracotta clay red curved'},
  {key:'slate',name:'Slate',tags:'roof grey blue stone shingle'},
  {key:'cedar',name:'Cedar',tags:'roof shake wood brown timber'},
@@ -77,4 +78,9 @@ export function materialTiles(w,{btn},entries=finishes,group='face'){
   }
   w.render()
  },selected===f.key).replace('<button ','<button aria-pressed="'+(selected===f.key)+'" data-material="'+f.key+'" ')).join('')+'</div>'
+}
+
+export function roofTiles(w){
+ if(!(w.v.roofSurfaces>=5))return covers.slice(0,3)
+ return w.v.roofSurfaces>=6&&hasWinter()?[...covers,{key:'frost',winter:true,name:'Frost slate',tags:'snow slate winter cabin'}]:covers
 }

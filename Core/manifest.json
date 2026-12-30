@@ -12153,6 +12153,532 @@
       "file": "objects/forest/boxwood-hedge.glb",
       "sha256": "79c1ee0faa6da3f5f175409e75fcd4c1821cb7bc6e18474440b841d4916419be",
       "bytes": 833040
+    },
+    {
+      "id": "kars-scene-editor:object-hewn-oak-pillar",
+      "label": "Hewn oak pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "wood",
+        "woodwork",
+        "wooden",
+        "timber",
+        "post",
+        "square",
+        "inn"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        1.5,
+        10.0,
+        1.5
+      ],
+      "triangles": 384,
+      "channels": [
+        {
+          "id": "masonry",
+          "label": "Masonry",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#606070",
+          "triangles": 84
+        },
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#985333",
+          "triangles": 56
+        },
+        {
+          "id": "joinery",
+          "label": "Joinery",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#59362c",
+          "triangles": 28
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "slot": 3,
+          "pigment": "iron",
+          "defaultColor": "#282839",
+          "triangles": 56
+        },
+        {
+          "id": "pins",
+          "label": "Pins",
+          "slot": 4,
+          "pigment": "steel",
+          "defaultColor": "#47505f",
+          "triangles": 160
+        }
+      ],
+      "file": "objects/pillar/hewn-oak-pillar.glb",
+      "sha256": "ff2944b73adc22f8a5c3dec7a84694c82e4e77e061121519795da3045ffbb8a1",
+      "bytes": 125704,
+      "physicalSizeFeetXYZ": [
+        1.5,
+        10.0,
+        1.5
+      ]
+    },
+    {
+      "id": "kars-scene-editor:object-ironbound-log-pillar",
+      "label": "Ironbound log pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "round",
+        "wood",
+        "wooden",
+        "timber",
+        "post",
+        "rustic"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        1.6,
+        10.0,
+        1.522
+      ],
+      "triangles": 660,
+      "channels": [
+        {
+          "id": "masonry",
+          "label": "Masonry",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#606070",
+          "triangles": 76
+        },
+        {
+          "id": "trunk",
+          "label": "Trunk",
+          "slot": 1,
+          "pigment": "bark",
+          "defaultColor": "#59362c",
+          "triangles": 76
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "slot": 2,
+          "pigment": "iron",
+          "defaultColor": "#282839",
+          "triangles": 144
+        },
+        {
+          "id": "pins",
+          "label": "Pins",
+          "slot": 3,
+          "pigment": "steel",
+          "defaultColor": "#47505f",
+          "triangles": 320
+        },
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "slot": 4,
+          "pigment": "oak",
+          "defaultColor": "#985333",
+          "triangles": 44
+        }
+      ],
+      "file": "objects/pillar/ironbound-log-pillar.glb",
+      "sha256": "df6c9549aad120da2067b57ecc5617ea7adcfe9408de24ba4fb8549f832ef10c",
+      "bytes": 143244,
+      "physicalSizeFeetXYZ": [
+        1.6,
+        10.0,
+        1.522
+      ]
+    },
+    {
+      "id": "kars-scene-editor:object-braced-tavern-pillar",
+      "label": "Braced tavern pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "wood",
+        "wooden",
+        "post",
+        "timber",
+        "knee",
+        "brace",
+        "tavern"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        4.3,
+        10.0,
+        1.44
+      ],
+      "triangles": 492,
+      "channels": [
+        {
+          "id": "masonry",
+          "label": "Masonry",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#606070",
+          "triangles": 84
+        },
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#985333",
+          "triangles": 56
+        },
+        {
+          "id": "joinery",
+          "label": "Joinery",
+          "slot": 2,
+          "pigment": "bark",
+          "defaultColor": "#59362c",
+          "triangles": 56
+        },
+        {
+          "id": "pins",
+          "label": "Pins",
+          "slot": 3,
+          "pigment": "steel",
+          "defaultColor": "#47505f",
+          "triangles": 240
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "slot": 4,
+          "pigment": "iron",
+          "defaultColor": "#282839",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/pillar/braced-tavern-pillar.glb",
+      "sha256": "784403a3e389d0401e7b66be4e74a87edd1a203e47037429418dd39b2348e957",
+      "bytes": 132512,
+      "physicalSizeFeetXYZ": [
+        4.3,
+        10.0,
+        1.44
+      ]
+    },
+    {
+      "id": "kars-scene-editor:object-turned-manor-pillar",
+      "label": "Turned manor pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "wood",
+        "wooden",
+        "post",
+        "timber",
+        "carved",
+        "noble"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        1.88,
+        10.0,
+        1.88
+      ],
+      "triangles": 388,
+      "channels": [
+        {
+          "id": "joinery",
+          "label": "Joinery",
+          "slot": 0,
+          "pigment": "bark",
+          "defaultColor": "#59362c",
+          "triangles": 168
+        },
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "slot": 1,
+          "pigment": "oak",
+          "defaultColor": "#985333",
+          "triangles": 164
+        },
+        {
+          "id": "brass",
+          "label": "Brass",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#c57b25",
+          "triangles": 56
+        }
+      ],
+      "file": "objects/pillar/turned-manor-pillar.glb",
+      "sha256": "8ef68e0dfcc91b805ae1a584b72b0d9c3ea456fab5d251619ea2a31968243ab4",
+      "bytes": 83724,
+      "physicalSizeFeetXYZ": [
+        1.88,
+        10.0,
+        1.88
+      ]
+    },
+    {
+      "id": "kars-scene-editor:object-ashlar-pillar",
+      "label": "Ashlar pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "stone",
+        "blocks",
+        "square",
+        "castle",
+        "masonry"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        2.12,
+        10.0,
+        2.12
+      ],
+      "triangles": 588,
+      "channels": [
+        {
+          "id": "masonry",
+          "label": "Masonry",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#606070",
+          "triangles": 364
+        },
+        {
+          "id": "mortar",
+          "label": "Mortar",
+          "slot": 1,
+          "pigment": "iron",
+          "defaultColor": "#282839",
+          "triangles": 224
+        }
+      ],
+      "file": "objects/pillar/ashlar-pillar.glb",
+      "sha256": "a3ba70a829f035108f5fc5c3a6a622dbd13d17c9527ca169d9b8a3f8054a6d8e",
+      "bytes": 82008,
+      "physicalSizeFeetXYZ": [
+        2.12,
+        10.0,
+        2.12
+      ]
+    },
+    {
+      "id": "kars-scene-editor:object-clustered-gothic-pillar",
+      "label": "Clustered Gothic pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "stone",
+        "cathedral",
+        "church",
+        "clustered",
+        "gothic"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        2.36,
+        10.0,
+        2.36
+      ],
+      "triangles": 596,
+      "channels": [
+        {
+          "id": "masonry",
+          "label": "Masonry",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#606070",
+          "triangles": 140
+        },
+        {
+          "id": "limestone",
+          "label": "Limestone",
+          "slot": 1,
+          "pigment": "bone",
+          "defaultColor": "#ae9077",
+          "triangles": 368
+        },
+        {
+          "id": "bands",
+          "label": "Bands",
+          "slot": 2,
+          "pigment": "steel",
+          "defaultColor": "#47505f",
+          "triangles": 88
+        }
+      ],
+      "file": "objects/pillar/clustered-gothic-pillar.glb",
+      "sha256": "d26df6935b7b4fc9a70d27d5a8ff6ca7c2beeb467460795c3a022a947d40ff22",
+      "bytes": 115048,
+      "physicalSizeFeetXYZ": [
+        2.36,
+        10.0,
+        2.36
+      ]
+    },
+    {
+      "id": "kars-scene-editor:object-fluted-limestone-pillar",
+      "label": "Fluted limestone pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "stone",
+        "fluted",
+        "marble",
+        "classical",
+        "temple"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        2.48,
+        10.0,
+        2.48
+      ],
+      "triangles": 700,
+      "channels": [
+        {
+          "id": "masonry",
+          "label": "Masonry",
+          "slot": 0,
+          "pigment": "stone",
+          "defaultColor": "#606070",
+          "triangles": 28
+        },
+        {
+          "id": "limestone",
+          "label": "Limestone",
+          "slot": 1,
+          "pigment": "bone",
+          "defaultColor": "#ae9077",
+          "triangles": 552
+        },
+        {
+          "id": "brass",
+          "label": "Brass",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#c57b25",
+          "triangles": 120
+        }
+      ],
+      "file": "objects/pillar/fluted-limestone-pillar.glb",
+      "sha256": "00e7a8de563626b6fb95a9ec71da43e9eb419a3a38ccd021cc349f0f0c8efa56",
+      "bytes": 124372,
+      "physicalSizeFeetXYZ": [
+        2.48,
+        10.0,
+        2.48
+      ]
+    },
+    {
+      "id": "kars-scene-editor:object-runed-basalt-pillar",
+      "label": "Runed basalt pillar",
+      "category": "pillar",
+      "tags": [
+        "auto-fit",
+        "column",
+        "columns",
+        "supports",
+        "pillars",
+        "stone",
+        "dwarven",
+        "dark",
+        "rune",
+        "shrine"
+      ],
+      "mount": "ground",
+      "visualOnly": true,
+      "lightSource": false,
+      "sizeFeetXYZ": [
+        2.56,
+        10.0,
+        2.56
+      ],
+      "triangles": 1164,
+      "channels": [
+        {
+          "id": "basalt",
+          "label": "Basalt",
+          "slot": 0,
+          "pigment": "iron",
+          "defaultColor": "#282839",
+          "triangles": 156
+        },
+        {
+          "id": "bands",
+          "label": "Bands",
+          "slot": 1,
+          "pigment": "steel",
+          "defaultColor": "#47505f",
+          "triangles": 112
+        },
+        {
+          "id": "brass",
+          "label": "Brass",
+          "slot": 2,
+          "pigment": "gold",
+          "defaultColor": "#c57b25",
+          "triangles": 896
+        }
+      ],
+      "file": "objects/pillar/runed-basalt-pillar.glb",
+      "sha256": "702fa1515d634b645e465794f3e5b8e5961cdc584c4bf661e1af1598334788f9",
+      "bytes": 146696,
+      "physicalSizeFeetXYZ": [
+        2.56,
+        10.0,
+        2.56
+      ]
     }
   ]
 }

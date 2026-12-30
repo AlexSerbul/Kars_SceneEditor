@@ -6,6 +6,8 @@ export const paletteName=name=>replacements.get(name)??name
 export const fitted=new Map([['Round pillar','Court column'],['Square pillar','Square column']])
 const aliases=new Map([...replacements,...fitted])
 export const legacyName=f=>aliases.get(f.legacyAsset)===f.asset&&aliases.has(f.legacyAsset)?f.legacyAsset:null
+// Native fitted props already use their final Core name. Keep them out of the legacy aliases.
+for(const o of props.values())if(o.tags.includes('auto-fit'))fitted.set(o.label,o.label)
 // Only normalize a private copy of a fixture. No writes to scene or prefab storage on read.
 export function upgradeFixture(f){
  const name=aliases.get(f.asset)

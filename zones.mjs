@@ -201,5 +201,13 @@ export const zones=new Map([
 ["Low juniper",[["stems","Stems",7487533],["foliage","Foliage",2322526],["new-growth","New Growth",2322526]]],
 ["Wild rose bush",[["stems","Stems",7487533],["foliage","Foliage",6591288],["roses","Roses",12858680],["pollen","Pollen",15510074],["new-growth","New Growth",6591288]]],
 ["Amber sumac",[["stems","Stems",7487533],["foliage","Foliage",6591288],["new-growth","New Growth",6591288]]],
-["Boxwood hedge",[["stems","Stems",7487533],["foliage","Foliage",6591288],["new-growth","New Growth",6591288]]]
+["Boxwood hedge",[["stems","Stems",7487533],["foliage","Foliage",6591288],["new-growth","New Growth",6591288]]],
+["Hewn oak pillar",[["masonry","Masonry",6316144],["shaft","Shaft",9982771],["joinery","Joinery",5846572],["straps","Straps",2631737],["pins","Pins",4673631]]],
+["Ironbound log pillar",[["masonry","Masonry",6316144],["trunk","Trunk",5846572],["straps","Straps",2631737],["pins","Pins",4673631],["shaft","Shaft",9982771]]],
+["Braced tavern pillar",[["masonry","Masonry",6316144],["shaft","Shaft",9982771],["joinery","Joinery",5846572],["pins","Pins",4673631],["straps","Straps",2631737]]],
+["Turned manor pillar",[["joinery","Joinery",5846572],["shaft","Shaft",9982771],["brass","Brass",12942117]]],
+["Ashlar pillar",[["masonry","Masonry",6316144],["mortar","Mortar",2631737]]],
+["Clustered Gothic pillar",[["masonry","Masonry",6316144],["limestone","Limestone",11440247],["bands","Bands",4673631]]],
+["Fluted limestone pillar",[["masonry","Masonry",6316144],["limestone","Limestone",11440247],["brass","Brass",12942117]]],
+["Runed basalt pillar",[["basalt","Basalt",2631737],["bands","Bands",4673631],["brass","Brass",12942117]]]
 ])

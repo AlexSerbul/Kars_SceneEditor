@@ -1,6 +1,7 @@
 import {checkBreachLinks} from './breaches.mjs'
 import {prune} from './hierarchy.mjs'
 import {upgradeFixture,legacyName,fitted} from './catalog.mjs'
+import {catalog as props} from './core-index.mjs'
 import {connect} from './foundation.mjs'
 import {treeOf,atHeight,feet} from './trees.mjs'
 import {roofGroups,openingHosts,legacyGuides} from './roofs.mjs'
@@ -174,21 +175,24 @@ function covers(points,p){
 }
 function pillarHeight(m,f,faces=[]){
  const {center:p,heading:r,scale:s}=f.mount
- let h=10*s
+ const size=props.get(f.asset)?.tags.includes('auto-fit')?props.get(f.asset).physicalSizeFeetXYZ:null
+ const w=size?size[0]/2:1,d=size?size[2]/2:1
+ let h=size?Infinity:10*s
  const floors=m.objects.filter(o=>o.kind==='Floor'&&o.y>p.y)
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
-  const q={x:p.x+s*(i*Math.cos(r)-j*Math.sin(r)),y:p.z+s*(i*Math.sin(r)+j*Math.cos(r))}
+  const q={x:p.x+s*(i*w*Math.cos(r)-j*d*Math.sin(r)),y:p.z+s*(i*w*Math.sin(r)+j*d*Math.cos(r))}
   for(const o of floors){
    if(!covers(o.points,q)||m.objects.some(c=>c.floorOwner===o.id&&covers(c.points,q)))continue
    if(m.objects.some(a=>a.stairs?.slab===o.id&&a.stairs.cuts?.some(c=>c.points?covers(c.points,q):q.x>=c.west&&q.x<=c.east&&q.y>=c.south&&q.y<=c.north)))continue
-   h=Math.min(h,o.y-p.y-(o.depth||.5)-.025)
+   h=Math.min(h,o.y-p.y-(o.depth||.5)-(size?0:.025))
   }
   for(const {points,y,roof,holes} of faces){
    if(!covers(points,q)||holes?.some(ring=>covers(ring,q)))continue
-   const limit=y+roof.intercept+q.x*roof.gradient.x+q.y*roof.gradient.y-p.y-.025
+   const limit=y+roof.intercept+q.x*roof.gradient.x+q.y*roof.gradient.y-p.y-(size?0:.025)
    if(limit>s)h=Math.min(h,limit)
   }
  }
+ if(h===Infinity)h=size[1]*s
  check(h>0,'Pillar does not fit')
  return h
 }
@@ -351,7 +355,9 @@ export function fixture(m,asset,p,heading=0,scale=1,count=4){
  const bundle=asset==='Dining set'?uid():null
  function add(asset,x,z,r){
   const f={id:uid(),asset,bundle,scale,mount:{center:{x:p.x+scale*(x*Math.cos(heading)-z*Math.sin(heading)),y:p.y,z:p.z+scale*(z*Math.cos(heading)+x*Math.sin(heading))},heading:heading+r,scale}}
-  m.fixtures.push(upgradeFixture(f));return f
+  m.fixtures.push(upgradeFixture(f))
+  if(props.get(asset)?.tags.includes('auto-fit'))f.height=pillarHeight(m,f)
+  return f
  }
  const f=add(bundle?'Trestle table':asset,0,0,0)
  if(bundle)for(let i=0;i<count;i++){

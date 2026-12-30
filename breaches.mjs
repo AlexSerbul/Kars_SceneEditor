@@ -1,4 +1,4 @@
-import {at,check,nearest,runs,uid} from './paths.mjs'
+import {at,check,nearest,runs,uid,wallEdges} from './paths.mjs'
 const eps=.0001
 const project=(r,p)=>r.offset+((p.x-r.a.x)*(r.b.x-r.a.x)+(p.y-r.a.y)*(r.b.y-r.a.y))/r.l
 const noise=(seed,i)=>{let n=Math.imul(seed^i,0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967296}
@@ -7,7 +7,7 @@ export function seed(){return crypto.getRandomValues(new Uint32Array(1))[0]&0x7f
 
 // Sample one continuous silhouette before dividing it at actual story boundaries.
 // Distances are relative to the bottom center until mapped into each host's winding.
-function edges({width,height,sill,angle,lean,rough,seed},closed){
+function edges({width,height,sill,angle,lean,rough,seed},closed,pitch,originY){
  check([width,height,sill,angle,lean,rough,seed].every(Number.isFinite),'Enter finite breach dimensions.')
  check(width>=1&&width<=300&&height>=1&&height<=600&&sill>=0,'Use 1–300 ft width, 1–600 ft height and a nonnegative sill.')
  check(Math.abs(angle)<=60&&Math.abs(lean)<=60&&rough>=0&&rough<=100,'Use angles from −60° to 60° and fracture from 0 to 100%.')
@@ -19,11 +19,12 @@ function edges({width,height,sill,angle,lean,rough,seed},closed){
  const shoulder=Math.min(height*.32,Math.max(.5,(half+height*spread)*.54))
  const toe=sill>eps?Math.min(height*.26,half*.41):0
  const stations=[0,height]
- for(let y=.32+noise(seed,109)*.68,n=0;y<height-.17;){
-  stations.push(y)
-  const step=.56+noise(seed,90+n)*.89
-  if(f>0&&noise(seed,290+n)>.37&&y+step<height-.12)stations.push(y+step-.09-noise(seed,n)*.16)
-  n++;y+=step
+ // Keep each surviving course intact between joints. The short transition
+ // at a bed joint is shared by rendering, movement and line of sight.
+ const offset=originY+sill
+ for(let n=Math.ceil(offset/pitch);n*pitch-offset<height+.06;n++){
+  const y=n*pitch-offset
+  for(const h of [y-.056,y+.056])if(h>.05&&h<height-.05)stations.push(h)
  }
  if(closed)for(const t of [.17,.38,.44,.7,.85])stations.push(height-t*shoulder)
  if(toe)for(const t of [.19,.42,.65,.9])stations.push(t*toe)
@@ -36,10 +37,13 @@ function edges({width,height,sill,angle,lean,rough,seed},closed){
   const k=Math.max(crown,foot)
   function edge(sign){
    const u=sign===1?3100:5900
-   const course=Math.floor(y*.82+noise(seed,u))
+   const course=Math.floor((offset+y)/pitch)
    const dent=noise(seed,course+u)-.5
    const chip=noise(seed,out.length+u+1300)-.5
-   const reach=h+f*Math.min(h*.6,1.5)*(dent*1.22+chip*.72)
+   // A broken course can stay with its neighbour or lose an entire end.
+   // Varying both sides independently avoids a regular sawtooth.
+   const tooth=noise(seed,course*31+u+317)>.65?-.56:.18
+   const reach=h+f*Math.min(h*.56,1.35)*(dent*.91+tooth+chip*.23)
    const remain=1-Math.pow(k,1.55+sign*tip)
    return c+h*tip*(crown-foot)+sign*reach*remain
   }
@@ -63,7 +67,10 @@ export function planBreach(map,wall,run,center,params,id=uid()){
   return e.l>eps&&Math.abs(dx*(run.b.y-run.a.y)-dy*(run.b.x-run.a.x))<eps*e.l*run.l&&
    Math.abs(dx*(origin.y-e.a.y)-dy*(origin.x-e.a.x))<eps*e.l&&project(e,origin)>=e.offset&&project(e,origin)<=e.offset+e.l
  }))
- const rows=edges(params,!topAtCenter)
+ const ref=wallEdges(wall).find(e=>center>=e.start&&center<=e.end)
+ const section=wall.sections?.[ref?.index],sides=[section?.front,section?.back]
+ const pitch=sides.includes('stone')?1.25:sides.includes('log')?1:.625
+ const rows=edges(params,!topAtCenter,pitch,wall.y)
  check(params.sill<wall.rise-eps,'Choose the floor containing the base of this breach.')
  const parts=[]
  let base=0,host=wall,r=run

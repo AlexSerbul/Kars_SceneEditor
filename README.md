@@ -2,6 +2,14 @@
 
 Use with 3D Support 0.4.51 or later. This version adds linked wall breaches, iron gates, cellars and balconies. Install the optional Strahd Environments module for its prop library, winter ground and frosted slate. Existing maps require no conversion.
 
+### Outdoor mist and ground cover
+
+In Build, open Scene settings and drag Outdoor mist to preview it. Release to save one change. Set it to 0% to clear the mist. Enclosed rooms stay dry. Krezk snow hides generated grass while preserving the seed and density for Core.
+
+### Pillars and openings
+
+Search Props for pillar to find eight new timber and masonry styles. They fit beneath overhead floors and roofs. New single doors and windows use smaller defaults. Existing openings retain their dimensions.
+
 ### Meadow density
 
 With a compatible 3D Support build, select Terrain and set Grass density under Ground cover. Generate foliage starts at Dense (2×). Choose Light (1×), Medium (1.5×), Dense (2×), or Lush (3×). Existing meadows without a density setting stay at Light. Changing density preserves the seed. Regenerate foliage chooses a new seed. Clear foliage keeps the density setting for next time. Undo and Redo also restore the seed.

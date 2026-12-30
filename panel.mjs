@@ -103,6 +103,20 @@ export function panel(w){
  html+='<div class="row"><label>Width <input type="number" step="5" data-width value="'+size.width+'"></label><label>Depth <input type="number" step="5" data-height value="'+size.height+'"></label></div>'
  html+=row(btn('Extend grid',()=>w.resize(el.querySelector('[data-width]').valueAsNumber,el.querySelector('[data-height]').valueAsNumber)),btn('+ 20 ft',()=>w.resize(size.width+20,size.height+20)))
  html+='<small>Feet · Grows around the center on Publish. Existing terrain stays in place.</small>'
+ if(w.v.weather){
+  const percent=Math.round(100*(m.weather?.mist??0))
+  const commit=action(input=>{
+   const amount=input.valueAsNumber/100
+   if(amount===(m.weather?.mist??0))return
+   w.edit(n=>{
+    const weather={...n.weather,mist:amount}
+    if(!amount)delete weather.mist
+    if(Object.keys(weather).length)n.weather=weather
+    else delete n.weather
+   })
+  })
+  html+='<label>Outdoor mist <output data-mist-label>'+percent+'%</output><input type="range" aria-label="Outdoor mist" data-mist data-set="'+commit+'" min="0" max="100" step="1" value="'+percent+'"></label>'
+ }
  const sceneSettings=html+'</details>'
  html=''
  if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(icon(({Path:'draw-polygon',Rect:'vector-square',Circle:'circle'})[k])+k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
@@ -603,6 +617,11 @@ export function panel(w){
   w.tileDrag={id:e.pointerId,x:e.clientX,y:e.clientY,arm:()=>run(()=>actions[tile.dataset.go](e))}
  }
  el.oninput=e=>{
+  if(e.target.hasAttribute('data-mist')&&!w.publishing){
+   el.querySelector('[data-mist-label]').textContent=e.target.value+'%'
+   w.v.previewWeather?.({...m.weather,mist:e.target.valueAsNumber/100})
+   return
+  }
   if(e.target.dataset.slider){
    e.target.closest('.kw-range').querySelector('input[type=number]').value=e.target.value;return
   }

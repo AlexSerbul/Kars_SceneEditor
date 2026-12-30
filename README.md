@@ -2,6 +2,10 @@
 
 Use with 3D Support 0.4.51 or later. This version adds linked wall breaches, iron gates, cellars and balconies. Install the optional Strahd Environments module for its prop library, winter ground and frosted slate. Existing maps require no conversion.
 
+### Meadow density
+
+With a compatible 3D Support build, select Terrain and set Grass density under Ground cover. Generate foliage starts at Dense (2×). Choose Light (1×), Medium (1.5×), Dense (2×), or Lush (3×). Existing meadows without a density setting stay at Light. Changing density preserves the seed. Regenerate foliage chooses a new seed. Clear foliage keeps the density setting for next time. Undo and Redo also restore the seed.
+
 ## Kars Scene Editor 0.1.28
 
 Use with Kars 3D Support 0.4.50. Painting ground now reuses elevation data in undo history, caches unchanged terrain during local saves and draws the stroke outline once per display frame. Each finished stroke still saves synchronously. No conversion is required for previous scenes or local drafts.

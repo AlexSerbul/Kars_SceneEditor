@@ -156,10 +156,19 @@ export function panel(w){
   const grass=(m.terrain.surface??'grass')==='grass'||m.terrain.layers?.some(l=>l.tool==='Paint'&&l.surface==='grass')
   const seeded=Number.isInteger(m.terrain.meadowSeed)
   if(w.v.meadow&&grass&&m.terrain.biome!=='krezk'){
-   const generate=()=>w.edit(n=>{n.terrain.meadowSeed=crypto.getRandomValues(new Uint32Array(1))[0]})
+   const levels=[['1','Light · 1×'],['1.5','Medium · 1.5×'],['2','Dense · 2×'],['3','Lush · 3×']]
+   // Opening a legacy scene must not change the amount of grass it saved.
+   const density=levels.some(([v])=>+v===m.terrain.meadowDensity)?m.terrain.meadowDensity:(seeded?1:2)
+   const generate=()=>w.edit(n=>{
+    if(w.v.meadowDensity)n.terrain.meadowDensity=density
+    n.terrain.meadowSeed=crypto.getRandomValues(new Uint32Array(1))[0]
+   })
    html+='<div class="kw-title">Ground cover</div>'
+   if(w.v.meadowDensity)html+='<label>Grass density'+select(levels,String(density),v=>{
+    if(levels.some(([key])=>key===v))w.edit(n=>{n.terrain.meadowDensity=Number(v)})
+   })+'</label>'
    html+=row(btn(seeded?'Regenerate foliage':'Generate foliage',generate),seeded?btn('Clear foliage',()=>w.edit(n=>{delete n.terrain.meadowSeed})):'')
-   html+='<small>Low and tall grass with small plants across open meadow. Paths and buildings stay clear.</small>'
+   html+=w.v.meadowDensity&&seeded?'<small>Density keeps the current seed. Regenerate changes the pattern.</small>':'<small>Low and tall grass with small plants. Paths and buildings stay clear.</small>'
   }else html+='<small>'+(grass?'Update 3D Support for grass fields.':'Choose Meadow to generate grass and small plants.')+'</small>'
  }
  if(t==='Portal')html+=toggle('Polygon · change Base per point','polygon')

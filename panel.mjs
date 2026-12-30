@@ -1,3 +1,4 @@
+import {balconyOptions,createBalcony} from './balcony.mjs'
 import {cellarOptions,createCellar} from './cellar.mjs'
 import {changeBreach,seed} from './breaches.mjs'
 import {assetLabel,hasWinter} from './catalog.mjs'
@@ -17,7 +18,7 @@ import {library,capture,remember,forget} from './prefabs.mjs'
 import {tools} from './workbench.mjs'
 import {all,find,pos,remove,transform,joinRails} from './model.mjs'
 import {detect,usableRoom} from './spaces.mjs'
-import {check,uid,smooth,reshape} from './paths.mjs'
+import {check,uid,smooth,reshape,runs} from './paths.mjs'
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 // Keep the hierarchy mounted across edits. Its buttons use delegated
 // handlers, so exact markup equality also checks the action indices.
@@ -325,6 +326,27 @@ export function panel(w){
   if(cat!=='Select')html+=row(btn('Edit',()=>{w.y=o.y??o.mount.center.y;w.choose('Select')}),btn('Delete',()=>w.edit(n=>remove(n,w.id))))
   if(cat==='Select'||o.kind==='Room'||o.kind==='Portal'||m.zones.includes(o)){
    html+='<div class="kw-title">'+clean(assetLabel(o.asset)||o.kind)+' inspector</div>'
+   if(o.closed&&['Wall','Floor','Foundation'].includes(o.kind)){
+    html+=btn('Balcony…',()=>{w.balcony=w.balcony?.id===o.id?null:{id:o.id,...balconyOptions(o)};w.render()},w.balcony?.id===o.id)
+    if(w.balcony?.id===o.id){
+     const c=w.balcony,edges=runs(o),set=k=>v=>{c[k]=v;w.render()},number=(label,k)=>field(label,c[k],set(k))
+     html+='<div class="kw-title">Balcony · feet</div>'+select(edges.map((r,i)=>[String(i),'Edge '+(i+1)+' · '+r.l.toFixed(2)+' ft']),String(c.edge),v=>{
+      c.edge=+v;c.span=Math.floor(edges[c.edge].l*100)/100;c.start=0;w.render()
+     })
+     html+=row(select([['inside','Inside'],['outside','Outside']],c.side,set('side')),number('Elevation','y'))
+     html+=row(number('Start','start'),number('Span','span'))+number('Depth','width')
+     html+=select([['front','Front rail'],['returns','Front and sides'],['none','No rail']],c.railing,set('railing'))
+     if(c.railing!=='none'){
+      html+=select([['none','Continuous'],['start','Gap near start'],['end','Gap near end']],c.access,set('access'))
+      if(c.access!=='none')html+=number('Gap width','gap')
+     }
+     html+=btn('Create balcony',()=>{
+      let id
+      w.edit(n=>{id=createBalcony(n,o.id,c,w.floorKey)})
+      w.balcony=null;w.openDeck(c.y);w.select(id)
+     })+'<small>Uses the current floor material. Add stairs separately at a gap. Select the new floor or railing to edit it.</small>'
+    }
+   }
    if(w.v.cellar&&cellarOptions(o)){
     html+=btn('Cellar below…',()=>{w.cellar=w.cellar?.id===o.id?null:{id:o.id,...cellarOptions(o)};w.render()},w.cellar?.id===o.id)
     if(w.cellar?.id===o.id){

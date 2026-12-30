@@ -1,4 +1,8 @@
-# Kars Scene Editor 0.1.28
+# Kars Scene Editor 0.1.29
+
+Use with 3D Support 0.4.51 or later. This version adds linked wall breaches, iron gates, cellars and balconies. Install the optional Strahd Environments module for its prop library, winter ground and frosted slate. Existing maps require no conversion.
+
+## Kars Scene Editor 0.1.28
 
 Use with Kars 3D Support 0.4.50. Painting ground now reuses elevation data in undo history, caches unchanged terrain during local saves and draws the stroke outline once per display frame. Each finished stroke still saves synchronously. No conversion is required for previous scenes or local drafts.
 
@@ -179,7 +183,7 @@ A single breach continues across aligned straight wall segments, even when their
 
 ## Optional environments
 
-With the Strahd Environments module installed, search the object library for Strahd, Winery, Yester Hill or Krezk. The terrain palette can switch an existing map to Krezk winter. Keep the asset files installed for players who use these scenes, even when the Editor is disabled.
+With the Strahd Environments module installed, search the object library for Strahd, Winery, Yester Hill, Krezk, Vallaki, Cabin or Inn. The terrain palette can switch an existing map to Krezk winter. Keep the asset files installed for players who use these scenes, even when the Editor is disabled.
 
 ## Iron gate
 
@@ -192,3 +196,9 @@ Select an uncut rectangular Floor at 0 ft and choose Cellar below. Width and len
 Create cellar adds an editable flagstone floor, stone walls, a room volume and a 5 ft stone flight with a cut through the original floor. It sets the new level underground and opens its cutaway. Undo removes the assembly in one step. Select the ground floor to return. For more complex plans, draw the walls and stairs individually. Use an ordinary secret door to connect an additional room or tunnel.
 
 With the optional environment pack, choose Frost slate on a roof to add windblown snow. Its material is independent of the Krezk terrain palette.
+
+## Balconies and landings
+
+In Select, choose a closed Wall, Floor or Foundation, then Balcony. Pick a straight edge and check the elevation in feet. Wall selections start at the wall top. Floor selections start at their current elevation, so raise it first for an interior gallery. Start measures from the first end of the edge. Span runs along it and Depth extends inward or outward.
+
+Choose a front rail, side returns or an open edge. A gap near the start or end leaves room for stairs. Create balcony adds an ordinary editable floor with the current floor finish and an optional railing. The operation is one Undo step. Add stairs separately and check clearance at both ends. Later host changes do not move the deck. The tool rejects overlaid slabs and offsets crossing the host outline.

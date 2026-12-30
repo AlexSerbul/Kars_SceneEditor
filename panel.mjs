@@ -169,7 +169,10 @@ export function panel(w){
   html+=colorButton(w,btn,m.terrain,true)
   const grass=(m.terrain.surface??'grass')==='grass'||m.terrain.layers?.some(l=>l.tool==='Paint'&&l.surface==='grass')
   const seeded=Number.isInteger(m.terrain.meadowSeed)
-  if(w.v.meadow&&grass&&m.terrain.biome!=='krezk'){
+  if(m.terrain.biome==='krezk'){
+   const hint=!hasWinter()?'Switch to Core to edit ground cover.':seeded?'Snow hides generated grass. Switch to Core to restore the same pattern and density.':'Switch to Core to generate grass and small plants.'
+   html+='<small>'+hint+'</small>'
+  }else if(w.v.meadow&&grass){
    const levels=[['1','Light · 1×'],['1.5','Medium · 1.5×'],['2','Dense · 2×'],['3','Lush · 3×']]
    // Opening a legacy scene must not change the amount of grass it saved.
    const density=levels.some(([v])=>+v===m.terrain.meadowDensity)?m.terrain.meadowDensity:(seeded?1:2)

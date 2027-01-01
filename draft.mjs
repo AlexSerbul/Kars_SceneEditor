@@ -3,6 +3,9 @@
 const keys=['objects','doors','fixtures','rooms','zones','portals']
 export function delta(before,after){
  const patch={}
+ // Clearing the final slider removes the whole group from the editor.
+ // A missing patch would inherit the published weather on next open.
+ if(before.weather&&!after.weather)patch.weather=null
  for(const k of Object.keys(after)){
   if(JSON.stringify(before[k])===JSON.stringify(after[k]))continue
   if(!keys.includes(k)){patch[k]=after[k];continue}

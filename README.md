@@ -1,4 +1,6 @@
-# Kars Scene Editor 0.1.30
+# Kars Scene Editor 0.1.31
+
+Removed the floating Build button from Play. The active GM can press Tab in a 3D scene or choose Build viewed in the Scenes directory.
 
 Use with 3D Support 0.4.55 or later. The Weather tab gives mist, rain and muddy ground independent controls. Install the optional Strahd Environments module for its prop library, winter ground and frosted slate. Existing maps require no conversion.
 

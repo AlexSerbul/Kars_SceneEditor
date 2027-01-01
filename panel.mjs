@@ -451,6 +451,13 @@ export function panel(w){
     }),'color')
     if(plain&&o.surface&&o.tint!=null)html+=btn('Restore solid finish',()=>edit(a=>delete a.surface))
    }
+   if((o.mount||o.rail)&&w.v.blocksMovement){
+    const blocks=w.v.blocksMovement(o)
+    if(blocks!=null){
+     const set=action(input=>edit(a=>{a.blocksMovement=input.checked}))
+     html+='<label class="kw-blocks"><input type="checkbox" data-set="'+set+'"'+(blocks?' checked':'')+'>Blocks movement</label>'
+    }
+   }
    if(o.rail){
     html+=row(field('Side ±1',o.rail.side,v=>edit(a=>a.rail.side=v)),prop('Scale','scale'))
     if(find(m,w.second)?.rail)html+=btn('Join rails',()=>edit((a,n)=>joinRails(n,a,find(n,w.second))))

@@ -229,6 +229,7 @@ export class Workbench{
  async publish(){
   if(this.publishing)return
   check(this.v.terrainPaint||!this.m.terrain?.layers?.some(l=>l.tool==='Paint')&&!['heath','shale'].includes(this.m.terrain?.surface),'Update 3D Support to publish ground paint.')
+  check(this.v.blocksMovement||!this.m.fixtures.some(f=>f.blocksMovement!==undefined),'Update 3D Support to publish movement overrides. Your draft is safe.')
   check(this.v.chimney||!this.m.fixtures.some(f=>f.asset==='Open hearth'&&f.chimney),'Update Support to publish chimneys.')
   check(this.v.roofSurfaces>=5||!this.m.objects.some(o=>['thatch','copper'].includes(o.roof?.surface)),'Update Support to publish thatch or copper roofs.')
   check(this.v.materialColors||!hasColors(this.m),'Update 3D Support to publish material colors. Your draft is safe.')

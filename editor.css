@@ -34,6 +34,9 @@
 #kars-workshop select{cursor:pointer;white-space:nowrap;text-overflow:ellipsis}
 #kars-workshop label{font-size:13px;color:#dfd8cf;flex-wrap:wrap}
 #kars-workshop label input{flex:1 1 49px;width:49px}
+#kars-workshop label.kw-blocks{cursor:pointer;gap:8px;min-height:var(--size)}
+#kars-workshop .kw-blocks input[type=checkbox]{appearance:auto;flex:0 0 16px;width:16px;height:16px;min-height:0;padding:0;accent-color:#dcb675;cursor:pointer}
+#kars-workshop .kw-blocks input::before,#kars-workshop .kw-blocks input::after{content:none}
 #kars-workshop input[type=color]{cursor:pointer;padding:2px}
 #kars-workshop small,#kars-workshop .kw-hint{display:block;color:#d2ccd0;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
 #kars-workshop .kw-head small{margin-top:7px;color:#a8dfd2;max-height:12vh;overflow:auto}

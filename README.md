@@ -4,6 +4,10 @@ Removed the floating Build button from Play. The active GM can press Tab in a 3D
 
 Use with 3D Support 0.4.55 or later. The Weather tab gives mist, rain and muddy ground independent controls. Install the optional Strahd Environments module for its prop library, winter ground and frosted slate. Existing maps require no conversion.
 
+### Movement
+
+With 3D Support 0.4.63 or later, choose Select and click a prop or railing. **Blocks movement** applies to that placement only. Check it to stop movement through the object or clear it to allow passage. This leaves sight and targeting unchanged. Duplicate copies inherit the setting and can be edited independently.
+
 ### Weather and ground cover
 
 In Build, select **Weather** in the left toolbar. Drag **Outdoor mist**, **Outdoor rain** or **Mud & puddles** for a live preview. Release to save one change. Set any slider to 0% to turn it off. Mud darkens exposed terrain and roads. Puddles spread across gentler ground and collect in wheel ruts. The pattern stays in place when you adjust the slider, even with rain off. Rain stops at roofs and decks. Mist can drift under open balconies. Krezk snow hides generated grass while preserving the seed and density for Core.

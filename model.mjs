@@ -206,7 +206,7 @@ export async function fitPillars(m,v){
  return pillars.map(f=>[f,pillarHeight(m,f,faces)]).filter(([f,h])=>f.height!==h)
 }
 export function prepare(m,api){
- for(const key of ['mist','rain'])if(m.weather?.[key]!==undefined)check(Number.isFinite(m.weather[key])&&m.weather[key]>=0&&m.weather[key]<=1,'Outdoor '+key+' must be between 0 and 100%')
+ for(const key of ['mist','rain','mud'])if(m.weather?.[key]!==undefined)check(Number.isFinite(m.weather[key])&&m.weather[key]>=0&&m.weather[key]<=1,'Outdoor '+key+' must be between 0 and 100%')
  for(const o of m.objects)if(o.kind==='Stairs'&&o.entry)connect(m.objects.find(f=>f.id===o.entry.foundationId),o)
  updateFloors(m)
  if(m.terrain){

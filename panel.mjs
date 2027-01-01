@@ -106,8 +106,8 @@ export function panel(w){
  const sceneSettings=html+'</details>'
  html=''
  if(cat==='Weather'){
-  for(const key of w.v.weather>=2?['mist','rain']:['mist']){
-   const name=key==='rain'?'Outdoor rain':'Outdoor mist'
+  for(const key of w.v.weather>=3?['mist','rain','mud']:w.v.weather>=2?['mist','rain']:['mist']){
+   const name=key==='mud'?'Mud & puddles':key==='rain'?'Outdoor rain':'Outdoor mist'
    const percent=Math.round(100*(m.weather?.[key]??0))
    const commit=action(input=>{
     const amount=input.valueAsNumber/100

@@ -4,7 +4,7 @@ Use with 3D Support 0.4.51 or later. This version adds linked wall breaches, iro
 
 ### Weather and ground cover
 
-In Build, select **Weather** in the left toolbar. Drag **Outdoor mist** or **Outdoor rain** for a live preview. Release to save one change. Set either slider to 0% to turn it off. Rain stops at roofs and decks. Mist can drift under open balconies. Earlier Support versions only show the effects they support. Krezk snow hides generated grass while preserving the seed and density for Core.
+In Build, select **Weather** in the left toolbar. Drag **Outdoor mist**, **Outdoor rain** or **Mud & puddles** for a live preview. Release to save one change. Set any slider to 0% to turn it off. Mud darkens exposed terrain and roads. Puddles spread across gentler ground and collect in wheel ruts. The pattern stays in place when you adjust the slider, even with rain off. Rain stops at roofs and decks. Mist can drift under open balconies. Earlier Support versions only show the effects they support. Krezk snow hides generated grass while preserving the seed and density for Core.
 
 ### Pillars and openings
 

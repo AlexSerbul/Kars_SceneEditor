@@ -220,3 +220,6 @@ body.kars-building :is(#interface,#hud,#pause,#kars-switch,#kars3d > :not(canvas
 #kars-workshop .kw-floor-menu label{display:grid;gap:3px}
 #kars-workshop .kw-item .fa-thumbtack{font-size:10px;color:#d7a85e}
 #kars-workshop .kw-objects .row:empty{display:none}
+#kars-workshop .kw-section label.kw-weather{display:grid;grid-template-columns:1fr auto;gap:6px;margin:6px 0 12px}
+#kars-workshop .kw-weather output{color:var(--gold);font-variant-numeric:tabular-nums}
+#kars-workshop .kw-weather input[type=range]{grid-column:1/-1;width:100%;margin:0}

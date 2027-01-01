@@ -81,7 +81,7 @@ export function panel(w){
  const stylePicker=(style,apply)=>'<div class="kw-title">Stair construction</div>'+
   row(btn('Solid stone',()=>apply('stone'),style==='stone'),btn('Wood beams',()=>apply('wood'),style==='wood'))+
   '<small>'+(style==='stone'?'Solid masonry to the base.':style==='wood'?'Open timber treads on paired supports.':'Existing stairs · choose a model to change them.')+'</small>'
- const hints={
+ const hints={Weather:'Weather affects outdoor areas only.',
   Entry:'Click a foundation edge to attach entry stairs. Esc returns to Select.',
   Divide:'Click twice to split across the floor. Confirm or cancel the preview.',
   Material:'Click one face · Shift-click to quick paint a room or exterior.',
@@ -103,22 +103,26 @@ export function panel(w){
  html+='<div class="row"><label>Width <input type="number" step="5" data-width value="'+size.width+'"></label><label>Depth <input type="number" step="5" data-height value="'+size.height+'"></label></div>'
  html+=row(btn('Extend grid',()=>w.resize(el.querySelector('[data-width]').valueAsNumber,el.querySelector('[data-height]').valueAsNumber)),btn('+ 20 ft',()=>w.resize(size.width+20,size.height+20)))
  html+='<small>Feet · Grows around the center on Publish. Existing terrain stays in place.</small>'
- if(w.v.weather){
-  const percent=Math.round(100*(m.weather?.mist??0))
-  const commit=action(input=>{
-   const amount=input.valueAsNumber/100
-   if(amount===(m.weather?.mist??0))return
-   w.edit(n=>{
-    const weather={...n.weather,mist:amount}
-    if(!amount)delete weather.mist
-    if(Object.keys(weather).length)n.weather=weather
-    else delete n.weather
-   })
-  })
-  html+='<label>Outdoor mist <output data-mist-label>'+percent+'%</output><input type="range" aria-label="Outdoor mist" data-mist data-set="'+commit+'" min="0" max="100" step="1" value="'+percent+'"></label>'
- }
  const sceneSettings=html+'</details>'
  html=''
+ if(cat==='Weather'){
+  for(const key of w.v.weather>=2?['mist','rain']:['mist']){
+   const name=key==='rain'?'Outdoor rain':'Outdoor mist'
+   const percent=Math.round(100*(m.weather?.[key]??0))
+   const commit=action(input=>{
+    const amount=input.valueAsNumber/100
+    if(amount===(m.weather?.[key]??0))return
+    w.edit(n=>{
+     const weather={...n.weather,[key]:amount}
+     if(!amount)delete weather[key]
+     if(Object.keys(weather).length)n.weather=weather
+     else delete n.weather
+    })
+   })
+   html+='<label class="kw-weather">'+name+'<output data-'+key+'-label>'+percent+'%</output><input type="range" aria-label="'+name+'" data-'+key+' data-weather="'+key+'" data-set="'+commit+'" min="0" max="100" step="1" value="'+percent+'"></label>'
+  }
+  html+='<small>Drag to preview. Set a slider to 0% to turn that effect off.</small>'
+ }
  if(['Wall','Room','Cut','Floor','Foundation'].includes(t))html+=row(...['Path','Rect','Circle'].map(k=>btn(icon(({Path:'draw-polygon',Rect:'vector-square',Circle:'circle'})[k])+k,()=>{w.clearGhost();w.mode=k;w.pts=[];w.render()},w.mode===k)))
  if(['Wall','Room','Stairs','Portal','Gable','Shed','Cone','Zone','Teleport','Hazard'].includes(t))html+=num('Rise (ft)','rise')
  if(['Door','Window','Breach','Stairs'].includes(t))html+=num('Width (ft)','width')
@@ -310,7 +314,7 @@ export function panel(w){
   check(pts.every(p=>p.length===2&&p.every(Number.isFinite)),'Enter pairs such as 0,0 20,15')
   w.pts=pts.map(([x,y],i)=>({x,y,...t==='Stairs'?{grade:i*w.rise}:{}}));w.finish()
  },'text')+'</details>'
- if(!w.pending&&!['Select','Terrain','Objects','Roads'].includes(cat)&&!['Door','Rail','Window','Breach','Material','Divide'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
+ if(!w.pending&&!['Select','Terrain','Objects','Roads','Weather'].includes(cat)&&!['Door','Rail','Window','Breach','Material','Divide'].includes(t)&&(w.mode==='Path'||w.pts.length||t==='Portal'))html+=row(btn('Finish ↵',()=>w.finish()),btn('Back',()=>w.backPoint()))
  const selectable=all(m).filter(a=>a.points||a.mount),byId=new Map(selectable.map(a=>[a.id,a]))
  const list=selectable.map(a=>[a.id,(a.orphan?'! ':'')+(a.kind==='Room'&&a.openTop===true?'☀ ':'')+(a.name||assetLabel(a.asset)||a.kind)+' · '+a.id.slice(0,5)])
  const config=html
@@ -577,7 +581,7 @@ export function panel(w){
  })))
  const menu=w.menu?'<div class="kw-card kw-menu">'+layout.title('Scene settings','sliders',layout.change(()=>w.menu=false))+'<div class="kw-section">'+sceneSettings+draft+'</div></div>':''
  const idle=cat==='Select'&&!o
- const pane=w.collapsed?'':'<aside class="kw-card kw-panel">'+head+'<div class="kw-scroll"><div class="kw-section kw-modes">'+modes+'</div>'+
+ const pane=w.collapsed?'':'<aside class="kw-card kw-panel">'+head+'<div class="kw-scroll">'+(modes?'<div class="kw-section kw-modes">'+modes+'</div>':'')+
   (config?'<div class="kw-section kw-config">'+config+'</div>':'')+
   (html&&!idle?'<div class="kw-section kw-inspect">'+html+'</div>':'')+'</div></aside>'
  const help=w.hideHints?'':'<div class="kw-help">'+icon('computer-mouse')+' '+clean(hint)+(t==='Wall'&&w.mode==='Path'?' · Right-click to step back · First point to close':'')+'</div>'
@@ -620,9 +624,10 @@ export function panel(w){
   w.tileDrag={id:e.pointerId,x:e.clientX,y:e.clientY,arm:()=>run(()=>actions[tile.dataset.go](e))}
  }
  el.oninput=e=>{
-  if(e.target.hasAttribute('data-mist')&&!w.publishing){
-   el.querySelector('[data-mist-label]').textContent=e.target.value+'%'
-   w.v.previewWeather?.({...m.weather,mist:e.target.valueAsNumber/100})
+  const key=e.target.dataset.weather
+  if(key&&!w.publishing){
+   el.querySelector('[data-'+key+'-label]').textContent=e.target.value+'%'
+   w.v.previewWeather?.({...m.weather,[key]:e.target.valueAsNumber/100})
    return
   }
   if(e.target.dataset.slider){

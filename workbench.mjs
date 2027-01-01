@@ -23,6 +23,7 @@ import {panel} from './panel.mjs'
 export const tools={
  Select:['arrow-pointer','Select','Move','Insert','Curve'],
  Terrain:['mountain','Terrain','Sample'],
+ Weather:['cloud-rain','Weather'],
  Roads:['road','Draw','Reshape'],
  Walls:['archway','Wall','Door','Window','Breach','Material'],
  Floors:['layer-group','Floor','Foundation','Cut'],
@@ -261,6 +262,7 @@ export class Workbench{
   if(tool==='Paint'){this.brush=Math.min(100,Math.max(.5,this.brush));this.cursor=null}
   if(tool==='Material')this.cursor=null
   this.roadId=this.roadGrab=this.roadNode=null
+  if(category==='Weather'){this.id=this.second=this.cursor=null}
   if(category==='Roads'){this.id=this.second=null;this.cursor=null;this.mode='Path'}
   this.collapsed=this.menu=false;this.multi=null;if(tool!=='Prop'){this.catalogOpen=false;this.textures=false}
   this.widths??={Door:5,Window:3.5,Breach:7,Stairs:6}
@@ -691,7 +693,7 @@ export class Workbench{
 
  input(e){
   try{
-   if(this.publishing||!this.svg)return
+   if(this.publishing||!this.svg||this.category==='Weather')return
    // The captured stroke already owns the hit test and point list.
    if(this.paint&&this.tool==='Paint'&&e.type==='pointermove')return
    if(this.pending){if(e.type==='pointerdown'&&e.button===2){this.cancelPreview();this.render()}return}

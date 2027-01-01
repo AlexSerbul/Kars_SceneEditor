@@ -2,9 +2,9 @@
 
 Use with 3D Support 0.4.51 or later. This version adds linked wall breaches, iron gates, cellars and balconies. Install the optional Strahd Environments module for its prop library, winter ground and frosted slate. Existing maps require no conversion.
 
-### Outdoor mist and ground cover
+### Weather and ground cover
 
-In Build, open Scene settings and drag Outdoor mist to preview it. Release to save one change. Set it to 0% to clear the mist. Enclosed rooms stay dry. Krezk snow hides generated grass while preserving the seed and density for Core.
+In Build, select **Weather** in the left toolbar. Drag **Outdoor mist** or **Outdoor rain** for a live preview. Release to save one change. Set either slider to 0% to turn it off. Rain stops at roofs and decks. Mist can drift under open balconies. Earlier Support versions only show the effects they support. Krezk snow hides generated grass while preserving the seed and density for Core.
 
 ### Pillars and openings
 

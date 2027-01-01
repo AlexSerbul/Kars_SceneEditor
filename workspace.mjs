@@ -5,7 +5,7 @@ import {floorBases,undergroundAt,updateFloors} from './spaces.mjs'
 import {all,pos,remove,transform} from './model.mjs'
 import {assetLabel,libraryView,pickAsset,paletteName,replacements} from './catalog.mjs'
 import {thumbnail} from './previews.mjs'
-const icons={Breach:'burst',Draw:'pen-nib',Reshape:'bezier-curve',Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
+const icons={Weather:'cloud-rain',Breach:'burst',Draw:'pen-nib',Reshape:'bezier-curve',Chair:'chair',Bed:'bed',Table:'table',Chest:'box',Shelf:'book',Torch:'fire',Select:'arrow-pointer',Move:'up-down-left-right',Insert:'circle-plus',Curve:'bezier-curve',Material:'paint-roller',Wall:'archway',Door:'door-open',Window:'window-maximize',Floor:'layer-group',Cut:'scissors',Foundation:'cubes',Stairs:'stairs',Rail:'grip-lines-vertical',Gable:'house',Flat:'minus',Shed:'caret-up',Cone:'mountain',Prop:'chair',Groups:'object-group',Light:'lightbulb',Room:'vector-square',Portal:'person-through-window',Zone:'draw-polygon',Hazard:'triangle-exclamation',Teleport:'location-dot',Terrain:'mountain',Sample:'eye-dropper',Path:'draw-polygon',Rect:'vector-square',Circle:'circle'}
 const kind=o=>assetLabel(o.asset)||o.kind
 export const items=w=>all(w.m).filter(o=>o.points||o.mount)
 export const filtered=(w,o)=>(!w.typeFilter||kind(o)===w.typeFilter)&&(!w.search||[o.name,kind(o),o.id].join(' ').toLowerCase().includes(w.search.toLowerCase()))
@@ -66,7 +66,7 @@ export function workspace(w,kit){
   if(!list.length)return w.note('No matching objects')
   w.setSelection(list.map(n=>n.id))
  })
- const cluster=cat==='Select'?filter+allBtn+(multi?btn('Delete '+multi,()=>w.deleteSelection()):'')
+ const cluster=cat==='Weather'?'':cat==='Select'?filter+allBtn+(multi?btn('Delete '+multi,()=>w.deleteSelection()):'')
   :t==='Material'?'<span>'+finishes.find(f=>f.key===w.finishKey).name+'</span>'
   :t==='Prop'||t==='Groups'?(t==='Prop'&&treeOf(w.asset)?treeInput(w,kit.field):num('Scale','scale'))+num('Yaw °','rotation')
   :(['Door','Window','Breach','Stairs'].includes(t)?num('Width','width'):'')+(['Wall','Door','Window','Stairs','Room','Gable','Cone','Shed','Portal'].includes(t)?num('Rise','rise'):'')+num('Base','y')
@@ -75,9 +75,9 @@ export function workspace(w,kit){
  ib('Save local draft','floppy-disk',()=>w.save())+ib('Undo','rotate-left',()=>{w.h.undo();w.sync()},false,disabled(!w.h.past.length))+ib('Redo','rotate-right',()=>{w.h.undo(true);w.sync()},false,disabled(!w.h.future.length))+
  '<div class="kw-context">'+icon(icons[t]||'pen')+'<b>'+clean(t)+'</b>'+cluster+'</div>'+
  '<div class="kw-right">'+ib('Scene settings','sliders',change(()=>w.menu=!w.menu),w.menu)+ib('Scene Hierarchy','sitemap',browse,objects)+btn('Publish',()=>w.publish(),true)+tip(btn('Play',w.toggle),'Play').replace('Play</button>','Play <kbd>Tab</kbd></button>')+'</div></div>'
- const rail='<nav class="tools" aria-label="Build tools">'+Object.keys(tools).map(c=>ib(c,tools[c][0],()=>{if(c===cat&&t===tools[c][1]){w.collapsed=!w.collapsed;w.render()}else w.choose(c)},cat===c)).join('')+'</nav>'
+ const rail='<nav class="tools" aria-label="Build tools">'+Object.keys(tools).filter(c=>c!=='Weather'||w.v.weather).map(c=>ib(c,tools[c][0],()=>{if(c===cat&&t===tools[c][1]){w.collapsed=!w.collapsed;w.render()}else w.choose(c)},cat===c)).join('')+'</nav>'
  const mode=k=>btn(icon(icons[k])+k,()=>w.choose(cat,k),t===k)
- const modes=row(...tools[cat].slice(1).map(mode),cat==='Terrain'&&w.m.terrain&&w.v.terrainPaint?
+ const modes=cat==='Weather'?'':row(...tools[cat].slice(1).map(mode),cat==='Terrain'&&w.m.terrain&&w.v.terrainPaint?
   btn(icon('paint-brush')+'Paint',()=>w.choose('Terrain','Paint'),t==='Paint'):'')
  const head=title(cat==='Objects'?'Props':cat,tools[cat][0],change(()=>w.collapsed=true))
  const selected=new Set(w.selection)

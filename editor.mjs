@@ -28,16 +28,12 @@ function button(text,click){
 }
 function status(){
  document.querySelector('#kars-wip')?.remove()
- document.querySelector('#kars-switch')?.remove()
  if(!canvas.ready||!api)return
  const lock=canvas.scene.getFlag(id,'build')
  if(lock&&lock.user!==game.user.id&&game.users.get(lock.user)?.active&&Date.now()-lock.time<90000){
   const veil=document.createElement('div');veil.id='kars-wip'
   veil.innerHTML='<strong>Work in progress<br><small>The GM is editing this scene.</small></strong>'
   document.body.append(veil)
- }
- if(gm()&&board()&&!active&&(api.visible||canvas.scene.getFlag(support,'scene')||storage(canvas.scene).read())){
-  const el=button('Build',toggle);el.id='kars-switch';document.body.append(el)
  }
 }
 function directory(app,html){
@@ -61,7 +57,7 @@ async function create(name){
  return scene
 }
 function restoreFocus(w){
- const prior=w.focusBefore?.id==='kars-switch'?document.getElementById('kars-switch'):w.focusBefore
+ const prior=w.focusBefore
  if(!prior?.isConnected||prior===document.body)return
  const restore=()=>{
   if(!active&&canvas.scene===w.scene&&!document.querySelector('dialog[open]')&&document.activeElement===document.body)
@@ -137,7 +133,7 @@ Hooks.once('ready',()=>{
  Hooks.on('kars3dInput',e=>active?.el&&active.input(e))
  Hooks.on('canvasReady',status)
  Hooks.on('updateScene',s=>{if(s===canvas.scene)status()})
- Hooks.on('canvasTearDown',()=>{leave(true).catch(report);document.querySelector('#kars-wip')?.remove();document.querySelector('#kars-switch')?.remove()})
+ Hooks.on('canvasTearDown',()=>{leave(true).catch(report);document.querySelector('#kars-wip')?.remove()})
  setInterval(()=>{if(document.querySelector('#kars-wip'))status()},10000)
  if(gm())for(const s of game.scenes)if(s.getFlag(id,'build')?.user===game.user.id)s.unsetFlag(id,'build').catch(report)
  if(game.user.isGM)ui.scenes?.render({force:true})

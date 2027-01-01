@@ -46,7 +46,6 @@ body.kars-building :is(#pause,#scene-controls,#hotbar,#players,#navigation,#scen
 body.kars-building #kars3d .pawn-label{display:none!important}
 #kars-wip{position:fixed;inset:0;display:grid;place-items:center;pointer-events:auto;background:#10151c77;z-index:50}
 #kars-wip strong{background:#171e28ea;width:50vw;text-align:center;color:#ebd5a5;font:24px var(--font-primary);padding:2em}
-#kars-switch{position:fixed;left:95px;bottom:78px;z-index:42;pointer-events:auto;width:auto;background:#18232d;color:#f4d59a;padding:5px 12px;border:1px solid #9f8961}
 .kars-directory{display:flex;gap:4px;margin:5px}.kars-directory button{flex:1}
 
 
@@ -71,7 +70,7 @@ body.kars-building #kars3d .pawn-label{display:none!important}
 #kars-workshop .kw-config:empty{display:none}
 #kars-workshop .kw-library{padding:9px;border:1px solid var(--edge);border-radius:5px;background:#17191d}
 /* Hide only this tab's desktop chrome. Foundry dialogs, notifications and tooltips live outside it. */
-body.kars-building :is(#interface,#hud,#pause,#kars-switch,#kars3d > :not(canvas)){display:none!important}
+body.kars-building :is(#interface,#hud,#pause,#kars3d > :not(canvas)){display:none!important}
 #kars-workshop{
  --ink:var(--color-text-primary,#eee8dd);--gold:var(--color-warm-1,#edbe88);
  --edge:#bdb3aa30;--pad:12px;--gap:8px;--size:29px;--surface:#1c1b22f7;

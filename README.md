@@ -1,7 +1,6 @@
 # Kars Scene Editor 0.1.33
 
 Weather effects set to 0% now stay off when you reopen a local draft, even with other weather active. Set the intended values again and publish once for previously affected scenes.
-
 In Build, choose Select and click a prop or railing. Toggle Blocks movement in the inspector to control that placement independently. Requires Kars 3D Support 0.4.64 or later.
 
 Removed the floating Build button from Play. The active GM can press Tab in a 3D scene or choose Build viewed in the Scenes directory.
@@ -13,8 +12,6 @@ Use with 3D Support 0.4.64 or later. The Weather tab gives mist, rain and muddy 
 With 3D Support 0.4.64 or later, choose Select and click a prop or railing. **Blocks movement** applies to that placement only. Check it to stop movement through the object or clear it to allow passage. This leaves sight and targeting unchanged. Duplicate copies inherit the setting and can be edited independently.
 
 ### Weather and ground cover
-
-Weather effects set to 0% now stay off when you reopen a local draft, even with other weather active. Set the intended values again and publish once for previously affected scenes.
 
 In Build, select **Weather** in the left toolbar. Drag **Outdoor mist**, **Outdoor rain** or **Mud & puddles** for a live preview. Release to save one change. Set any slider to 0% to turn it off. Mud darkens exposed terrain and roads. Puddles spread across gentler ground and collect in wheel ruts. The pattern stays in place when you adjust the slider, even with rain off. Rain stops at roofs and decks. Mist can drift under open balconies. Krezk snow hides generated grass while preserving the seed and density for Core.
 
